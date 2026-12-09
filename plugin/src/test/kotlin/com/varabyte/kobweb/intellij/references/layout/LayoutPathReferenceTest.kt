@@ -2,7 +2,8 @@ package com.varabyte.kobweb.intellij.references.layout
 
 import com.intellij.testFramework.fixtures.CodeInsightTestUtil
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.idea.refactoring.rename.KotlinMemberInplaceRenameHandler
 import org.jetbrains.kotlin.psi.KtNamedFunction

@@ -1,7 +1,7 @@
 package com.varabyte.kobweb.intellij.util.svg
 
-import com.varabyte.truthish.assertThat
-import com.varabyte.truthish.assertThrows
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.junit.Test
 import java.awt.geom.Path2D
 import java.awt.geom.PathIterator

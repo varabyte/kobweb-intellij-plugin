@@ -9,7 +9,8 @@ import com.intellij.psi.util.parentOfType
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
 import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt

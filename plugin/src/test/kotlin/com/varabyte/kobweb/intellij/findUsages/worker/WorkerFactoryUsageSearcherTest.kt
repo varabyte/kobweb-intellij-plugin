@@ -2,7 +2,8 @@ package com.varabyte.kobweb.intellij.findUsages.worker
 
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebWorkerTestCase
 import com.varabyte.kobweb.intellij.test.util.findUsages
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtFile

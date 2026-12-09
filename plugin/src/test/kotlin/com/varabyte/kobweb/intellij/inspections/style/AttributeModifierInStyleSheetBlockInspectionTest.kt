@@ -3,7 +3,8 @@
 package com.varabyte.kobweb.intellij.inspections.style
 
 import com.intellij.lang.annotation.HighlightSeverity
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.quickfixes.style.DeleteAttrModifierQuickFix
 import com.varabyte.kobweb.intellij.quickfixes.style.MoveAttrModifierToExtraModifierQuickFix

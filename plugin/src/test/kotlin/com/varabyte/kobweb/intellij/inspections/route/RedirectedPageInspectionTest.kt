@@ -5,7 +5,8 @@ package com.varabyte.kobweb.intellij.inspections.route
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.test.util.selectedTextWithoutIndent
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RedirectedPageInspection()

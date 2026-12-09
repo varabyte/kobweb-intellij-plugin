@@ -13,7 +13,8 @@ import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconStyle
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SvgIconCall
 import com.varabyte.kobweb.intellij.util.kobweb.silk.asSilkIconCall
 import com.varabyte.kobweb.intellij.util.kobweb.silk.asSvgIconCall
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtCallExpression
 import java.awt.geom.Path2D

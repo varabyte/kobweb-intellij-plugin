@@ -2,7 +2,8 @@ package com.varabyte.kobweb.intellij.util.psi
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.varabyte.kobweb.intellij.test.util.elementUnderCaret
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class CommentUtilsTest : BasePlatformTestCase() {
     fun testAttachedCommentsFoundAroundProperty_CaretOnVal() {

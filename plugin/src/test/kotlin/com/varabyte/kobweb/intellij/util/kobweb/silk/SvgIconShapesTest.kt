@@ -5,9 +5,8 @@ package com.varabyte.kobweb.intellij.util.kobweb.silk
 import com.intellij.psi.search.GlobalSearchScope
 import com.varabyte.kobweb.intellij.iconpreviews.IconShape
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertAll
-import com.varabyte.truthish.assertThat
-import com.varabyte.truthish.assertThrows
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.idea.stubindex.KotlinTopLevelFunctionByPackageIndex
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
@@ -887,7 +886,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
             .distinctBy { it.name }
 
         // Kobweb 0.25.1 has 40 icons. More is fine (e.g. after upgrading Kobweb), but fewer suggests a lookup problem
-        assertThat(icons.size).isGreaterThanEqual(40)
+        assertThat(icons.size).isAtLeast(40)
         assertAll {
             for (icon in icons) {
                 withMessage("${icon.name} couldn't be read")

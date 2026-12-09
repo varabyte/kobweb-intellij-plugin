@@ -3,7 +3,8 @@
 package com.varabyte.kobweb.intellij.test.fixtures
 
 import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.idea.base.util.module
 
 /** Sanity checks that the fixture sets up modules like a real Kobweb site's `jsMain` and `jvmMain`. */

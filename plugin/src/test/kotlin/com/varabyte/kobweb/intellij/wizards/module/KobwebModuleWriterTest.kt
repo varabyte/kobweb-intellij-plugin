@@ -7,7 +7,8 @@ import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconSet
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class KobwebModuleWriterTest : BasePlatformTestCase() {
     private fun writeApp(rootDir: VirtualFile, moduleDir: String, options: KobwebAppOptions) {

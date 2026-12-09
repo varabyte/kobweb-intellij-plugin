@@ -4,7 +4,8 @@ package com.varabyte.kobweb.intellij.highlighting.route
 
 import com.varabyte.kobweb.intellij.highlighting.KobwebHighlightingColors
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt

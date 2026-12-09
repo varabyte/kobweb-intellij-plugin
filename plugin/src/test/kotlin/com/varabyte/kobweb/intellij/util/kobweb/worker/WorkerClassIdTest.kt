@@ -1,6 +1,7 @@
 package com.varabyte.kobweb.intellij.util.kobweb.worker
 
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.name.FqName
 import org.junit.Test
 

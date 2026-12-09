@@ -4,7 +4,8 @@ package com.varabyte.kobweb.intellij.findUsages.api
 
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebFullStackTestCase
 import com.varabyte.kobweb.intellij.test.util.findUsages
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType

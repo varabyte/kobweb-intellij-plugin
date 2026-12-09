@@ -9,7 +9,8 @@ import com.varabyte.kobweb.intellij.test.util.performAndExecute
 import com.varabyte.kobweb.intellij.util.kobweb.layout.LayoutPathChooser
 import com.varabyte.kobweb.intellij.util.kobweb.layout.addNoLayoutAnnotation
 import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayout
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtNamedFunction
 

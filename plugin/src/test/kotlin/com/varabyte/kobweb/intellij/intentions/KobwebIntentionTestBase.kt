@@ -2,7 +2,8 @@ package com.varabyte.kobweb.intellij.intentions
 
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.checkResultAndHighlight
-import com.varabyte.truthish.assertWithMessage
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 private const val TEST_FILE_NAME = "KobwebIntentionTest.kt"

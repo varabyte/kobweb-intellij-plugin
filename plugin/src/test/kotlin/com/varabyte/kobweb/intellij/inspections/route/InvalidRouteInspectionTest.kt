@@ -6,7 +6,8 @@ import com.intellij.codeInsight.intention.PriorityAction
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.quickfixes.route.RemovePackageMappingQuickFix
 import com.varabyte.kobweb.intellij.quickfixes.route.ReplaceRouteValueQuickFix
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = InvalidRouteInspection()

@@ -6,7 +6,8 @@ import com.intellij.testFramework.fixtures.CompletionAutoPopupTester
 import com.intellij.testFramework.runInEdtAndWait
 import com.intellij.util.ThrowableRunnable
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebFullStackTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class ApiPathAutoPopupTest : KobwebFullStackTestCase() {

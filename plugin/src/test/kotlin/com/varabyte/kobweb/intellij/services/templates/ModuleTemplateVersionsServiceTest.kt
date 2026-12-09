@@ -3,7 +3,8 @@
 package com.varabyte.kobweb.intellij.services.templates
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class ModuleTemplateVersionsServiceTest : BasePlatformTestCase() {
     fun testVersionsAreReadFromCatalog() {

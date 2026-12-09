@@ -3,8 +3,8 @@ package com.varabyte.kobweb.intellij.util.kobweb.route
 import com.varabyte.kobweb.intellij.util.kobweb.route.LinkPath.UnknownSegmentsStrategy
 import com.varabyte.kobweb.intellij.util.kobweb.route.LinkPath.UnknownSegmentsStrategy.MATCH_DYNAMIC
 import com.varabyte.kobweb.intellij.util.kobweb.route.LinkPath.UnknownSegmentsStrategy.MATCH_ANYTHING
-import com.varabyte.truthish.assertThat
-import com.varabyte.truthish.assertThrows
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.junit.Test
 
 class LinkPathTest {

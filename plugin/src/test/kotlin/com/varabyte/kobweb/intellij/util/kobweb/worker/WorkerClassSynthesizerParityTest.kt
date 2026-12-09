@@ -1,8 +1,8 @@
 package com.varabyte.kobweb.intellij.util.kobweb.worker
 
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebWorkerTestCase
-import com.varabyte.truthish.assertThat
-import com.varabyte.truthish.assertWithMessage
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze

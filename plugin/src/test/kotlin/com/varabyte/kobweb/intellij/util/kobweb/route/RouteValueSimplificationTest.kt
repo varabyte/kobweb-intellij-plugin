@@ -2,7 +2,8 @@ package com.varabyte.kobweb.intellij.util.kobweb.route
 
 import com.varabyte.kobweb.intellij.util.kobweb.route.RouteValueSimplification.Redundant
 import com.varabyte.kobweb.intellij.util.kobweb.route.RouteValueSimplification.Shorten
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.jetbrains.kotlin.name.FqName
 import org.junit.Test
 

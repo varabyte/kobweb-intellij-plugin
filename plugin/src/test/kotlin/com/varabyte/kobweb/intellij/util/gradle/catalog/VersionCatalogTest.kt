@@ -7,7 +7,8 @@ import com.intellij.psi.PsiFile
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.varabyte.kobweb.intellij.util.gradle.catalog.VersionCatalog.Entry
 import com.varabyte.kobweb.intellij.util.gradle.catalog.VersionCatalog.Version
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class VersionCatalogTest : BasePlatformTestCase() {
     private fun PsiFile.toCatalog() =

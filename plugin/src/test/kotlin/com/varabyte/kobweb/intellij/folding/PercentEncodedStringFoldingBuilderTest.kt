@@ -6,7 +6,8 @@ import com.intellij.openapi.editor.FoldRegion
 import com.intellij.testFramework.EditorTestUtil
 import com.varabyte.kobweb.intellij.settings.KobwebAppSettingsService
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {

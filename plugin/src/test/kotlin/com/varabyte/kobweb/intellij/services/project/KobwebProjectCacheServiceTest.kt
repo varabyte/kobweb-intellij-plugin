@@ -3,7 +3,8 @@
 package com.varabyte.kobweb.intellij.services.project
 
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class KobwebProjectCacheServiceTest : KobwebApplicationTestCase() {
     fun testFoldersCanBeRenamed() {

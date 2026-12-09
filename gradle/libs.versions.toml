@@ -13,7 +13,7 @@ kotlin = "2.4.21"
 kotlinx-serialization = "1.11.0"
 kobweb-icons = "0.7.2"
 batik = "1.19"
-truthish = "1.0.4"
+truthish = "2.0.1"
 junit = "4.13.2"
 
 [libraries]

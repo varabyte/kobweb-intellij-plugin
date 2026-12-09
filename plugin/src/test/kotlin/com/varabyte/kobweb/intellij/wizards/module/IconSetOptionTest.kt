@@ -8,7 +8,8 @@ import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconSet
 import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconStyle
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewService
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconSet
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import java.awt.geom.Path2D
 import java.awt.geom.Rectangle2D
 

@@ -9,7 +9,8 @@ import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.quickfixes.route.ChooseDynamicParamQuickFix
 import com.varabyte.kobweb.intellij.test.util.choicesByName
 import com.varabyte.kobweb.intellij.test.util.performAndExecute
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = UnknownDynamicParamInspection()

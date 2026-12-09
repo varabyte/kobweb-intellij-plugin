@@ -4,7 +4,8 @@ package com.varabyte.kobweb.intellij.colors
 
 import com.intellij.util.ui.ColorIcon
 import com.varabyte.kobweb.intellij.lineMarkers.KobwebLineMarkerTestBase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import java.awt.Color
 
 class KobwebColorProviderTest : KobwebLineMarkerTestBase() {

@@ -7,7 +7,8 @@ import com.varabyte.kobweb.intellij.quickfixes.route.DeletePackageMappingFileQui
 import com.varabyte.kobweb.intellij.quickfixes.route.RemovePackageMappingQuickFix
 import com.varabyte.kobweb.intellij.quickfixes.route.RemoveRouteOverrideQuickFix
 import com.varabyte.kobweb.intellij.quickfixes.route.ReplaceRouteValueQuickFix
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RedundantRouteInspection()

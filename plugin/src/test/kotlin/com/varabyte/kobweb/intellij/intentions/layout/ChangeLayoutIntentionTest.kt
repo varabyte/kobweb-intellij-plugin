@@ -5,7 +5,8 @@ import com.intellij.modcommand.ModChooseAction
 import com.varabyte.kobweb.intellij.intentions.KobwebIntentionTestBase
 import com.varabyte.kobweb.intellij.test.util.choicesByName
 import com.varabyte.kobweb.intellij.test.util.performAndExecute
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
     override val intentionFamilyName = "Change layout…"

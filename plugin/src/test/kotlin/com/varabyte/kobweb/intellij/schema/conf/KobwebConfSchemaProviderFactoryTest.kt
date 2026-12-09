@@ -5,7 +5,8 @@ package com.varabyte.kobweb.intellij.schema.conf
 import com.jetbrains.jsonSchema.extension.JsonSchemaFileProvider
 import com.jetbrains.jsonSchema.extension.JsonSchemaProviderFactory
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 // IntelliJ only fetches remote-only schemas from 2026.3 on, which is newer than the IDE that tests run against, so
 // these tests check the provider directly instead of asking `JsonSchemaService` which schema a file gets

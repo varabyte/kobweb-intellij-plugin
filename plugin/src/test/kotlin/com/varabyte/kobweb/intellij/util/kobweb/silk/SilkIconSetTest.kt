@@ -1,7 +1,8 @@
 package com.varabyte.kobweb.intellij.util.kobweb.silk
 
 import com.intellij.util.text.SemVer
-import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.junit.Test
 
 class SilkIconSetTest {

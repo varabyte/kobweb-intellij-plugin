@@ -3,8 +3,8 @@ package com.varabyte.kobweb.intellij.lineMarkers
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.findLineMarkers
-import com.varabyte.truthish.assertAll
-import com.varabyte.truthish.assertWithMessage
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 abstract class KobwebLineMarkerTestBase : KobwebApplicationTestCase() {
