@@ -78,9 +78,6 @@ Before publishing, you should make sure you've reviewed the following checklist:
   [KobwebModuleStep.kt](plugin/src/main/kotlin/com/varabyte/kobweb/intellij/wizards/module/KobwebModuleStep.kt)
   matches the Gradle version in `gradle/wrapper/gradle-wrapper.properties` at the latest release's tag. New projects
   use it for their Gradle wrapper if the plugin can't download the latest release's.
-* *(Optional)* Regenerate the Silk icon preview data with `./gradlew :tools:icon-previews-generator:generate`, and
-  publish it to the [varabyte/data](https://github.com/varabyte/data) repo if it changed (see
-  [the generator's build script](tools/icon-previews-generator/build.gradle.kts) for details).
 * The `intellijPlatform.intellijIdeaCommunity(<version>)` declaration in the `dependencies` block of the
   `build.gradle.kts` file is set to as low a version as possible (to maximize compatibility). Our current goal is to
   support the last three major versions, as a compromise to keep our APIs moving forward while still supporting a large
