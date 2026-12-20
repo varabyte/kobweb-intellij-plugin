@@ -791,19 +791,27 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
             """.trimIndent()
         )
 
-        writeLibrary(
-            rootDir,
-            "mylib",
-            KobwebLibraryOptions(
-                group = "com.example.mysite.mylib",
-                useSilk = true,
-                iconSet = null,
-                useServer = true,
-                useMarkdown = false,
-                generateReadme = true,
-                addSampleCode = false,
-            ),
-        )
+        WriteCommandAction.runWriteCommandAction(project) {
+            KobwebModuleWriter(
+                project,
+                rootDir,
+                // Override the versions that come from the real template. Otherwise, we would need to keep updating
+                // tests every time new Kobweb versions are released. These versions are so far in the future we
+                // never expect to hit them.
+                versionOverrides = mapOf("compose-runtime" to "9.1.1", "compose-html" to "9.2.2", "kotlin" to "9.3.3"),
+            ).writeLibrary(
+                "mylib",
+                KobwebLibraryOptions(
+                    group = "com.example.mysite.mylib",
+                    useSilk = true,
+                    iconSet = null,
+                    useServer = true,
+                    useMarkdown = false,
+                    generateReadme = true,
+                    addSampleCode = false,
+                ),
+            )
+        }
 
         assertThat(textOf("mylib/build.gradle.kts")).isEqualTo(
             """
@@ -864,9 +872,9 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
             """
             [versions]
             kobweb = "0.24.0"
-            compose-runtime = "1.12.0"
-            compose-html = "1.11.1"
-            kotlin = "2.4.10"
+            compose-runtime = "9.1.1"
+            compose-html = "9.2.2"
+            kotlin = "9.3.3"
 
             [libraries]
             core = { module = "com.varabyte.kobweb:kobweb-core", version.ref = "kobweb" }
@@ -2048,7 +2056,8 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
             KobwebModuleWriter(
                 project,
                 rootDir,
-                versionOverrides = mapOf("kobweb" to "0.26.0", "kotlin" to "2.5.0", "dokka" to "2.2.0"),
+                // Ridiculous versions so far into the future we don't ever expect to have to update these values again
+                versionOverrides = mapOf("kobweb" to "9.1.1", "kotlin" to "9.2.2", "dokka" to "9.3.3"),
             ).writeLibrary(
                 "mylib",
                 KobwebLibraryOptions(
@@ -2064,9 +2073,12 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
         }
 
         val catalogText = textOf("gradle/libs.versions.toml")
-        assertThat(catalogText).contains("kobweb = \"0.26.0\"")
-        assertThat(catalogText).contains("kotlin = \"2.5.0\"")
-        assertThat(catalogText).contains("compose-runtime = \"1.12.0\"")
+        assertThat(catalogText).contains("kobweb = \"9.1.1\"")
+        assertThat(catalogText).contains("kotlin = \"9.2.2\"")
+        // Versions without an override keep the template's
+        val templateCatalogText =
+            KobwebModuleWriter::class.java.getResource("/kobweb/templates/libs.versions.toml")!!.readText()
+        assertThat(catalogText).contains(templateCatalogText.lines().first { it.startsWith("compose-runtime = ") })
         assertThat(catalogText).doesNotContain("dokka")
     }
 

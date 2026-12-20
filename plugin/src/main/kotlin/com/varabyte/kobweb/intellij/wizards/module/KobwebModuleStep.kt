@@ -560,7 +560,7 @@ class KobwebModuleStep(
          * The Gradle version of a new project's wrapper if the latest Kobweb release's can't be fetched: the one
          * Kobweb's latest release (at the time this plugin was released) was built with.
          */
-        const val NEW_PROJECT_GRADLE_VERSION = "9.7.0"
+        const val NEW_PROJECT_GRADLE_VERSION = "9.9.4"
 
         /** How long Create waits for the latest Kobweb versions, if they're still being fetched. */
         val LATEST_VERSIONS_TIMEOUT = 2.seconds
