@@ -473,6 +473,80 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
         )
     }
 
+    fun testAppSampleCodeWithServerCallsHelloApi() {
+        val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
+            .virtualFile.parent
+
+        writeApp(
+            rootDir,
+            "site",
+            KobwebAppOptions(
+                group = "com.example.mysite",
+                title = "My Site",
+                useSilk = false,
+                iconSet = null,
+                useServer = true,
+                useMarkdown = false,
+                generateReadme = false,
+                addSampleCode = true,
+            ),
+        )
+
+        assertThat(textOf("site/src/jvmMain/kotlin/com/example/mysite/api/Hello.kt")).isEqualTo(
+            $$"""
+            package com.example.mysite.api
+
+            import com.varabyte.kobweb.api.Api
+            import com.varabyte.kobweb.api.ApiContext
+            import com.varabyte.kobweb.api.http.bodyOf
+            import com.varabyte.kobweb.api.http.text
+
+            /**
+             * Sends a greeting back to the caller.
+             *
+             * If the request sends any text in the body, that's used as the name. (A real application should send structured data
+             * like JSON instead.)
+             */
+            @Api
+            suspend fun hello(ctx: ApiContext) {
+                val name = ctx.req.body?.text() ?: "world"
+                ctx.res.body = bodyOf("Hello, $name!")
+            }
+
+            """.trimIndent()
+        )
+        assertThat(textOf("site/src/jsMain/kotlin/com/example/mysite/pages/Index.kt")).isEqualTo(
+            """
+            package com.example.mysite.pages
+
+            import androidx.compose.runtime.*
+            import com.varabyte.kobweb.api.api
+            import com.varabyte.kobweb.browser.http.bodyAsBytes
+            import com.varabyte.kobweb.browser.http.bodyOf
+            import com.varabyte.kobweb.core.Page
+            import com.varabyte.kobweb.core.layout.Layout
+            import kotlinx.browser.window
+            import org.jetbrains.compose.web.dom.P
+            import org.jetbrains.compose.web.dom.Text
+
+            @Page
+            @Layout(".components.layouts.PageLayout")
+            @Composable
+            fun HomePage() {
+                LaunchedEffect(Unit) {
+                    // Calls the API endpoint in `src/jvmMain/.../api/Hello.kt`
+                    // Check the console in your browser's dev tools after you visit this page.
+                    console.log(window.api.query("hello", bodyOf("Kobweb")).bodyAsBytes().decodeToString())
+                }
+
+                // TODO: Replace the following with your own content
+                P { Text("THIS PAGE INTENTIONALLY LEFT BLANK") }
+            }
+
+            """.trimIndent()
+        )
+    }
+
     fun testAppColorModeButtonUsesMaterialSymbols() {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
@@ -765,6 +839,7 @@ class KobwebModuleWriterTest : BasePlatformTestCase() {
         assertThat(exists("site/src/jsMain/resources/public/favicon.ico")).isFalse()
         assertThat(exists("site/src/jsMain/resources/markdown")).isFalse()
         assertThat(exists("site/src/jvmMain/kotlin/com/example/mysite/api")).isTrue()
+        assertThat(exists("site/src/jvmMain/kotlin/com/example/mysite/api/Hello.kt")).isFalse()
         assertThat(exists("site/README.md")).isFalse()
     }
 

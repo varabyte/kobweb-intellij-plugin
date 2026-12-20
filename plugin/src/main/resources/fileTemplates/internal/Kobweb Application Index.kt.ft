@@ -1,6 +1,11 @@
 package ${PACKAGE}.pages
 
 import androidx.compose.runtime.*
+#if ($USE_SERVER)
+import com.varabyte.kobweb.api.api
+import com.varabyte.kobweb.browser.http.bodyAsBytes
+import com.varabyte.kobweb.browser.http.bodyOf
+#end
 import com.varabyte.kobweb.core.Page
 import com.varabyte.kobweb.core.layout.Layout
 #if ($USE_MARKDOWN)
@@ -10,6 +15,9 @@ import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.navigation.Anchor
 #end
 #end
+#if ($USE_SERVER)
+import kotlinx.browser.window
+#end
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Text
 
@@ -17,6 +25,14 @@ import org.jetbrains.compose.web.dom.Text
 @Layout(".components.layouts.PageLayout")
 @Composable
 fun HomePage() {
+#if ($USE_SERVER)
+    LaunchedEffect(Unit) {
+        // Calls the API endpoint in `src/jvmMain/.../api/Hello.kt`
+        // Check the console in your browser's dev tools after you visit this page.
+        console.log(window.api.query("hello", bodyOf("Kobweb")).bodyAsBytes().decodeToString())
+    }
+
+#end
     // TODO: Replace the following with your own content
     P { Text("THIS PAGE INTENTIONALLY LEFT BLANK") }
 #if ($USE_MARKDOWN)

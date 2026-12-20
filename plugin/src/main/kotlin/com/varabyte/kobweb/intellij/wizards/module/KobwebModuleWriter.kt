@@ -158,6 +158,13 @@ class KobwebModuleWriter(
                 )
             }
             moduleRoot.writeTemplate("$kotlinDir/pages/Index.kt", "Kobweb Application Index.kt", properties)
+            if (options.useServer) {
+                moduleRoot.writeTemplate(
+                    "src/jvmMain/kotlin/$packagePath/api/Hello.kt",
+                    "Kobweb Application Hello.kt",
+                    properties,
+                )
+            }
             if (options.useMarkdown) {
                 moduleRoot.writeTemplate(
                     "src/jsMain/resources/markdown/About.md",
