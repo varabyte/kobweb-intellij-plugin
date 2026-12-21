@@ -9,6 +9,7 @@ import com.intellij.codeInsight.hints.declarative.InlayProviderPassInfo
 import com.intellij.codeInsight.hints.declarative.impl.DeclarativeInlayHintsPass
 import com.intellij.codeInsight.hints.declarative.impl.views.TextInlayPresentationEntry
 import com.intellij.codeInsight.hints.declarative.impl.util.DeclarativeHintsDumpUtil
+import com.intellij.codeInsight.multiverse.codeInsightContext
 import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.progress.EmptyProgressIndicator
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
@@ -51,6 +52,7 @@ abstract class KobwebInlayHintsTestBase : KobwebApplicationTestCase() {
         val pass = ActionUtil.underModalProgress(project, "") {
             DeclarativeInlayHintsPass(myFixture.file, myFixture.editor, listOf(passInfo), isPreview = false)
         }
+        pass.setContext(myFixture.file.codeInsightContext)
         ActionUtil.underModalProgress(project, "") { pass.doCollectInformation(EmptyProgressIndicator()) }
         pass.applyInformationToEditor()
 

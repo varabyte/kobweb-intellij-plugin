@@ -17,6 +17,7 @@ import com.varabyte.kobweb.intellij.notification.KobwebNotifier
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
 import com.varabyte.kobweb.intellij.util.kobweb.KobwebPluginState
 import com.varabyte.kobweb.intellij.util.kobweb.kobwebPluginState
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceModuleStateModificationEvent
 
 /**
@@ -75,6 +76,7 @@ class KobwebPostStartupProjectActivity : ProjectActivity {
             // knows about, such as a code edit or a change to a module's dependencies. Without this, the IDE could keep
             // using the old worker class name.
             ApplicationManager.getApplication().invokeLater({
+                @OptIn(KaPlatformInterface::class)
                 runWriteAction { project.publishGlobalSourceModuleStateModificationEvent() }
             }, project.disposed)
         }

@@ -16,6 +16,8 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
      */
     private fun findPercentEncodedFoldRegions(@Language("kotlin") code: String): List<FoldRegion> {
         myFixture.configureByText("Test.kt", code)
+        // IntelliJ leaves folds on the caret's line expanded when a file opens, so keep the caret out of the way
+        myFixture.editor.caretModel.moveToOffset(myFixture.editor.document.textLength)
         EditorTestUtil.buildInitialFoldingsInBackground(myFixture.editor)
         val document = myFixture.editor.document
         return myFixture.editor.foldingModel.allFoldRegions

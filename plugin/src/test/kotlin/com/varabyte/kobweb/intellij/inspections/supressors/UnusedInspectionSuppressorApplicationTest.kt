@@ -3,6 +3,7 @@ package com.varabyte.kobweb.intellij.inspections.supressors
 import com.intellij.openapi.application.WriteAction
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.configureByTextAndHighlight
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceModuleStateModificationEvent
 import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
 
@@ -69,6 +70,7 @@ class UnusedInspectionSuppressorApplicationTest : KobwebApplicationTestCase() {
 
         // Make sure we don't hold onto the analysis session that the first highlighting pass used (e.g. inside a cached
         // value), by invalidating that session and then editing the file (which invalidates any cached values).
+        @OptIn(KaPlatformInterface::class)
         WriteAction.run<Throwable> { project.publishGlobalSourceModuleStateModificationEvent() }
         myFixture.type("\n")
         myFixture.checkHighlighting()

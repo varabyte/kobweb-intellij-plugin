@@ -1,3 +1,5 @@
+@file:OptIn(KaExperimentalApi::class, KaSpiExtensionPoint::class)
+
 package com.varabyte.kobweb.intellij.resolve.worker
 
 import com.intellij.openapi.module.Module
@@ -19,6 +21,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.worker.findWorkerFactoryClass
 import com.varabyte.kobweb.intellij.util.kobweb.worker.synthesizeWorkerClassSource
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.KaSpiExtensionPoint
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
@@ -47,7 +50,6 @@ import org.jetbrains.kotlin.psi.KtElement
  * Our synthesized class is always considered the source of truth, so we hide the real KSP output from the IDE if it
  * exists.
  */
-@OptIn(KaExperimentalApi::class)
 class WorkerResolveExtensionProvider : KaResolveExtensionProvider() {
     override fun provideExtensionsFor(module: KaModule): List<KaResolveExtension> {
         // Only synthesize the worker class for main (production) sources. Test sources can already see it from there,
@@ -62,7 +64,6 @@ class WorkerResolveExtensionProvider : KaResolveExtensionProvider() {
     }
 }
 
-@OptIn(KaExperimentalApi::class)
 private class WorkerResolveExtension(
     private val module: Module,
     private val fqcnOverride: String?,
@@ -110,7 +111,6 @@ private class WorkerResolveExtension(
     override fun getShadowedScope(): GlobalSearchScope = kspOutputScope
 }
 
-@OptIn(KaExperimentalApi::class)
 private class WorkerResolveExtensionFile(
     val classId: ClassId,
     private val source: String,

@@ -75,12 +75,15 @@ dependencies {
     intellijPlatform {
         // The version of IntelliJ IDEA we build against.
         // See all versions here: https://www.jetbrains.com/idea/download/other/
-        // We generally aim to support about / at least 3 major versions back
-        // NOTE: We build against 2025.3.2 (instead of 2025.3) because earlier versions crash when indexing Kobweb 0.25+
-        // libraries (which tests depend on). However, the plugin declares support for all 2025.3 releases (as
-        // `sinceBuild` is derived from the major release and not the patch version). We think this is OK as 1) most
-        // users will have upgraded to newer patch versions anyway and 2) older versions of Kobweb don't crash.
-        intellijIdea("2025.3.2")
+        //
+        // We pick the oldest version that can read the latest Kobweb release (as of publishing the plugin), so bump it
+        // whenever Kobweb moves to a newer Kotlin version.
+        //
+        // An IDE can only read libraries built with Kotlin up to one version newer than its bundled Kotlin plugin. For
+        // example, Kobweb 0.26.0 is built with Kotlin 2.5, which IntelliJ 2025.3 (bundling Kotlin 2.3) can't read, so
+        // none of Kobweb's code resolves there. Supporting such an IDE would also mean our New Project Wizard creates
+        // projects that are broken from the start.
+        intellijIdea("2026.1")
 
         // See https://jb.gg/ij-plugin-dependencies
         bundledPlugins(

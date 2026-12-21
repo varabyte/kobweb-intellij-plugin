@@ -25,6 +25,7 @@ import com.varabyte.kobweb.intellij.project.KobwebProject.Source.Local
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
 import com.varabyte.kobweb.intellij.util.kobweb.KobwebPluginState
 import com.varabyte.kobweb.intellij.util.kobweb.kobwebPluginState
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceModuleStateModificationEvent
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.idea.base.platforms.KotlinJavaScriptLibraryKind
@@ -135,6 +136,7 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
 
         // Kotlin analysis may have cached results based on the previous registration (e.g. from an earlier test)
         // (Wrapped in `runInEdtAndWait` for as some tests run off the UI thread)
+        @OptIn(KaPlatformInterface::class)
         runInEdtAndWait { WriteAction.run<Throwable> { project.publishGlobalSourceModuleStateModificationEvent() } }
     }
 
