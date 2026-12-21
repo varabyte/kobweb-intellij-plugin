@@ -44,8 +44,8 @@ class SilkIconPopup(private val call: KtCallExpression, private val iconPreviews
     private val previews get() = iconPreviews.all
 
     // Captured up front, as reading PSI requires a read action, which the popup's Swing listeners don't run in
-    private val file = ReadAction.compute<PsiFile, RuntimeException> { call.containingFile }
-    private val project = ReadAction.compute<Project, RuntimeException> { call.project }
+    private val file = ReadAction.computeBlocking<PsiFile, RuntimeException> { call.containingFile }
+    private val project = ReadAction.computeBlocking<Project, RuntimeException> { call.project }
 
     fun show(point: RelativePoint) {
         val defaultPreview = previews.first()

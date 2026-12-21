@@ -138,7 +138,7 @@ fun KtDotQualifiedExpression.toModifierChainInfo(): ModifierChainInfo = with(kaS
     val entries = chainedCalls.map { (funcDefn, callExpr) ->
         val funcCall = callExpr.resolveToCall()?.singleFunctionCallOrNull()
         val hasTrailingLambda = callExpr.valueArguments.lastOrNull() is KtLambdaArgument
-        val argMapping = funcCall?.argumentMapping ?: emptyMap()
+        val argMapping = funcCall?.valueArgumentMapping ?: emptyMap()
 
         val parameters = mutableListOf<ModifierChainInfo.Entry.Parameter>()
         if (funcCall != null) {

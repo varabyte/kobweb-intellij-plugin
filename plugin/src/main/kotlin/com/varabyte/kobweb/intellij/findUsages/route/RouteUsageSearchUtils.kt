@@ -82,6 +82,6 @@ internal fun Route.processCandidateStrings(
     } else {
         // Without any text to look up, we have to check every string, but routes without any static segments are rare
         // (e.g. the home page, "/")
-        ReadAction.run<Throwable> { scope.forEachString(::processString) }
+        ReadAction.runBlocking<Throwable> { scope.forEachString(::processString) }
     }
 }

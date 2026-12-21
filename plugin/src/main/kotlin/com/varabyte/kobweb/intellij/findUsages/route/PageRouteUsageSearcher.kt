@@ -24,9 +24,9 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
  */
 class PageRouteUsageSearcher : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val (page, route) = ReadAction.compute<Pair<KtNamedFunction, PageRoute>?, Throwable> {
-            val page = element as? KtNamedFunction ?: return@compute null
-            if (!page.isInReadableKobwebProject()) return@compute null
+        val (page, route) = ReadAction.computeBlocking<Pair<KtNamedFunction, PageRoute>?, Throwable> {
+            val page = element as? KtNamedFunction ?: return@computeBlocking null
+            if (!page.isInReadableKobwebProject()) return@computeBlocking null
             page.findRoute()?.let { route -> page to route }
         } ?: return
 

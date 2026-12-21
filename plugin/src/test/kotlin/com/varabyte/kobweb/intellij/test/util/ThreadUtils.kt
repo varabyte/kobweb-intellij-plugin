@@ -1,7 +1,7 @@
 package com.varabyte.kobweb.intellij.test.util
 
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.runReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import java.util.concurrent.CompletableFuture
 import javax.swing.SwingUtilities
 
@@ -12,7 +12,7 @@ inline fun <R> runOffEdtAndWait(crossinline block: () -> R): R {
 
     ApplicationManager.getApplication().executeOnPooledThread {
         try {
-            val result = runReadAction {
+            val result = runReadActionBlocking {
                 block()
             }
             future.complete(result)

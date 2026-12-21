@@ -248,7 +248,7 @@ fun KtCallExpression.asSilkIconCall(): SilkIconCall? = with(kaSession) {
         SilkIconCall.StyleEnum(type.classId.asSingleFqName(), entryNames)
     }
     val styleExpression =
-        call.argumentMapping.entries.find { (_, param) -> param.symbol.name.asString() == "style" }?.key
+        call.valueArgumentMapping.entries.find { (_, param) -> param.symbol.name.asString() == "style" }?.key
     val styleArgument = if (styleExpression == null) {
         SilkIconCall.StyleArgument.Absent
     } else {
@@ -270,7 +270,7 @@ fun KtCallExpression.asSilkIconCall(): SilkIconCall? = with(kaSession) {
         iconSetVersion = call.symbol.psi?.findIconSetVersion(iconSet),
         styleArgument,
         styleEnum,
-        parameterNames = call.argumentMapping.entries
+        parameterNames = call.valueArgumentMapping.entries
             .mapNotNull { (expression, param) -> (expression.parent as? KtValueArgument)?.let { it to param.name } }
             .toMap(),
     )

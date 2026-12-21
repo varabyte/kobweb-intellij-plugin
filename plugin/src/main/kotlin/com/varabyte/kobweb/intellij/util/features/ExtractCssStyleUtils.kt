@@ -52,7 +52,7 @@ fun PsiElement.toInlineModifierChain(allowAnyElementInChain: Boolean = false): K
 
                     val inheritsParentContext = analyze(enclosing) {
                         val functionCall = callExpr.resolveToCall()?.successfulFunctionCallOrNull() ?: return false
-                        val paramSymbol = functionCall.argumentMapping[enclosing]?.symbol ?: return false
+                        val paramSymbol = functionCall.valueArgumentMapping[enclosing]?.symbol ?: return false
                         val paramType = paramSymbol.returnType as? KaFunctionType ?: return false
                         if (paramType.annotations.contains(COMPOSABLE_CLASS_ID)) return true
 

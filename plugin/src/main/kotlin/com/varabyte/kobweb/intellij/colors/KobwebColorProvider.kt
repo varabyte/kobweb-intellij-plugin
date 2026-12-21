@@ -356,7 +356,7 @@ private fun KtCallExpression.tryParseKobwebColorFunctionColor(): Color? {
         val call = ktExpression.resolveToCall()?.successfulFunctionCallOrNull() ?: return@analyze
         // Put arguments in parameter order, since named arguments can be written in any order
         val parameters = call.symbol.valueParameters
-        val functionArgs = call.argumentMapping.entries
+        val functionArgs = call.valueArgumentMapping.entries
             .sortedBy { (_, parameter) -> parameters.indexOf(parameter.symbol) }
             .map { (argument, _) -> argument }
 

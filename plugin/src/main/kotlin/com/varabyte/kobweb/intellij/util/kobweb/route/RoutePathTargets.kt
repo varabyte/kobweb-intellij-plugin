@@ -230,7 +230,7 @@ private fun KtExpression.findInheritingCall(): KtExpression? = with(kaSession) {
     val callElement = argument.getStrictParentOfType<KtCallElement>() as? KtCallExpression ?: return null
     val call = callElement.resolveToCall()?.singleFunctionCallOrNull() ?: return null
     val (parameterName, _) = INHERITING_ROUTE_PARAMETERS[call.symbol.callableId] ?: return null
-    if (call.argumentMapping[this@findInheritingCall]?.symbol?.name?.asString() != parameterName) return null
+    if (call.valueArgumentMapping[this@findInheritingCall]?.symbol?.name?.asString() != parameterName) return null
     return callElement.getQualifiedExpressionForSelectorOrThis()
 }
 
@@ -312,7 +312,7 @@ private fun KtExpression.findForwardedRoutePathTarget(visitedParameters: Set<KtP
         val argument = parent as? KtValueArgument ?: return null
         val callElement = argument.getStrictParentOfType<KtCallElement>() ?: return null
         val call = callElement.resolveToCall()?.singleFunctionCallOrNull() ?: return null
-        val parameterSymbol = call.argumentMapping[this@findForwardedRoutePathTarget]?.symbol ?: return null
+        val parameterSymbol = call.valueArgumentMapping[this@findForwardedRoutePathTarget]?.symbol ?: return null
         if (parameterSymbol.origin != KaSymbolOrigin.SOURCE) return null
         val parameter = parameterSymbol.psi as? KtParameter ?: return null
         if (parameter in visitedParameters) return null

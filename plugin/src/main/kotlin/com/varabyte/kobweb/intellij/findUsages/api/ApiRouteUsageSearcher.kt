@@ -29,8 +29,8 @@ import org.jetbrains.kotlin.psi.KtProperty
  */
 class ApiRouteUsageSearcher : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val (endpoint, route) = ReadAction.compute<Pair<KtCallableDeclaration, Route>?, Throwable> {
-            if (!element.isInReadableKobwebProject()) return@compute null
+        val (endpoint, route) = ReadAction.computeBlocking<Pair<KtCallableDeclaration, Route>?, Throwable> {
+            if (!element.isInReadableKobwebProject()) return@computeBlocking null
             val route = when (element) {
                 is KtNamedFunction -> element.findApiRoute()
                 is KtProperty -> analyze(element) { element.findApiStreamRoute() }

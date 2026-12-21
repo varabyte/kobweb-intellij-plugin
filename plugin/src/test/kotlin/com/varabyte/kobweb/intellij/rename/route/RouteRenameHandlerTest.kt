@@ -86,7 +86,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
     private fun renameHandlerAtCaret(): RenameHandler {
         val context = EditorUtil.getEditorDataContext(myFixture.editor)
         return allowAnalysisOnEdt {
-            ReadAction.compute<RenameHandler, Throwable> {
+            ReadAction.computeBlocking<RenameHandler, Throwable> {
                 val handler = RenameHandlerRegistry.getInstance().getRenameHandlers(context).single()
                 // The Kotlin plugin's handler delegates to whichever of its own handlers is available
                 (handler as? KotlinRenameDispatcherHandler)?.getRenameHandler(context) ?: handler

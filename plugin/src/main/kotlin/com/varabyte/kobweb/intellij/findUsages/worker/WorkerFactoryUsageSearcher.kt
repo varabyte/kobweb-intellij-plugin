@@ -30,11 +30,11 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
  */
 class WorkerFactoryUsageSearcher : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val workerClass = ReadAction.compute<PsiElement?, Throwable> {
-            if (!element.isInReadableKobwebProject(KobwebProjectTypes.WorkerOnly)) return@compute null
-            val factoryClass = (element as? KtClassOrObject)?.asWorkerFactoryClass() ?: return@compute null
+        val workerClass = ReadAction.computeBlocking<PsiElement?, Throwable> {
+            if (!element.isInReadableKobwebProject(KobwebProjectTypes.WorkerOnly)) return@computeBlocking null
+            val factoryClass = (element as? KtClassOrObject)?.asWorkerFactoryClass() ?: return@computeBlocking null
             val fqcnOverride = element.findKobwebProject()?.worker?.fqcn
-            val workerClassId = factoryClass.computeWorkerClassId(fqcnOverride) ?: return@compute null
+            val workerClassId = factoryClass.computeWorkerClassId(fqcnOverride) ?: return@computeBlocking null
             analyze(factoryClass.ktClass) { factoryClass.findSynthesizedWorkerClass(workerClassId) }
         } ?: return
 

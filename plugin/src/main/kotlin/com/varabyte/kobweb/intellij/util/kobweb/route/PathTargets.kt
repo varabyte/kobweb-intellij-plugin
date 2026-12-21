@@ -231,7 +231,7 @@ private fun <T : PathTarget> KtExpression.findParameterPathTarget(annotation: Pa
         val argument = parent as? KtValueArgument ?: return null
         val callElement = argument.getStrictParentOfType<KtCallElement>() ?: return null
         val call = callElement.resolveToCall()?.singleFunctionCallOrNull() ?: return null
-        val parameter = call.argumentMapping[this@findParameterPathTarget]?.symbol ?: return null
+        val parameter = call.valueArgumentMapping[this@findParameterPathTarget]?.symbol ?: return null
         parameter.findPathTarget(annotation)?.let { return it }
 
         val (implicitName, implicitTarget) = when (val function = call.symbol) {
