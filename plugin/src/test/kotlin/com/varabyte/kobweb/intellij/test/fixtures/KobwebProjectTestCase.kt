@@ -91,19 +91,25 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
             super.configureModule(module, model, contentEntry)
             model.getModuleExtension(LanguageLevelModuleExtension::class.java).languageLevel = LanguageLevel.JDK_11
 
-            // Our module is Kotlin/JS (see `configureKotlinJsFacet`), which ignores libraries not marked as JS
+            // Give each klib its own library (with its sources), as some features look up the klib a declaration comes
+            // from, e.g. to read its metadata. This mimics what happens in real projects.
             val libraryTableModel = model.moduleLibraryTable.modifiableModel
-            val library = libraryTableModel.createLibrary("kobweb", KotlinJavaScriptLibraryKind)
-            libraryTableModel.commit()
-            library.modifiableModel.apply {
-                filesFromProperty("kobweb.test.js.klibs").forEach {
-                    addRoot(VfsUtil.getUrlForLibraryRoot(it.toPath()), OrderRootType.CLASSES)
+            // Each entry is a klib, followed by `=<sources jar>` if it has one (see plugin/build.gradle.kts)
+            val libs = System.getProperty("kobweb.test.js.libs")!!.split(File.pathSeparator).filter { it.isNotBlank() }
+            libs.forEach { lib ->
+                val klib = File(lib.substringBefore('='))
+                val sources = lib.substringAfter('=', missingDelimiterValue = "").takeIf { it.isNotEmpty() }?.let(::File)
+
+                val library = libraryTableModel.createLibrary(klib.nameWithoutExtension, KotlinJavaScriptLibraryKind)
+                library.modifiableModel.apply {
+                    addRoot(VfsUtil.getUrlForLibraryRoot(klib.toPath()), OrderRootType.CLASSES)
+                    if (sources != null) {
+                        addRoot(VfsUtil.getUrlForLibraryRoot(sources.toPath()), OrderRootType.SOURCES)
+                    }
+                    commit()
                 }
-                filesFromProperty("kobweb.test.js.sources").forEach {
-                    addRoot(VfsUtil.getUrlForLibraryRoot(it.toPath()), OrderRootType.SOURCES)
-                }
-                commit()
             }
+            libraryTableModel.commit()
 
             configureKotlinJsFacet(module)
         }

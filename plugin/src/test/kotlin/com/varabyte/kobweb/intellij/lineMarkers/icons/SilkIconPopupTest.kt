@@ -1,13 +1,13 @@
 package com.varabyte.kobweb.intellij.lineMarkers.icons
 
 import com.intellij.psi.util.PsiTreeUtil
-import com.varabyte.kobweb.intellij.iconpreviews.IconShape
-import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconSet
-import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconStyle
 import com.varabyte.kobweb.intellij.services.icons.IconCallPreviews
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewService
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
+import com.varabyte.kobweb.intellij.test.util.FontAwesomeSource
+import com.varabyte.kobweb.intellij.test.util.addLegacyFaIconsKt
 import com.varabyte.kobweb.intellij.test.util.analyzeOnEdt
+import com.varabyte.kobweb.intellij.test.util.useFakeFaIconSetForTests
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconSet
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconStyle
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SvgIconCall
@@ -17,12 +17,21 @@ import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtCallExpression
-import java.awt.geom.Path2D
-import java.awt.geom.Rectangle2D
 
 class SilkIconPopupTest : KobwebApplicationTestCase() {
     private fun faStyle(enumEntry: String): SilkIconStyle =
         SilkIconSet.FONT_AWESOME.styles.single { enumEntry in it.enumEntries }
+
+    override fun setUp() {
+        super.setUp()
+
+        IconPreviewService.instance.useFakeFaIconSetForTests(
+            FontAwesomeSource.V7,
+            regularIcons = listOf("square"),
+            solidIcons = emptyList(),
+            testRootDisposable,
+        )
+    }
 
     /** Choose [targetStyle] (or "Default", if null) for the `FaSquare` call in [code], and check the result. */
     private fun doTest(
@@ -34,19 +43,6 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         val call = PsiTreeUtil.findChildrenOfType(myFixture.file, KtCallExpression::class.java)
             .single { it.calleeExpression?.text == "FaSquare" }
         val iconCall = analyzeOnEdt(call) { call.asSilkIconCall() } ?: error("Not an icon call")
-
-        // Tests don't actually check the preview, but the popup needs one. So we load a stand-in placeholder.
-        val square = IconShape("square", 1f, Path2D.Float(Rectangle2D.Float(0f, 0f, 1f, 1f)))
-        IconPreviewService.instance.useIconSetForTests(
-            SilkIconSet.FONT_AWESOME,
-            PreviewIconSet(
-                "fa6",
-                listOf(
-                    PreviewIconStyle("far", listOf(square)),
-                ),
-            ),
-            testRootDisposable,
-        )
         val previews = IconCallPreviews.find(iconCall) ?: error("No previews")
         SilkIconPopup(call, previews).setStyle(targetStyle)
 
@@ -103,21 +99,12 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
     }
 
     fun testChoosingStyleUsesOldEntries() {
-        // A stand-in for the legacy `silk-icons-fa` artifact, whose style enum had different entries (and was called
-        // just `IconStyle` and not `FaIconStyle`).
-        myFixture.addFileToProject(
-            "silk/FaIcons.kt",
-            """
-            package com.varabyte.kobweb.silk.components.icons.fa
-
-            import androidx.compose.runtime.Composable
-            import com.varabyte.kobweb.compose.ui.Modifier
-
-            enum class IconStyle { FILLED, OUTLINE }
-
-            @Composable
-            fun FaSquare(style: IconStyle, modifier: Modifier = Modifier) {}
-            """.trimIndent()
+        myFixture.addLegacyFaIconsKt("Square")
+        IconPreviewService.instance.useFakeFaIconSetForTests(
+            FontAwesomeSource.V6,
+            regularIcons = listOf("square"),
+            solidIcons = emptyList(),
+            testRootDisposable,
         )
 
         doTest(

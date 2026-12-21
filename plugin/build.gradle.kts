@@ -225,7 +225,7 @@ fun Project.isSnapshot() = version.toString().endsWith("-SNAPSHOT")
 
 tasks.withType<Test>().configureEach {
     // Sources are needed as the plugin inspects library function bodies
-    fun ResolvableDependencies.sources() = artifactView {
+    fun ResolvableDependencies.sourceArtifacts() = artifactView {
         // Lets this view select the sources variant of each resolved dependency (not just its klib / jar)
         @Suppress("UnstableApiUsage")
         withVariantReselection()
@@ -234,21 +234,27 @@ tasks.withType<Test>().configureEach {
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category::class.java, Category.DOCUMENTATION))
             attribute(DocsType.DOCS_TYPE_ATTRIBUTE, objects.named(DocsType::class.java, DocsType.SOURCES))
         }
-    }.files
+    }.artifacts
 
-    val jsKlibs = kobwebTestJsLibs.incoming.files
-    val jsSources = kobwebTestJsLibs.incoming.sources()
+    val jsKlibs = kobwebTestJsLibs.incoming.artifacts
+    val jsSources = kobwebTestJsLibs.incoming.sourceArtifacts()
     val jvmJars = kobwebTestJvmLibs.incoming.files
-    val jvmSources = kobwebTestJvmLibs.incoming.sources()
+    val jvmSources = kobwebTestJvmLibs.incoming.sourceArtifacts().artifactFiles
 
     // Golden files for `WorkerClassSynthesizerParityTest` (see the README next to them)
     val workerCases = layout.projectDirectory.dir("src/test/testData/worker/cases")
-    inputs.files(jsKlibs, jsSources, jvmJars, jvmSources)
+    inputs.files(jsKlibs.artifactFiles, jsSources.artifactFiles, jvmJars, jvmSources)
     inputs.dir(workerCases).withPathSensitivity(PathSensitivity.RELATIVE)
     jvmArgumentProviders.add(CommandLineArgumentProvider {
+        // Each klib paired with its sources jar, if it has one, as `<klib>=<sources>`. Their file names don't always
+        // match, so pair them by the dependency they came from instead. For example, `kobweb-silk-js-0.26.0.klib` and
+        // `kobweb-silk-0.26.0-sources.jar` both come from `com.varabyte.kobweb:kobweb-silk:0.26.0`.
+        val sourcesByComponent = jsSources.artifacts.associate { it.id.componentIdentifier to it.file }
+        val jsLibs = jsKlibs.artifacts.map { klib ->
+            listOfNotNull(klib.file, sourcesByComponent[klib.id.componentIdentifier]).joinToString("=")
+        }
         listOf(
-            "-Dkobweb.test.js.klibs=${jsKlibs.files.joinToString(File.pathSeparator)}",
-            "-Dkobweb.test.js.sources=${jsSources.files.joinToString(File.pathSeparator)}",
+            "-Dkobweb.test.js.libs=${jsLibs.joinToString(File.pathSeparator)}",
             "-Dkobweb.test.jvm.jars=${jvmJars.files.joinToString(File.pathSeparator)}",
             "-Dkobweb.test.jvm.sources=${jvmSources.files.joinToString(File.pathSeparator)}",
             "-Dkobweb.test.worker.cases=${workerCases.asFile}",

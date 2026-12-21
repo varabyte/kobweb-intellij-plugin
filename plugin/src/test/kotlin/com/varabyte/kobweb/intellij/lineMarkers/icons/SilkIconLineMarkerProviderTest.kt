@@ -7,6 +7,9 @@ import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconSet
 import com.varabyte.kobweb.intellij.iconpreviews.PreviewIconStyle
 import com.varabyte.kobweb.intellij.lineMarkers.KobwebLineMarkerTestBase
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewService
+import com.varabyte.kobweb.intellij.test.util.FontAwesomeSource
+import com.varabyte.kobweb.intellij.test.util.addLegacyFaIconsKt
+import com.varabyte.kobweb.intellij.test.util.useFakeFaIconSetForTests
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconSet
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -17,18 +20,12 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
     override fun setUp() {
         super.setUp()
 
-        // Stand-in outlines, so tests don't need to download real icon data. Only the names and styles matter here.
-        fun icons(vararg names: String) = names.map { IconShape(it, 1f, Path2D.Float(Rectangle2D.Float(0f, 0f, 1f, 1f))) }
-        IconPreviewService.instance.useIconSetForTests(
-            SilkIconSet.FONT_AWESOME,
-            PreviewIconSet(
-                "fa6",
-                listOf(
-                    PreviewIconStyle("far", icons("square")),
-                    PreviewIconStyle("fas", icons("square", "anchor")),
-                    PreviewIconStyle("fab", icons("github")),
-                ),
-            ),
+        // Latest Kobweb defaults to FA7
+        IconPreviewService.instance.useFakeFaIconSetForTests(
+            FontAwesomeSource.V7,
+            regularIcons = listOf("square"),
+            solidIcons = listOf("square", "anchor"),
+            brandIcons = listOf("github"),
             testRootDisposable,
         )
     }
@@ -85,21 +82,12 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
     }
 
     fun testGutterIconShownForOldStyles() {
-        // A stand-in for legacy versions of `silk-icons-fa`, whose style enum had different entries (and was called
-        // simply `IconStyle`, not `FaIconStyle`).
-        myFixture.addFileToProject(
-            "silk/FaIcons.kt",
-            """
-            package com.varabyte.kobweb.silk.components.icons.fa
-
-            import androidx.compose.runtime.Composable
-            import com.varabyte.kobweb.compose.ui.Modifier
-
-            enum class IconStyle { FILLED, OUTLINE }
-
-            @Composable
-            fun FaSquare(style: IconStyle, modifier: Modifier = Modifier) {}
-            """.trimIndent()
+        myFixture.addLegacyFaIconsKt("Square")
+        IconPreviewService.instance.useFakeFaIconSetForTests(
+            FontAwesomeSource.V6,
+            regularIcons = listOf("square"),
+            solidIcons = listOf("square"),
+            testRootDisposable,
         )
         val expectedTooltips = listOf(
             "Font Awesome: square (outline)",
