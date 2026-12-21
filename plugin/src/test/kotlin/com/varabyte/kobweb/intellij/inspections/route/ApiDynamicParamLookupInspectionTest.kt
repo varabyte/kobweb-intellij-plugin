@@ -8,6 +8,28 @@ import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ApiDynamicParamLookupInspectionTest : KobwebFullStackTestCase() {
     @OptIn(KaAllowAnalysisOnEdt::class)
+    fun testDynamicParamsLookupsOfKnownKeysAreFlagged() {
+        configureByText(
+            Platform.Jvm,
+            "api/users/Post.kt",
+            """
+            package $TEST_GROUP.api.users
+
+            import com.varabyte.kobweb.api.Api
+            import com.varabyte.kobweb.api.ApiContext
+
+            @Api("{user}/posts/{post}")
+            suspend fun post(ctx: ApiContext) {
+                ctx.req.dynamicParams<weak_warning descr="This route always has a value for \"post\", so getValue can read it without handling a missing value.">["post"]</weak_warning>
+                ctx.req.dynamicParams.getValue("post")
+            }
+            """.trimIndent()
+        )
+        myFixture.enableInspections(DynamicParamLookupInspection())
+        allowAnalysisOnEdt { myFixture.checkHighlighting() }
+    }
+
+    @OptIn(KaAllowAnalysisOnEdt::class)
     fun testParamsLookupsOfKnownKeysAreFlagged() {
         configureByText(
             Platform.Jvm,

@@ -40,7 +40,25 @@ class ApiRouteParamCompletionTest : KobwebFullStackTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    // TODO: Test `ctx.req.dynamicParams` too, once these tests use Kobweb 0.25.2+ (which added it)
+    fun testDynamicSegmentsAreSuggestedForDynamicParamsInApiEndpoint() {
+        val suggestions = complete(
+            "api/users/Post.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.api.users
+
+            import com.varabyte.kobweb.api.Api
+            import com.varabyte.kobweb.api.ApiContext
+
+            @Api("{user}/posts/{}")
+            suspend fun post(ctx: ApiContext) {
+                ctx.req.dynamicParams["<caret>"]
+            }
+            """.trimIndent()
+        )
+
+        assertThat(suggestions!!).containsExactly("user", "post").inOrder()
+    }
 
     fun testNothingIsSuggestedOutsideAnApiEndpoint() {
         val suggestions = complete(

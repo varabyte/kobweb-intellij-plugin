@@ -15,8 +15,6 @@ import com.varabyte.truthish.assertions.*
 class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = UnknownDynamicParamInspection()
 
-    // TODO: Test `ctx.req.dynamicParams` in API endpoints too, once these tests use Kobweb 0.25.2+ (which added it)
-
     fun testUnknownDynamicParamsAreFlagged() {
         doTest(
             "Post.kt",

@@ -8,8 +8,6 @@ import com.varabyte.kobweb.intellij.quickfixes.route.ReplaceWithDynamicParamGetV
 class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = DynamicParamLookupInspection()
 
-    // TODO: Test `ctx.req.dynamicParams` in API endpoints too, once these tests use Kobweb 0.25.2+ (which added it)
-
     fun testDynamicParamsLookupsOfKnownKeysAreFlagged() {
         doTest(
             "Post.kt",
