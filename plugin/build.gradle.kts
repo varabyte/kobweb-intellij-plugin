@@ -69,7 +69,10 @@ dependencies {
     testImplementation(libs.junit)
     kobwebTestJsLibs(libs.kobweb.silk)
     kobwebTestJsLibs(libs.kobweb.silk.icons.fa)
+    kobwebTestJsLibs(libs.kobweb.silk.icons.lucide)
+    kobwebTestJsLibs(libs.kobweb.silk.icons.ms)
     kobwebTestJsLibs(libs.kobweb.worker)
+    kobwebTestJsLibs(libs.kobwebx.serialization.kotlinx)
     kobwebTestJvmLibs(libs.kobweb.api)
 
     intellijPlatform {

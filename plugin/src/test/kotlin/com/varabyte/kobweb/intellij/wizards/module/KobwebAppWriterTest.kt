@@ -13,7 +13,7 @@ import com.varabyte.truthish.assertions.*
  * what changes when one option is turned off.
  */
 class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
-    fun testAppWithAllOptions() {
+    fun testAppWithAllOptions() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -388,7 +388,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testAppWithoutSilk() {
+    fun testAppWithoutSilk() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -517,7 +517,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("$kotlinDir/pages/Index.kt")).doesNotContain("silk")
     }
 
-    fun testAppWithoutMarkdown() {
+    fun testAppWithoutMarkdown() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -543,7 +543,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("site/README.md")).doesNotContain("markdown/")
     }
 
-    fun testAppWithoutServer() {
+    fun testAppWithoutServer() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -572,7 +572,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("site/README.md")).doesNotContain("jvmMain")
     }
 
-    fun testAppWithoutSampleCode() {
+    fun testAppWithoutSampleCode() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -608,7 +608,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("site/src/jvmMain/kotlin/com/example/mysite/api")).isTrue()
     }
 
-    fun testAppWithoutReadme() {
+    fun testAppWithoutReadme() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -630,7 +630,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("site/README.md")).isFalse()
     }
 
-    fun testAppColorModeButtonUsesMaterialSymbols() {
+    fun testAppColorModeButtonUsesMaterialSymbols() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -660,7 +660,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(buttonText).contains("if (colorMode.isLight) MsDarkMode() else MsLightMode()")
     }
 
-    fun testAppColorModeButtonUsesLucide() {
+    fun testAppColorModeButtonUsesLucide() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -690,7 +690,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(buttonText).contains("if (colorMode.isLight) LucideMoon() else LucideSun()")
     }
 
-    fun testAppColorModeButtonWithoutIconSetUsesSilkIcons() {
+    fun testAppColorModeButtonWithoutIconSetUsesSilkIcons() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -720,7 +720,7 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
         assertThat(buttonText).contains("if (colorMode.isLight) MoonIcon() else SunIcon()")
     }
 
-    fun testAppTitleIsEscapedInConfYaml() {
+    fun testAppTitleIsEscapedInConfYaml() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 

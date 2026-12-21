@@ -14,7 +14,7 @@ import com.varabyte.truthish.assertions.*
  * changes when one option is turned off.
  */
 class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
-    fun testLibraryWithAllOptions() {
+    fun testLibraryWithAllOptions() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -148,7 +148,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("mylib/src/jvmMain/kotlin/com/example/mylib/api")).isTrue()
     }
 
-    fun testLibraryWithoutSilk() {
+    fun testLibraryWithoutSilk() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -199,7 +199,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testLibraryWithoutMarkdown() {
+    fun testLibraryWithoutMarkdown() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -224,7 +224,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("mylib/README.md")).doesNotContain("markdown/")
     }
 
-    fun testLibraryWithoutServer() {
+    fun testLibraryWithoutServer() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -249,7 +249,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("mylib/README.md")).doesNotContain("jvmMain")
     }
 
-    fun testLibraryWithoutSampleCode() {
+    fun testLibraryWithoutSampleCode() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -277,7 +277,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("mylib/src/jvmMain/kotlin/com/example/mylib/api")).isTrue()
     }
 
-    fun testLibraryWithoutReadme() {
+    fun testLibraryWithoutReadme() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -298,7 +298,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("mylib/README.md")).isFalse()
     }
 
-    fun testLibraryWithIconSet() {
+    fun testLibraryWithIconSet() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -330,7 +330,7 @@ class KobwebLibraryWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testLibraryIsAddedToKobwebBuild() {
+    fun testLibraryIsAddedToKobwebBuild() = runWriterTest {
         val rootDir = myFixture.addFileToProject(
             "settings.gradle.kts",
             // language=kotlin

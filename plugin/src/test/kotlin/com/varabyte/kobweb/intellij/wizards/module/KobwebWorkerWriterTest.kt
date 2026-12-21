@@ -12,7 +12,7 @@ import com.varabyte.truthish.assertions.*
  * worker with custom types.
  */
 class KobwebWorkerWriterTest : KobwebModuleWriterTestCase() {
-    fun testWorkerWithStrings() {
+    fun testWorkerWithStrings() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -128,7 +128,7 @@ class KobwebWorkerWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("gradle/libs.versions.toml")).contains("kotlinx-serialization-json")
     }
 
-    fun testWorkerWithCustomTypes() {
+    fun testWorkerWithCustomTypes() = runWriterTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
