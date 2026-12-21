@@ -67,6 +67,10 @@ publish action (preferred), as the credentials have been installed into the repo
 Before publishing, you should make sure you've reviewed the following checklist:
 
 * The `kobweb-ide-plugin` version in the `libs.version.toml` is correct (and does *not* end in a `-SNAPSHOT` suffix).
+* The `kobweb` version in `gradle/libs.versions.toml` is Kobweb's latest release.
+  * Be sure tests still pass after updating it.
+* The `intellijIdea(<version>)` declaration in [plugin/build.gradle.kts](plugin/build.gradle.kts) is the oldest IDE
+  version that can read Kobweb's latest release.
 * The `intellij-platform` version is up-to-date.
   * See [this page](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html) for the latest version.
 * *(Optional)* Set other versions, e.g. kotlin, to latest also.
@@ -78,10 +82,6 @@ Before publishing, you should make sure you've reviewed the following checklist:
   [KobwebModuleStep.kt](plugin/src/main/kotlin/com/varabyte/kobweb/intellij/wizards/module/KobwebModuleStep.kt)
   matches the Gradle version in `gradle/wrapper/gradle-wrapper.properties` at the latest release's tag. New projects
   use it for their Gradle wrapper if the plugin can't download the latest release's.
-* The `intellijPlatform.intellijIdeaCommunity(<version>)` declaration in the `dependencies` block of the
-  `build.gradle.kts` file is set to as low a version as possible (to maximize compatibility). Our current goal is to
-  support the last three major versions, as a compromise to keep our APIs moving forward while still supporting a large
-  number of users.
 * The [CHANGELOG.md](CHANGELOG.md) file has been updated with the new version and its changes.
 * You've checked that all tests pass by running `:plugin:test`. (You may have to run `:plugin:cleanTest` and/or if
   `:plugin:prepareTestSandbox` if you feel some tests are failing due to invalid cache values.)

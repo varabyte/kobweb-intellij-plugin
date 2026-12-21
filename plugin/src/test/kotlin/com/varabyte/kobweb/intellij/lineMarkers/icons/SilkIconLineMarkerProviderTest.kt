@@ -25,7 +25,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
                 "fa6",
                 listOf(
                     PreviewIconStyle("far", icons("square")),
-                    PreviewIconStyle("fas", icons("square", "house")),
+                    PreviewIconStyle("fas", icons("square", "anchor")),
                     PreviewIconStyle("fab", icons("github")),
                 ),
             ),
@@ -37,9 +37,9 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
 
     fun testGutterIconShownForIconCalls() {
         val expectedTooltips = listOf(
-            "Font Awesome: square (outline)",
-            "Font Awesome: square (filled)",
-            "Font Awesome: house",
+            "Font Awesome: square (regular)",
+            "Font Awesome: square (solid)",
+            "Font Awesome: anchor",
             "Font Awesome: github",
         )
 
@@ -51,8 +51,8 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
             @Composable
             fun SomePage() {
                 FaSquare() $GUTTER_TAG
-                FaSquare(style = IconStyle.FILLED) $GUTTER_TAG
-                FaHouse() $GUTTER_TAG
+                FaSquare(style = FaIconStyle.SOLID) $GUTTER_TAG
+                FaAnchor() $GUTTER_TAG
                 FaGithub() $GUTTER_TAG
             }
             """.trimIndent(),
@@ -84,9 +84,9 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForRenamedStyles() {
-        // A stand-in for Kobweb 0.25.2's `silk-icons-fa`, which renamed the style enum's entries. The tests depend on
-        // an older version, so `style` is required here to tell this apart from the real `FaSquare` overload.
+    fun testGutterIconShownForOldStyles() {
+        // A stand-in for legacy versions of `silk-icons-fa`, whose style enum had different entries (and was called
+        // simply `IconStyle`, not `FaIconStyle`).
         myFixture.addFileToProject(
             "silk/FaIcons.kt",
             """
@@ -95,15 +95,15 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
             import androidx.compose.runtime.Composable
             import com.varabyte.kobweb.compose.ui.Modifier
 
-            enum class FaIconStyle { SOLID, REGULAR }
+            enum class IconStyle { FILLED, OUTLINE }
 
             @Composable
-            fun FaSquare(style: FaIconStyle, modifier: Modifier = Modifier) {}
+            fun FaSquare(style: IconStyle, modifier: Modifier = Modifier) {}
             """.trimIndent()
         )
         val expectedTooltips = listOf(
-            "Font Awesome: square (regular)",
-            "Font Awesome: square (solid)",
+            "Font Awesome: square (outline)",
+            "Font Awesome: square (filled)",
         )
 
         doTest(
@@ -113,44 +113,13 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
 
             @Composable
             fun SomePage() {
-                FaSquare(style = FaIconStyle.REGULAR) $GUTTER_TAG
-                FaSquare(style = FaIconStyle.SOLID) $GUTTER_TAG
+                FaSquare(style = IconStyle.OUTLINE) $GUTTER_TAG
+                FaSquare(style = IconStyle.FILLED) $GUTTER_TAG
             }
             """.trimIndent(),
             acceptLineMarker = { isIconPreview(it.lineMarkerTooltip) },
             assertLineMarker = { index, marker ->
                 assertThat(marker.lineMarkerTooltip).isEqualTo(expectedTooltips[index])
-            }
-        )
-    }
-
-    fun testGutterIconUsesFontAwesome6WithoutIconSetMetadata() {
-        // The tests depend on an older `silk-icons-fa`, from before Kobweb recorded which Font Awesome version its
-        // artifacts wrap, so its icons are FA 6's (which only has "square" in this test data)
-        IconPreviewService.instance.useIconSetForTests(
-            SilkIconSet.FONT_AWESOME,
-            PreviewIconSet(
-                "fa7",
-                listOf(
-                    PreviewIconStyle("fas", listOf(IconShape("house", 1f, Path2D.Float(Rectangle2D.Float(0f, 0f, 1f, 1f))))),
-                ),
-            ),
-            testRootDisposable,
-        )
-
-        doTest(
-            """
-            import androidx.compose.runtime.Composable
-            import com.varabyte.kobweb.silk.components.icons.fa.*
-
-            @Composable
-            fun SomePage() {
-                FaSquare() $GUTTER_TAG
-            }
-            """.trimIndent(),
-            acceptLineMarker = { isIconPreview(it.lineMarkerTooltip) },
-            assertLineMarker = { _, marker ->
-                assertThat(marker.lineMarkerTooltip).isEqualTo("Font Awesome: square (outline)")
             }
         )
     }

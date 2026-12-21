@@ -87,7 +87,7 @@ class ApiRouteUsageSearcherTest : KobwebFullStackTestCase() {
             $$"""
             package $$TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import com.varabyte.kobweb.streams.ApiStream
             import com.varabyte.kobweb.streams.rememberApiStream
             import kotlinx.browser.window

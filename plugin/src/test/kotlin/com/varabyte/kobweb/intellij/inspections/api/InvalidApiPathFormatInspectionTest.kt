@@ -24,7 +24,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch() {
@@ -42,7 +42,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
             $$"""
             package $$TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch(id: String) {

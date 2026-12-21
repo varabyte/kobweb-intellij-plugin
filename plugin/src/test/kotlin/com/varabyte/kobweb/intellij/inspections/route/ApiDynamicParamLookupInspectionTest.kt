@@ -7,10 +7,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ApiDynamicParamLookupInspectionTest : KobwebFullStackTestCase() {
-    // TODO: Once these tests use Kobweb 0.25.2+, where `Request` has `dynamicParams`, test that `params` lookups of
-    //  known keys ARE flagged in API endpoints
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testParamsLookupsAreNotFlaggedWithoutDynamicParams() {
+    fun testParamsLookupsOfKnownKeysAreFlagged() {
         configureByText(
             Platform.Jvm,
             "api/users/Post.kt",
@@ -22,7 +20,7 @@ class ApiDynamicParamLookupInspectionTest : KobwebFullStackTestCase() {
 
             @Api("{user}/posts/{post}")
             suspend fun post(ctx: ApiContext) {
-                ctx.req.params["post"]
+                ctx.req.params<weak_warning descr="\"post\" is a dynamic segment of this route, so you can use dynamicParams.getValue to safely read it instead.">["post"]</weak_warning>
             }
             """.trimIndent()
         )

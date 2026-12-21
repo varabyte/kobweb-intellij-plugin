@@ -60,11 +60,11 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
 
             fun test() { FaSquare() }
             """.trimIndent(),
-            targetStyle = faStyle("FILLED"),
+            targetStyle = faStyle("SOLID"),
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = IconStyle.FILLED) }
+            fun test() { FaSquare(style = FaIconStyle.SOLID) }
             """.trimIndent(),
         )
     }
@@ -76,12 +76,12 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
 
             fun test() { FaSquare() }
             """.trimIndent(),
-            targetStyle = faStyle("FILLED"),
+            targetStyle = faStyle("SOLID"),
             """
+            import com.varabyte.kobweb.silk.components.icons.fa.FaIconStyle
             import com.varabyte.kobweb.silk.components.icons.fa.FaSquare
-            import com.varabyte.kobweb.silk.components.icons.fa.IconStyle
 
-            fun test() { FaSquare(style = IconStyle.FILLED) }
+            fun test() { FaSquare(style = FaIconStyle.SOLID) }
             """.trimIndent(),
         )
     }
@@ -91,20 +91,20 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = IconStyle.FILLED) }
+            fun test() { FaSquare(style = FaIconStyle.SOLID) }
             """.trimIndent(),
-            targetStyle = faStyle("OUTLINE"),
+            targetStyle = faStyle("REGULAR"),
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = IconStyle.OUTLINE) }
+            fun test() { FaSquare(style = FaIconStyle.REGULAR) }
             """.trimIndent(),
         )
     }
 
-    fun testChoosingStyleUsesRenamedEntries() {
-        // A stand-in for Kobweb 0.25.2's `silk-icons-fa`, which renamed the style enum's entries. The tests depend on
-        // an older version, so `style` is required here to tell this apart from the real `FaSquare` overload.
+    fun testChoosingStyleUsesOldEntries() {
+        // A stand-in for the legacy `silk-icons-fa` artifact, whose style enum had different entries (and was called
+        // just `IconStyle` and not `FaIconStyle`).
         myFixture.addFileToProject(
             "silk/FaIcons.kt",
             """
@@ -113,10 +113,10 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             import androidx.compose.runtime.Composable
             import com.varabyte.kobweb.compose.ui.Modifier
 
-            enum class FaIconStyle { SOLID, REGULAR }
+            enum class IconStyle { FILLED, OUTLINE }
 
             @Composable
-            fun FaSquare(style: FaIconStyle, modifier: Modifier = Modifier) {}
+            fun FaSquare(style: IconStyle, modifier: Modifier = Modifier) {}
             """.trimIndent()
         )
 
@@ -124,13 +124,13 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = FaIconStyle.REGULAR) }
+            fun test() { FaSquare(style = IconStyle.OUTLINE) }
             """.trimIndent(),
-            targetStyle = faStyle("SOLID"),
+            targetStyle = faStyle("FILLED"),
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = FaIconStyle.SOLID) }
+            fun test() { FaSquare(style = IconStyle.FILLED) }
             """.trimIndent(),
         )
     }
@@ -141,14 +141,14 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             import com.varabyte.kobweb.compose.ui.Modifier
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(Modifier, IconStyle.FILLED) }
+            fun test() { FaSquare(Modifier, FaIconStyle.SOLID) }
             """.trimIndent(),
-            targetStyle = faStyle("OUTLINE"),
+            targetStyle = faStyle("REGULAR"),
             """
             import com.varabyte.kobweb.compose.ui.Modifier
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(Modifier, IconStyle.OUTLINE) }
+            fun test() { FaSquare(Modifier, FaIconStyle.REGULAR) }
             """.trimIndent(),
         )
     }
@@ -158,7 +158,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(style = IconStyle.FILLED) }
+            fun test() { FaSquare(style = FaIconStyle.SOLID) }
             """.trimIndent(),
             targetStyle = null,
             """
@@ -175,14 +175,14 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
             import com.varabyte.kobweb.compose.ui.Modifier
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(Modifier, IconStyle.FILLED, IconSize.LG) }
+            fun test() { FaSquare(Modifier, FaIconStyle.SOLID, FaIconSize.LG) }
             """.trimIndent(),
             targetStyle = null,
             """
             import com.varabyte.kobweb.compose.ui.Modifier
             import com.varabyte.kobweb.silk.components.icons.fa.*
 
-            fun test() { FaSquare(Modifier, size = IconSize.LG) }
+            fun test() { FaSquare(Modifier, size = FaIconSize.LG) }
             """.trimIndent(),
         )
     }

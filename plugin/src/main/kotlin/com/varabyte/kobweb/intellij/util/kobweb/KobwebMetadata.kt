@@ -30,9 +30,9 @@ const val KOBWEB_METADATA_WORKER = "$KOBWEB_METADATA_SUBFOLDER/worker.json"
 /**
  * The values in a [KOBWEB_METADATA_MODULE] file (see `ModuleMetadata` in the Kobweb codebase).
  *
- * @property kobwebVersion The version of Kobweb this module was built with, e.g. "0.25.2".
+ * @property kobwebVersion The version of Kobweb this module was built with, e.g. "0.26.0".
  * @property group The Gradle group of the project that produced this module. Kobweb only started recording this in
- *   0.25.2, so it will be null for artifacts built with older versions.
+ *   0.26.0, so it will be null for artifacts built with older versions.
  * @property publicPath The folder inside the module's resources that its public files live in (e.g. "public"). Only
  *   recorded by newer versions of Kobweb, so it will be null for artifacts built with older ones (which always used
  *   Kobweb's default).
@@ -212,7 +212,7 @@ fun Json.readKobwebIconSetMetadata(text: String): KobwebIconSetMetadata? {
 /**
  * Reads this artifact's [KOBWEB_METADATA_ICON_SET] file, where the receiver is the root of the artifact (e.g. a klib).
  *
- * Returns null if the artifact doesn't have the file (e.g. it has no icons, or Kobweb built it before 0.25.2), or it's
+ * Returns null if the artifact doesn't have the file (e.g. it has no icons, or Kobweb built it before 0.26.0), or it's
  * malformed.
  */
 fun VirtualFile.readKobwebIconSetMetadata(): KobwebIconSetMetadata? {

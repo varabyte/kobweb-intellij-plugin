@@ -1,11 +1,10 @@
 [versions]
 kobweb-ide-plugin="0.8.2-SNAPSHOT"
-# The Kobweb version tests run against. It's not urgent to keep it up to date (unless IDE features specifically target
-# features from newer versions), but we'll try to keep it current over time.
+# The latest version of Kobweb at the time of publishing the plugin.
+# Tests run against this version. By keeping the version as up-to-date as possible, we verify that the IDEs we support
+# can still read the latest Kobweb.
 # * If a new Kobweb release updated workers, consider regenerating worker golden files (see testData/worker/README.md)
-# * If a new Kobweb release updated its silk icons, regenerate and republish icon preview data (see
-#   tools/icon-previews-generator/build.gradle.kts)
-kobweb = "0.25.1"
+kobweb = "0.26.0"
 #--------------------------------------
 intellij-platform = "2.20.1"
 jetbrains-changelog = "2.5.0"

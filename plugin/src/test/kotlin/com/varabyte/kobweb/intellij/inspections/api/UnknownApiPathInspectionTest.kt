@@ -69,7 +69,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch() {
@@ -90,7 +90,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             $$"""
             package $$TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch(id: String, path: String) {
@@ -108,7 +108,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch() {
@@ -144,7 +144,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch() {
@@ -190,7 +190,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import com.varabyte.kobweb.streams.ApiStream
             import kotlinx.browser.window
 
@@ -207,7 +207,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
             """
             package $TEST_GROUP.components
 
-            import com.varabyte.kobweb.browser.api
+            import com.varabyte.kobweb.api.api
             import kotlinx.browser.window
 
             suspend fun fetch() {

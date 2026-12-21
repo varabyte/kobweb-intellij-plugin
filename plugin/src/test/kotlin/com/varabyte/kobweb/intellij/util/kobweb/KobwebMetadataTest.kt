@@ -10,11 +10,11 @@ class KobwebMetadataTest {
     fun readModuleMetadata() {
         val metadata = Json.readKobwebModuleMetadata(
             """
-            { "kobwebVersion": "0.25.2", "group": "com.example", "publicPath": "static" }
+            { "kobwebVersion": "0.26.0", "group": "com.example", "publicPath": "static" }
             """.trimIndent()
         )!!
 
-        assertThat(metadata.kobwebVersion).isEqualTo("0.25.2")
+        assertThat(metadata.kobwebVersion).isEqualTo("0.26.0")
         assertThat(metadata.group).isEqualTo("com.example")
         assertThat(metadata.publicPath).isEqualTo("static")
     }
@@ -34,7 +34,7 @@ class KobwebMetadataTest {
 
     @Test
     fun readModuleMetadataWithoutGroup() {
-        // Kobweb only started recording the group and publicPath in 0.25.2
+        // Kobweb only started recording the group and publicPath in 0.26.0
         val metadata = Json.readKobwebModuleMetadata(
             """
             { "kobwebVersion": "0.25.1" }

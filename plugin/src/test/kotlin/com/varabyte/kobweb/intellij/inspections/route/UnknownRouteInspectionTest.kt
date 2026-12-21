@@ -448,7 +448,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         val libsDir = FileUtil.createTempDirectory("kobweb-libs", null)
         Disposer.register(testRootDisposable) { FileUtil.delete(libsDir) }
         libsDir.resolve("kobweb-lib/$KOBWEB_METADATA_MODULE").apply { parentFile.mkdirs() }
-            .writeText("""{"kobwebVersion":"0.25.2","group":"com.example.lib","publicPath":"static"}""")
+            .writeText("""{"kobwebVersion":"0.26.0","group":"com.example.lib","publicPath":"static"}""")
         libsDir.resolve("kobweb-lib/static/fonts/logo.woff2").apply { parentFile.mkdirs() }.writeText("")
         // Not the library's public path, so Kobweb doesn't copy it into the site
         libsDir.resolve("kobweb-lib/public/fonts/other.woff2").apply { parentFile.mkdirs() }.writeText("")

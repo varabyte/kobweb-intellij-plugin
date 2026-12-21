@@ -125,7 +125,7 @@ enum class SilkIconSet(
     FONT_AWESOME(
         "fa", FaIconSet,
         listOf(
-            // Icons that come in both solid and regular variants default to regular. Kobweb 0.25.2 renamed the style
+            // Icons that come in both solid and regular variants default to regular. Kobweb 0.26.0 renamed the style
             // enum's entries to match Font Awesome's own names for them.
             SilkIconStyle(FaIconSet.Style.REGULAR, "REGULAR", "OUTLINE"),
             SilkIconStyle(FaIconSet.Style.SOLID, "SOLID", "FILLED"),
@@ -164,7 +164,7 @@ enum class SilkIconSet(
 
     /** The ID in icon preview data of [version] of this set (see [SilkIconCall.iconSetVersion]), e.g. "fa7". */
     fun previewId(version: SemVer?): String = when (this) {
-        // Kobweb only records the version as of 0.25.2, and wrapped Font Awesome 6 before then
+        // Kobweb only records the version as of 0.26.0, and wrapped Font Awesome 6 before then
         FONT_AWESOME -> FaIconSet.previewId(version?.major ?: 6)
         else -> id
     }
@@ -175,7 +175,7 @@ enum class SilkIconSet(
  *
  * @property functionName The name of the called function, e.g. "FaPrintShop".
  * @property iconSetVersion The upstream version of the icon set that the called function was generated from, e.g.
- *   6.5.2, or null if unknown (e.g. Kobweb only records it as of 0.25.2).
+ *   6.5.2, or null if unknown (e.g. Kobweb only records it as of 0.26.0).
  * @property styleArgument What, if anything, was passed in for the `style` parameter.
  * @property styleEnum The enum the called function's `style` parameter takes, or null if it doesn't have one
  *   (Kobweb only generates one for icons that come in more than one style). This comes from the function itself rather

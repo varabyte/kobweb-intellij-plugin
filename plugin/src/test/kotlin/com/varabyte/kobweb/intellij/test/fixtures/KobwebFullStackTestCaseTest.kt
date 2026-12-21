@@ -48,7 +48,7 @@ class KobwebFullStackTestCaseTest : KobwebFullStackTestCase() {
             """
             package com.example
 
-            import com.varabyte.kobweb.<error descr="[UNRESOLVED_IMPORT] Unresolved reference 'api'.">api</error>.Api
+            import com.varabyte.kobweb.api.<error descr="[UNRESOLVED_IMPORT] Unresolved reference 'Api'.">Api</error>
 
             fun frontend() = <error descr="[UNRESOLVED_REFERENCE] Unresolved reference 'backendOnly'.">backendOnly</error>()
             """.trimIndent()
