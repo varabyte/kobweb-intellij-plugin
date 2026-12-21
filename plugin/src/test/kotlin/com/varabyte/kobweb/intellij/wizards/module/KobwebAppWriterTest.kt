@@ -277,7 +277,8 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
             @Composable
             fun HomePage() {
                 LaunchedEffect(Unit) {
-                    // Calls the API endpoint in `src/jvmMain/.../api/Hello.kt`
+                    // TODO: This is provided as a minimal API example. Delete it and `src/jvmMain/.../api/Hello.kt`
+                    //  once you're ready to start writing your own endpoints.
                     // Check the console in your browser's dev tools after you visit this page.
                     console.log(window.api.query("hello", bodyOf("Kobweb")).bodyAsBytes().decodeToString())
                 }
@@ -298,6 +299,9 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
             import com.varabyte.kobweb.api.ApiContext
             import com.varabyte.kobweb.api.http.bodyOf
             import com.varabyte.kobweb.api.http.text
+
+            // TODO: This is provided as a minimal API example. Delete it and its call in `src/jsMain/.../pages/Index.kt`
+            //  once you're ready to start writing your own endpoints.
 
             /**
              * Sends a greeting back to the caller.

@@ -27,7 +27,8 @@ import org.jetbrains.compose.web.dom.Text
 fun HomePage() {
 #if ($USE_SERVER)
     LaunchedEffect(Unit) {
-        // Calls the API endpoint in `src/jvmMain/.../api/Hello.kt`
+        // TODO: This is provided as a minimal API example. Delete it and `src/jvmMain/.../api/Hello.kt`
+        //  once you're ready to start writing your own endpoints.
         // Check the console in your browser's dev tools after you visit this page.
         console.log(window.api.query("hello", bodyOf("Kobweb")).bodyAsBytes().decodeToString())
     }

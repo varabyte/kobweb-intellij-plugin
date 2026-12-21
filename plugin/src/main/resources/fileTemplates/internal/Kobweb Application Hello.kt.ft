@@ -5,6 +5,9 @@ import com.varabyte.kobweb.api.ApiContext
 import com.varabyte.kobweb.api.http.bodyOf
 import com.varabyte.kobweb.api.http.text
 
+// TODO: This is provided as a minimal API example. Delete it and its call in `src/jsMain/.../pages/Index.kt`
+//  once you're ready to start writing your own endpoints.
+
 /**
  * Sends a greeting back to the caller.
  *
