@@ -46,7 +46,6 @@ import com.varabyte.kobweb.intellij.notification.KobwebNotifier
 import com.varabyte.kobweb.intellij.project.KobwebProject
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewService
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewsListener
-import com.varabyte.kobweb.intellij.services.icons.startLoading
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectScopeService
 import com.varabyte.kobweb.intellij.services.templates.KobwebReleaseVersions
 import com.varabyte.kobweb.intellij.services.templates.ModuleTemplateVersionsService
@@ -198,7 +197,7 @@ class KobwebModuleStep(
             row(bundle.message("wizard.kobweb.module.icon.set")) {
                 IconSetOption.IconSet.entries.forEach {
                     // Prefetch, so hopefully icons will be ready before the icon dropdown is opened.
-                    IconPreviewService.instance.startLoading(it.iconSet, iconSetVersion = null)
+                    it.startLoadingPreviews()
                 }
                 comboBox(IconSetOption.entries, IconSetOption.createRenderer())
                     .bindItem(iconSetProperty)

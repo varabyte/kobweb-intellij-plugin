@@ -2,6 +2,7 @@ package com.varabyte.kobweb.intellij.wizards.module
 
 import com.intellij.ui.dsl.listCellRenderer.LcrInitParams
 import com.intellij.ui.dsl.listCellRenderer.listCellRenderer
+import com.intellij.util.text.SemVer
 import com.intellij.util.ui.EmptyIcon
 import com.varabyte.kobweb.intellij.lineMarkers.icons.IconShapeIcon
 import com.varabyte.kobweb.intellij.services.icons.IconPreview
@@ -9,6 +10,7 @@ import com.varabyte.kobweb.intellij.services.icons.IconPreviewResult
 import com.varabyte.kobweb.intellij.services.icons.IconPreviewService
 import com.varabyte.kobweb.intellij.util.kobweb.silk.SilkIconSet
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
+import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 import javax.swing.ListCellRenderer
 
 /** A choice in the new module wizard's icon set dropdown: either [None] or one of the icon sets in [IconSet]. */
@@ -75,7 +77,15 @@ internal sealed interface IconSetOption {
 
 /** This option's icon set's previews, which start loading in the background if they haven't already. */
 internal val IconSetOption.IconSet.previews: IconPreviewService.IconSetPreviews
-    get() = IconPreviewService.instance.previewsFor(iconSet, iconSetVersion = null)
+    get() = IconPreviewService.instance.previewsFor(
+        iconSet,
+        iconSetVersion = (iconSet == SilkIconSet.FONT_AWESOME).ifTrue { SemVer.parseFromText("7.0.0") }
+    )
+
+/** Starts loading this option's previews in the background, so they're likely ready by the time they're shown. */
+internal fun IconSetOption.IconSet.startLoadingPreviews() {
+    previews
+}
 
 /**
  * Previews of this option's [sample icons][IconSetOption.IconSet.sampleIcons], with null for each one that has no

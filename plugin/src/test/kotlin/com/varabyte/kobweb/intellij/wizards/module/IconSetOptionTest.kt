@@ -22,7 +22,7 @@ class IconSetOptionTest : BasePlatformTestCase() {
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.FONT_AWESOME,
             PreviewIconSet(
-                "fa6",
+                "fa7",
                 listOf(
                     PreviewIconStyle("fas", icons("user", "bell", "comment", "lightbulb", "paper-plane")),
                     PreviewIconStyle("far", icons("user", "bell", "comment", "lightbulb", "paper-plane")),
@@ -44,7 +44,7 @@ class IconSetOptionTest : BasePlatformTestCase() {
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.FONT_AWESOME,
             PreviewIconSet(
-                "fa6",
+                "fa7",
                 listOf(
                     PreviewIconStyle("far", icons("user", "bell", "lightbulb", "paper-plane")),
                     PreviewIconStyle("fas", icons("user", "bell", "comment", "lightbulb", "paper-plane")),
@@ -65,7 +65,7 @@ class IconSetOptionTest : BasePlatformTestCase() {
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.FONT_AWESOME,
             PreviewIconSet(
-                "fa6",
+                "fa7",
                 listOf(
                     PreviewIconStyle("far", icons("user", "bell", "lightbulb", "paper-plane")),
                     PreviewIconStyle("fas", icons("user", "bell", "lightbulb", "paper-plane")),

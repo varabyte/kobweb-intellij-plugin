@@ -80,15 +80,6 @@ class IconCallPreviews private constructor(val call: SilkIconCall, val all: List
     }
 }
 
-/**
- * Starts loading [iconSet]'s previews in the background, so they're likely ready by the time they're needed.
- *
- * This is a convenience function for [previewsFor] essentially, but it is provided for readability.
- */
-fun IconPreviewService.startLoading(iconSet: SilkIconSet, iconSetVersion: SemVer?) {
-    previewsFor(iconSet, iconSetVersion)
-}
-
 /** Notified when [IconPreviewService] finishes loading an icon set's previews. */
 fun interface IconPreviewsListener {
     /** Called on a background thread. */
