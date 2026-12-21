@@ -88,10 +88,10 @@ class KobwebAppWriterTest : KobwebModuleWriterTestCase() {
               files:
                 dev:
                   contentRoot: "build/processedResources/js/main/public"
-                  script: "build/kotlin-webpack/js/developmentExecutable/mysite.js"
+                  script: "build/kobweb/bundle/dev/mysite.js"
                   api: "build/libs/mysite.jar"
                 prod:
-                  script: "build/kotlin-webpack/js/productionExecutable/mysite.js"
+                  script: "build/kobweb/bundle/prod/mysite.js"
                   siteRoot: ".kobweb/site"
 
               port: 8080
