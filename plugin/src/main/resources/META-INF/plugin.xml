@@ -45,6 +45,18 @@
     </actions>
 
     <extensions defaultExtensionNs="com.intellij">
+        <!--
+            Approved by JetBrains Marketplace.
+            See ticket: https://community-support.jetbrains.com/hc/en-us/requests/9358663
+
+            kind="java" is the kind of IntelliJ's Gradle dependency collector, which reports all Gradle
+            dependencies; it covers Kotlin/JS too.
+        -->
+        <dependencySupport
+                kind="java"
+                coordinate="com.varabyte.kobweb:kobweb-core-js"
+                displayName="Kobweb"/>
+
         <projectConfigurable
                 instance="com.varabyte.kobweb.intellij.settings.KobwebSettingsConfigurable"
                 id="com.varabyte.kobweb.settings.framework"
