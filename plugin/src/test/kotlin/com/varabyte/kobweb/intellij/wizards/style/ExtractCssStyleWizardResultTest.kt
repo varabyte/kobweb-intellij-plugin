@@ -174,6 +174,59 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
+    // Previously, we broke on values defined in the user's source code. Using values from the external Kobweb library
+    // was fine, but locally defined values would confuse the extraction flow, causing it to declare an unnecessary
+    // style variable. Ironically, this meant Kobweb development (which happens in a `playground` project which uses
+    // includeBuild on Kobweb, so all of its libraries were treated as source) broke regularly.
+    fun testCompanionValuesFromSourceCanBeExtracted() {
+        myFixture.addFileToProject(
+            "Palette.kt",
+            // language=kotlin
+            """
+            import com.varabyte.kobweb.compose.ui.graphics.Colors
+
+            class Palette {
+                companion object {
+                    val Accent = Colors.Green
+                }
+            }
+            """.trimIndent(),
+        )
+
+        doTest(
+            produceResult = { createResult("MyStyle", useConciseSyntax = true) },
+            // Before
+            """
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.compose.ui.Modifier
+            import com.varabyte.kobweb.compose.ui.modifiers.*
+
+            @Composable
+            fun SomePage() {
+                M<caret>odifier.color(Palette.Accent)
+            }
+            """.trimIndent(),
+            // After
+            """
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.compose.ui.Modifier
+            import com.varabyte.kobweb.compose.ui.modifiers.*
+            import com.varabyte.kobweb.silk.style.CssStyle
+            import com.varabyte.kobweb.silk.style.base
+            import com.varabyte.kobweb.silk.style.toModifier
+
+            val MyStyle = CssStyle.base {
+                Modifier.color(Palette.Accent)
+            }
+
+            @Composable
+            fun SomePage() {
+                MyStyle.toModifier()
+            }
+            """.trimIndent()
+        )
+    }
+
     fun testExtractStylesWithLocalBounds() {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false) },

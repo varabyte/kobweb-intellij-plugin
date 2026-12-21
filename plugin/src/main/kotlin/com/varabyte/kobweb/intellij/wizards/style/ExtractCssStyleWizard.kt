@@ -383,11 +383,13 @@ private fun List<KtSimpleNameExpression>.areAllGlobal(excludedReferences: Set<Kt
         // overall check already failed there.
         if (qualifiedReceiver != null) return@all true
 
+        var symbol: KaSymbol = refSymbol
         var containerSymbol: KaSymbol? = refSymbol.containingSymbol
 
         while (containerSymbol != null) {
             when (containerSymbol) {
-                is KaPackageSymbol -> return@all true
+                // Library declarations end their chain at the package, but source declarations have their file first
+                is KaPackageSymbol, is KaFileSymbol -> return@all true
                 is KaNamedClassSymbol -> {
                     // Companion objects are always global, so we can abort early
                     if (containerSymbol.classKind == KaClassKind.COMPANION_OBJECT) return@all true
@@ -398,6 +400,8 @@ private fun List<KtSimpleNameExpression>.areAllGlobal(excludedReferences: Set<Kt
 
                     if (containerSymbol.isLocal) return@all false
                     // If we're a nested class, we must also verify parent containers
+                    if (symbol !is KaNamedClassSymbol || symbol.isInner) return@all false
+                    symbol = containerSymbol
                     containerSymbol = containerSymbol.containingSymbol
                 }
 
