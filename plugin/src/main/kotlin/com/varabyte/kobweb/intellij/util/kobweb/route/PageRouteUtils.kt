@@ -19,7 +19,7 @@ val PACKAGE_MAPPING_FQN = FqName("com.varabyte.kobweb.core.PackageMapping")
  * Returns the resolver for routes of pages in this module, or null if this module isn't a Kobweb project (or we
  * can't tell where its pages live).
  */
-private fun Module.findPageRouteResolver(): PageRouteResolver? {
+fun Module.findPageRouteResolver(): PageRouteResolver? {
     return CachedValuesManager.getManager(project).getCachedValue(this) {
         val pagesPackage = findKobwebProject()?.qualifiedPagesPackage
         CachedValueProvider.Result.create(

@@ -8,6 +8,7 @@ import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.util.parentOfType
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
 import com.intellij.testFramework.PsiTestUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -223,6 +224,33 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
                 """.trimIndent()
             )
         ).isNull()
+    }
+
+    @OptIn(KaAllowAnalysisOnEdt::class)
+    fun testLinkLeadsToMarkdownPage() {
+        registerKobwebProject(markdown = MarkdownBlock())
+        addResourcesRoot()
+        val aboutFile = myFixture.addFileToProject("resources/markdown/About.md", "# About")
+
+        myFixture.configureByText(
+            "Links.kt",
+            """
+            package $TEST_GROUP.components
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.silk.components.navigation.Link
+
+            @Composable
+            fun Nav() {
+                Link("/ab<caret>out")
+            }
+            """.trimIndent()
+        )
+        val stringExpr = myFixture.file.findElementAt(myFixture.caretOffset)!!
+            .parentOfType<KtStringTemplateExpression>(withSelf = true)!!
+        val reference = stringExpr.references.filterIsInstance<RouteReference>().single()
+
+        assertThat(allowAnalysisOnEdt { reference.resolve() }).isSameAs(aboutFile)
     }
 
     /** Marks `resources/` as a resources root, so that the files in `resources/public/` are served by Kobweb. */

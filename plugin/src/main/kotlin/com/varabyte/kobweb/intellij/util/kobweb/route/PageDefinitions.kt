@@ -3,11 +3,13 @@ package com.varabyte.kobweb.intellij.util.kobweb.route
 import com.intellij.openapi.module.Module
 import com.intellij.openapi.roots.OrderEnumerator
 import com.intellij.openapi.roots.ProjectRootModificationTracker
+import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiModificationTracker
 import com.varabyte.kobweb.intellij.util.kobweb.layout.PAGE_FQN
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.collectMarkdownPages
 import com.varabyte.kobweb.intellij.util.kobweb.readKobwebFrontendMetadata
 import com.varabyte.kobweb.intellij.util.psi.isAnnotationOfType
 import org.jetbrains.kotlin.idea.base.util.module
@@ -21,17 +23,21 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
  *
  * @property fqn The fully qualified name of the page function, e.g. "com.example.pages.blog.PostPage"
  * @property route The route the page is served at, e.g. "/blog/{post}".
- * @property function The page function's declaration. This can be null if a library advertises a page that we couldn't
- *   find a declaration for.
+ * @property sourceElement Where the page is defined, i.e. its function, or the Markdown file that Kobweb generates it from.
+ *   This can be null if a library advertises a page that we couldn't find a declaration for.
  */
 class PageDefinition(
     override val fqn: String,
     override val route: PageRoute,
-    val function: KtNamedFunction?,
+    val sourceElement: PsiElement?,
 ) : RouteDefinition
 
 private fun Module.collectPages(): List<PageDefinition> {
     // Kobweb includes the pages of any Kobweb modules this one depends on (e.g. a library in the same project)
+    val markdownPages = buildList {
+        OrderEnumerator.orderEntries(this@collectPages).recursively().withoutSdk().withoutLibraries().productionOnly()
+            .forEachModule { module -> addAll(module.collectMarkdownPages()); true }
+    }
     val sourcePages = KotlinAnnotationsIndex[PAGE_FQN.shortName().asString(), project, moduleWithDependenciesScope]
         .asSequence()
         .filter { entry -> entry.isAnnotationOfType(PAGE_FQN) }
@@ -56,7 +62,10 @@ private fun Module.collectPages(): List<PageDefinition> {
             )
         }
 
-    return (sourcePages + libraryPages).distinctBy { it.fqn }.toList()
+    // After a build, the code generated from a Markdown file shows up as a source page with the same fqn. The Markdown
+    // file is what users edit (the generated code is overwritten on every build), so list Markdown pages first to make
+    // `distinctBy` keep them, e.g. so that navigating to a route opens the Markdown file
+    return (markdownPages.asSequence() + sourcePages + libraryPages).distinctBy { it.fqn }.toList()
 }
 
 /**
@@ -69,6 +78,8 @@ fun PsiElement.findPages(): List<PageDefinition> {
             module.collectPages(),
             PsiModificationTracker.getInstance(module.project),
             ProjectRootModificationTracker.getInstance(module.project),
+            // Markdown pages come and go with their files
+            VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS,
         )
     }
 }

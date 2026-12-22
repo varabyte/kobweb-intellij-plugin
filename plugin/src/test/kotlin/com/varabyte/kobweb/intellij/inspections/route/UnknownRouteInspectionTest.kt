@@ -6,6 +6,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.util.kobweb.KOBWEB_METADATA_MODULE
 import org.jetbrains.jps.model.java.JavaResourceRootType
 
@@ -320,6 +321,31 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
                 Link("/resume.pdf")
                 Link("/_kobweb/fonts/font.woff2")
                 Link("<warning>/missing.pdf</warning>")
+            }
+            """.trimIndent(),
+        )
+    }
+
+    fun testRoutesToMarkdownPagesAreNotFlagged() {
+        registerKobwebProject(markdown = MarkdownBlock())
+        val resourcesRoot = myFixture.addFileToProject("resources/markdown/about.md", "# About")
+            .virtualFile.parent.parent
+        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
+        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+
+        doTest(
+            """
+            package $TEST_GROUP.pages
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+            import com.varabyte.kobweb.silk.components.navigation.Link
+
+            @Page
+            @Composable
+            fun HomePage() {
+                Link("/about")
+                Link("<warning>/contact</warning>")
             }
             """.trimIndent(),
         )

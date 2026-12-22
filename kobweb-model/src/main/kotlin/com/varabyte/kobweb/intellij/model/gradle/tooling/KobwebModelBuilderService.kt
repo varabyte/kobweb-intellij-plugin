@@ -2,6 +2,7 @@ package com.varabyte.kobweb.intellij.model.gradle.tooling
 
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.WorkerBlock
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
@@ -15,6 +16,7 @@ private class KobwebModelImpl(
     override val pagesPackage: String?,
     override val apiPackage: String?,
     override val publicPath: String?,
+    override val markdown: MarkdownBlock?,
     override val worker: WorkerBlock?,
 ) : KobwebModel
 
@@ -70,6 +72,18 @@ private fun Project.findPublicPath(): String {
 
 private fun Project.createWorkerBlock() = WorkerBlock(fqcn = findWorkerFqcn())
 
+/**
+ * Read the `kobweb { markdown { ... } }` values from a project's build script, or null if the project doesn't apply
+ * Kobweb's Markdown plugin (which is what adds that block).
+ */
+private fun Project.createMarkdownBlock(): MarkdownBlock? {
+    val markdownBlock = kobwebBlock?.extensions?.findByName("markdown") as? ExtensionAware ?: return null
+    return MarkdownBlock(
+        markdownPath = markdownBlock.getPropertyValue("getMarkdownPath"),
+        defaultPackage = markdownBlock.getPropertyValue("getDefaultPackage"),
+    )
+}
+
 private fun Project.toKobwebModel(): KobwebModel? {
     val projectType = with(pluginManager) {
         when {
@@ -86,7 +100,8 @@ private fun Project.toKobwebModel(): KobwebModel? {
         findPagesPackage(),
         findApiPackage(),
         findPublicPath(),
-        if (projectType == KobwebProjectType.Worker) createWorkerBlock() else null
+        createMarkdownBlock(),
+        if (projectType == KobwebProjectType.Worker) createWorkerBlock() else null,
     )
 }
 

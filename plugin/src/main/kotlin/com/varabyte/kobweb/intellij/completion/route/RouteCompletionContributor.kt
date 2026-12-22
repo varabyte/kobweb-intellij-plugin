@@ -11,6 +11,7 @@ import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.patterns.PlatformPatterns
+import com.intellij.psi.PsiFile
 import com.intellij.psi.util.parentOfType
 import com.intellij.util.ProcessingContext
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
@@ -79,8 +80,10 @@ private object RouteCompletionProvider : CompletionProvider<CompletionParameters
         } else {
             emptyList()
         }
-        pages.forEach { page ->
-            routeResult.addElement(PrioritizedLookupElement.withPriority(page.toLookupElement(), 1.0))
+        // By default, IntelliJ ranks pages by what declares them (e.g. functions above markdown files), but here, we
+        // actually care more about the route they produce, so keep them sorted by that
+        pages.forEachIndexed { i, page ->
+            routeResult.addElement(PrioritizedLookupElement.withPriority(page.toLookupElement(), 1.0 + pages.size - i))
         }
 
         // Public files come after pages, as sites can have lots of them (e.g. images)
@@ -109,9 +112,10 @@ private object RouteCompletionProvider : CompletionProvider<CompletionParameters
     }
 
     private fun PageDefinition.toLookupElement(): LookupElement {
-        return LookupElementBuilder.create(function ?: fqn, route.value)
-            .withTypeText(fqn.substringAfterLast('.'))
-            .withIcon(KotlinIcons.FUNCTION)
+        val sourceFile = sourceElement as? PsiFile
+        return LookupElementBuilder.create(sourceElement ?: fqn, route.value)
+            .withTypeText(sourceFile?.name ?: fqn.substringAfterLast('.'))
+            .withIcon(sourceFile?.getIcon(0) ?: KotlinIcons.FUNCTION)
             .withInsertHandler(if (route.hasDynamicSegments) DynamicSegmentsInsertHandler else null)
     }
 }

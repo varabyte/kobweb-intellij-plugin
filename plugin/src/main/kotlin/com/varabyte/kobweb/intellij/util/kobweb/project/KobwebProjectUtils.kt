@@ -50,6 +50,7 @@ private fun Module.findKobwebProject(kobwebProjectsCache: KobwebProjectCacheServ
             kobwebModel.pagesPackage ?: KobwebModel.DEFAULT_PAGES_PACKAGE,
             kobwebModel.apiPackage ?: KobwebModel.DEFAULT_API_PACKAGE,
             kobwebModel.publicPath ?: KobwebModel.DEFAULT_PUBLIC_PATH,
+            kobwebModel.markdown,
             kobwebModel.worker,
         ).also {
             kobwebProjectsCache.add(it)
@@ -130,6 +131,18 @@ val KobwebProject.qualifiedPagesPackage: FqName? get() = qualify(pagesPackage)
  * determined (e.g. it's relative but the project's group is unknown).
  */
 val KobwebProject.qualifiedApiPackage: FqName? get() = qualify(apiPackage)
+
+/**
+ * The fully qualified package that Kotlin code generated from this project's Markdown files goes under, e.g.
+ * "com.example.pages", or null if the project doesn't apply Kobweb's Markdown plugin or the package can't be
+ * determined.
+ */
+val KobwebProject.qualifiedMarkdownPackage: FqName?
+    get() {
+        val markdown = markdown ?: return null
+        // Kobweb defaults this to the pages package
+        return qualify(markdown.defaultPackage ?: pagesPackage)
+    }
 
 private fun KobwebProject.qualify(pkg: String): FqName? {
     // See `PsiElement.kobwebGroup` for why we treat an empty group as unknown

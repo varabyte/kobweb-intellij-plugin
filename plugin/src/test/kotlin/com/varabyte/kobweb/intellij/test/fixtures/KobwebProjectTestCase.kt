@@ -19,7 +19,9 @@ import com.intellij.testFramework.runInEdtAndWait
 import com.intellij.util.PathUtil
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.WorkerBlock
+import com.varabyte.kobweb.intellij.model.isFrameworkType
 import com.varabyte.kobweb.intellij.project.KobwebProject
 import com.varabyte.kobweb.intellij.project.KobwebProject.Source.Local
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
@@ -122,6 +124,9 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
     /** The modules of the Kobweb project this test runs in, which [registerKobwebProject] registers. */
     protected open val kobwebModules: List<Module> get() = listOf(module)
 
+    /** If true, this test's module represents a project that has Kobweb's Markdown support enabled. */
+    protected open val supportsMarkdown: Boolean get() = false
+
     /**
      * Register the Kobweb project that this test's module represents, replacing any previous registration.
      */
@@ -130,13 +135,27 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
         apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
         publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
+        markdown: MarkdownBlock? = if (supportsMarkdown) MarkdownBlock() else null,
         worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
     ) {
         if (worker != null && projectType != KobwebProjectType.Worker) {
             error("Cannot set worker values for a non-worker project")
         }
+        if (markdown != null && !projectType.isFrameworkType()) {
+            error("Markdown support is only applicable to framework-type projects; got \"$projectType\"")
+        }
 
-        val kobwebProject = KobwebProject("test-shell", projectType, Local(this.module), group, pagesPackage, apiPackage, publicPath, worker)
+        val kobwebProject = KobwebProject(
+            "test-shell",
+            projectType,
+            Local(this.module),
+            group,
+            pagesPackage,
+            apiPackage,
+            publicPath,
+            markdown,
+            worker
+        )
         val kobwebProjectsCache = project.service<KobwebProjectCacheService>()
         kobwebModules.forEach { module -> kobwebProjectsCache.add(module, kobwebProject) }
 

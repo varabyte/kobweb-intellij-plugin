@@ -57,7 +57,7 @@ class RouteReference(element: KtStringTemplateExpression) : PsiReferenceBase<KtS
         // whose route it matches (e.g. "/images/cat.png" and a page at "/images/{...rest}").
         if (!target.allowsPages && element.findPublicResource(path.redirectedBy(redirects)) != null) return null
 
-        return element.findPages().findLedToBy(path, redirects)?.function
+        return element.findPages().findLedToBy(path, redirects)?.sourceElement
     }
 
     // Renaming a page function doesn't change its route -- it is derived from the file name! So leave the string alone

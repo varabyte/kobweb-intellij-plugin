@@ -5,6 +5,7 @@ package com.varabyte.kobweb.intellij.completion.route
 import com.intellij.codeInsight.template.impl.TemplateManagerImpl
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.PsiTestUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -91,6 +92,20 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
 
     fun testAllRoutesAreSuggestedInEmptyString() {
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
+            "/blog/",
+            "/blog/post",
+            "/users/{user}/posts",
+        ).inOrder()
+    }
+
+    fun testMarkdownPagesAreSuggested() {
+        registerKobwebProject(markdown = MarkdownBlock())
+        val resourcesRoot = myFixture.addFileToProject("resources/markdown/About.md", "# About").virtualFile.parent.parent
+        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
+        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+
+        assertThat(complete(produceNav("<caret>"))!!).containsExactly(
+            "/about",
             "/blog/",
             "/blog/post",
             "/users/{user}/posts",

@@ -11,6 +11,8 @@ enum class KobwebProjectType {
     Worker,
 }
 
+fun KobwebProjectType.isFrameworkType() = this != KobwebProjectType.Worker
+
 /**
  * A collection of data surfaced about a Kobweb project.
  *
@@ -28,6 +30,7 @@ interface KobwebModel : Serializable {
         const val DEFAULT_PAGES_PACKAGE = ".pages"
         const val DEFAULT_API_PACKAGE = ".api"
         const val DEFAULT_PUBLIC_PATH = "public"
+        const val DEFAULT_MARKDOWN_PATH = "markdown"
     }
 
     val projectType: KobwebProjectType
@@ -76,6 +79,14 @@ interface KobwebModel : Serializable {
      * This is always null for non-worker projects.
      */
     val worker: WorkerBlock?
+
+    /**
+     * Values from the `kobweb { markdown { ... } }` block.
+     *
+     * This is null for projects that don't apply Kobweb's Markdown plugin, or if this model was saved by an older
+     * version of the plugin, until the next Gradle sync.
+     */
+    val markdown: MarkdownBlock?
 }
 
 /**
@@ -83,4 +94,16 @@ interface KobwebModel : Serializable {
  */
 data class WorkerBlock(
     val fqcn: String? = null,
+) : Serializable
+
+/**
+ * A subset of the `kobweb.markdown` extension from the upstream Kobweb Markdown Gradle plugin.
+ *
+ * @property markdownPath The folder inside the project's resources that holds Markdown files (e.g. "markdown").
+ * @property defaultPackage The package that Kotlin code generated from Markdown files goes under (e.g. ".pages").
+ *   Like other Kobweb packages, this may start with a leading period, in which case it is relative to the group.
+ */
+data class MarkdownBlock(
+    val markdownPath: String? = null,
+    val defaultPackage: String? = null,
 ) : Serializable

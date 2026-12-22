@@ -218,7 +218,7 @@ class LinkPathTest {
     @Test
     fun routerPrecedenceIsUsedForConcretePaths() {
         val pages = listOf("/posts/new", "/posts/{post}", "/blog", "/blog/", "/docs/{...path}", "/docs/intro")
-            .map { route -> PageDefinition(fqn = route, route = PageRoute(route), function = null) }
+            .map { route -> PageDefinition(fqn = route, route = PageRoute(route), sourceElement = null) }
         fun routeLedToBy(path: String) = pages.findLedToBy(path(path)!!)?.route?.value
 
         // Static segments win over dynamic ones
@@ -235,7 +235,7 @@ class LinkPathTest {
 
     @Test
     fun unknownSegmentsDontLeadToStaticPages() {
-        val pages = listOf(PageDefinition(fqn = "/posts/new", route = PageRoute("/posts/new"), function = null))
+        val pages = listOf(PageDefinition(fqn = "/posts/new", route = PageRoute("/posts/new"), sourceElement = null))
         // Even though "$id" could be "new" at runtime
         assertThat(pages.findLedToBy(path("/posts/$")!!)).isNull()
     }
