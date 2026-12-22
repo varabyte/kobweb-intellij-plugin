@@ -1,7 +1,14 @@
+@file:Suppress("FunctionName", "OverrideOnly", "LocalVariableName")
+
 package com.varabyte.kobweb.intellij.lineMarkers.style
 
+import com.intellij.codeInsight.daemon.MergeableLineMarkerInfo
+import com.intellij.openapi.actionSystem.Separator
+import com.intellij.testFramework.TestActionEvent
 import com.varabyte.kobweb.intellij.lineMarkers.KobwebLineMarkerTestBase
 import com.varabyte.kobweb.intellij.wizards.style.ExtractCssStyleWizard
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase() {
     fun testGutterIconShownForInlineModifierChain() {
@@ -30,6 +37,62 @@ class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase()
             }
             """.trimIndent(),
             acceptLineMarker = { it.lineMarkerTooltip == ExtractCssStyleWizard.TITLE }
+        )
+    }
+
+    fun testMultipleModifiersAreSupportedBySingleMergedGutterIcon() {
+        // Intentionally add an underscore to the ID value to ensure that it doesn't get converted into a mnemonic
+        doTest(
+            """
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.compose.ui.*
+            import com.varabyte.kobweb.compose.ui.graphics.*
+            import com.varabyte.kobweb.compose.ui.modifiers.*
+            import com.varabyte.kobweb.silk.style.*
+            import org.jetbrains.compose.web.css.*
+
+            @Composable
+            fun SomePage() {
+                Modifier.color(Colors.Green).then(Modifier $GUTTER_TAG
+                    .id("my_id")
+                    .borderRadius(5.px)).fillMaxWidth()
+            }
+            """.trimIndent(),
+            acceptLineMarker = { MergeableLineMarkerInfo.getMergedMarkers(it).isNotEmpty() },
+            assertLineMarker = { _, marker ->
+                val menuEntries = marker.createGutterRenderer().popupMenuActions!!.getChildren(null)
+                    .map { action -> TestActionEvent.createTestEvent(action).also { action.update(it) }.presentation.text }
+                assertThat(menuEntries).containsExactly(
+                    "Modifier.color(Colors.Green).then(…).fillMaxWidth()",
+                    "Modifier.id(\"my_id\").borderRadius(5.px)",
+                ).inOrder()
+            }
+        )
+    }
+
+    fun testMergedGutterIconCollapsesAliasedModifierChains() {
+        doTest(
+            """
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.compose.ui.Modifier as Moddy
+            import com.varabyte.kobweb.compose.ui.graphics.*
+            import com.varabyte.kobweb.compose.ui.modifiers.*
+            import org.jetbrains.compose.web.css.*
+
+            @Composable
+            fun SomePage() {
+                Moddy.color(Colors.Green).then(Moddy.id("hi")) $GUTTER_TAG
+            }
+            """.trimIndent(),
+            acceptLineMarker = { MergeableLineMarkerInfo.getMergedMarkers(it).isNotEmpty() },
+            assertLineMarker = { _, marker ->
+                val menuEntries = marker.createGutterRenderer().popupMenuActions!!.getChildren(null)
+                    .map { action -> TestActionEvent.createTestEvent(action).also { action.update(it) }.presentation.text }
+                assertThat(menuEntries).containsExactly(
+                    "Moddy.color(Colors.Green).then(…)",
+                    "Moddy.id(\"hi\")",
+                ).inOrder()
+            }
         )
     }
 
