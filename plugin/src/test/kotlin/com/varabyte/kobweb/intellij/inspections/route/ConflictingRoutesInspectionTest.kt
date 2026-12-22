@@ -2,11 +2,8 @@
 
 package com.varabyte.kobweb.intellij.inspections.route
 
-import com.intellij.openapi.util.Disposer
-import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebFullStackTestCase
 import org.intellij.lang.annotations.Language
-import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
@@ -276,10 +273,8 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
     }
 
     fun testPagesAtTheSameRouteAsAPublicFileAreFlagged() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/resume", "").virtualFile.parent.parent
-        myFixture.addFileToProject("resources/public/blog/cat.png", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/resume", "")
+        myFixture.addResourceToProject("public/blog/cat.png", "")
 
         checkHighlighting(
             Platform.Js,

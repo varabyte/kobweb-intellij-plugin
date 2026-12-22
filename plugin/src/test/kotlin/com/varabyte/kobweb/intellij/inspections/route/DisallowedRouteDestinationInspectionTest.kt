@@ -2,10 +2,7 @@
 
 package com.varabyte.kobweb.intellij.inspections.route
 
-import com.intellij.openapi.util.Disposer
-import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
-import org.jetbrains.jps.model.java.JavaResourceRootType
 
 class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = DisallowedRouteDestinationInspection()
@@ -46,11 +43,8 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
             """.trimIndent()
         )
 
-        val resourcesRoot = myFixture.addFileToProject("resources/public/images/cat.png", "")
-            .virtualFile.parent.parent.parent
-        myFixture.addFileToProject("resources/public/resume.pdf", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/images/cat.png", "")
+        myFixture.addResourceToProject("public/resume.pdf", "")
     }
 
     fun testPagesAreFlaggedWherePagesArentAllowed() {

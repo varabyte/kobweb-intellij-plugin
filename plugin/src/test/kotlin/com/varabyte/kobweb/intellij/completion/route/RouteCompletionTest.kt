@@ -3,15 +3,12 @@
 package com.varabyte.kobweb.intellij.completion.route
 
 import com.intellij.codeInsight.template.impl.TemplateManagerImpl
-import com.intellij.openapi.util.Disposer
-import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
-import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class RouteCompletionTest : KobwebApplicationTestCase() {
@@ -100,9 +97,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
 
     fun testMarkdownPagesAreSuggested() {
         registerKobwebProject(markdown = MarkdownBlock())
-        val resourcesRoot = myFixture.addFileToProject("resources/markdown/About.md", "# About").virtualFile.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("markdown/About.md", "# About")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
             "/about",
@@ -265,11 +260,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPublicFilesAreSuggestedAfterPages() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/blog/banner.png", "")
-            .virtualFile.parent.parent.parent
-        myFixture.addFileToProject("resources/public/resume.pdf", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/blog/banner.png", "")
+        myFixture.addResourceToProject("public/resume.pdf", "")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
             "/blog/",
@@ -281,9 +273,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPublicFilesAreNotSuggestedWhereOnlyPagesAreAllowed() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/resume.pdf", "").virtualFile.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/resume.pdf", "")
 
         assertThat(
             complete(
@@ -305,11 +295,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPagesAreNotSuggestedWherePagesArentAllowed() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/blog/banner.png", "")
-            .virtualFile.parent.parent.parent
-        myFixture.addFileToProject("resources/public/resume.pdf", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/blog/banner.png", "")
+        myFixture.addResourceToProject("public/resume.pdf", "")
 
         assertThat(
             complete(
@@ -332,10 +319,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testFilesKobwebGeneratesAreNotSuggested() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/resume.pdf", "").virtualFile.parent.parent
-        myFixture.addFileToProject("resources/public/_kobweb/fonts/font.woff2", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
 
         assertThat(complete(produceNav("/re<caret>"))).isNull()
         myFixture.checkResult(produceNav("/resume.pdf<caret>"))

@@ -2,18 +2,15 @@
 
 package com.varabyte.kobweb.intellij.references.route
 
-import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.util.parentOfType
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
-import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
-import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 import org.jetbrains.kotlin.psi.KtNamedFunction
@@ -229,8 +226,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     @OptIn(KaAllowAnalysisOnEdt::class)
     fun testLinkLeadsToMarkdownPage() {
         registerKobwebProject(markdown = MarkdownBlock())
-        addResourcesRoot()
-        val aboutFile = myFixture.addFileToProject("resources/markdown/About.md", "# About")
+        val aboutFile = myFixture.addResourceToProject("markdown/About.md", "# About")
 
         myFixture.configureByText(
             "Links.kt",
@@ -253,13 +249,6 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         assertThat(allowAnalysisOnEdt { reference.resolve() }).isSameAs(aboutFile)
     }
 
-    /** Marks `resources/` as a resources root, so that the files in `resources/public/` are served by Kobweb. */
-    private fun addResourcesRoot() {
-        val resourcesRoot = myFixture.tempDirFixture.findOrCreateDir("resources")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
-    }
-
     /**
      * Returns the path (within `resources/public/`) of the public file or folder that the route segment at the caret
      * leads to, if any.
@@ -273,14 +262,13 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         val reference = stringExpr.references.filterIsInstance<PublicFileReference>()
             .singleOrNull { reference -> reference.rangeInElement.containsOffset(offsetInString) }
             ?: return null
-        val publicFolder = myFixture.findFileInTempDir("resources/public")
+        val publicFolder = myFixture.findOrCreateResourceDir("public")
         val file = allowAnalysisOnEdt { (reference.resolve() as? PsiFileSystemItem)?.virtualFile } ?: return null
         return VfsUtilCore.getRelativePath(file, publicFolder)
     }
 
     fun testRoutesToPublicFilesLeadToThem() {
-        addResourcesRoot()
-        myFixture.addFileToProject("resources/public/images/logo.png", "")
+        myFixture.addResourceToProject("public/images/logo.png", "")
 
         fun produceNav(path: String) = """
             package $TEST_GROUP.components
@@ -304,9 +292,8 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testRoutesToPagesDontLeadToPublicFiles() {
-        addResourcesRoot()
         // Kobweb serves the page at "/blog/post" instead
-        myFixture.addFileToProject("resources/public/blog/post", "")
+        myFixture.addResourceToProject("public/blog/post", "")
 
         assertThat(
             resolvePublicFileAtCaret(
@@ -326,9 +313,8 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testPublicFilesWinOverPagesWherePagesArentAllowed() {
-        addResourcesRoot()
         // The server serves this file to `Image`, without ever routing to the page at "/blog/post"
-        myFixture.addFileToProject("resources/public/blog/post", "")
+        myFixture.addResourceToProject("public/blog/post", "")
 
         @Language("kotlin")
         val code = """
@@ -348,8 +334,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testRenamingPublicFileUpdatesRoutes() {
-        addResourcesRoot()
-        val logoFile = myFixture.addFileToProject("resources/public/images/logo.png", "")
+        val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         myFixture.configureByText(
             "Links.kt",
             """
@@ -389,8 +374,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testRenamingPublicFolderUpdatesRoutes() {
-        addResourcesRoot()
-        val imagesFolder = myFixture.addFileToProject("resources/public/images/logo.png", "").containingDirectory
+        val imagesFolder = myFixture.addResourceToProject("public/images/logo.png", "").containingDirectory
         myFixture.configureByText(
             "Links.kt",
             """
@@ -426,10 +410,9 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testMovingPublicFileUpdatesRoutes() {
-        addResourcesRoot()
-        val logoFile = myFixture.addFileToProject("resources/public/images/logo.png", "")
+        val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         val iconsFolder = myFixture.psiManager.findDirectory(
-            myFixture.tempDirFixture.findOrCreateDir("resources/public/brand/icons")
+            myFixture.findOrCreateResourceDir("public/brand/icons")
         )!!
         myFixture.configureByText(
             "Links.kt",
@@ -465,10 +448,9 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     fun testMovingPublicFileOutOfPublicFolderDoesNotChangeRoutes() {
-        addResourcesRoot()
-        val logoFile = myFixture.addFileToProject("resources/public/images/logo.png", "")
+        val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         val archiveFolder = myFixture.psiManager.findDirectory(
-            myFixture.tempDirFixture.findOrCreateDir("resources/archive")
+            myFixture.findOrCreateResourceDir("archive")
         )!!
         @Language("kotlin")
         val code = """

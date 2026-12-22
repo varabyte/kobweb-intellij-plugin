@@ -9,11 +9,16 @@ import com.intellij.openapi.roots.ContentEntry
 import com.intellij.openapi.roots.LanguageLevelModuleExtension
 import com.intellij.openapi.roots.ModifiableRootModel
 import com.intellij.openapi.roots.OrderRootType
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VfsUtil
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.pom.java.LanguageLevel
+import com.intellij.psi.PsiFile
 import com.intellij.testFramework.IdeaTestUtil
 import com.intellij.testFramework.LightProjectDescriptor
+import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 import com.intellij.testFramework.fixtures.DefaultLightProjectDescriptor
 import com.intellij.testFramework.runInEdtAndWait
 import com.intellij.util.PathUtil
@@ -27,6 +32,7 @@ import com.varabyte.kobweb.intellij.project.KobwebProject.Source.Local
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
 import com.varabyte.kobweb.intellij.util.kobweb.KobwebPluginState
 import com.varabyte.kobweb.intellij.util.kobweb.kobwebPluginState
+import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceModuleStateModificationEvent
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
@@ -56,6 +62,9 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         }
 
         private val KOBWEB_WITH_JDK_11 = object : KobwebJsProjectDescriptor() {}
+
+        /** The folder (relative to the test's source root) that is marked as the module's resources root. */
+        private const val RESOURCES_PATH = "resources"
     }
 
     /**
@@ -128,6 +137,20 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
     protected open val supportsMarkdown: Boolean get() = false
 
     /**
+     * Adds a file to the module's resources, which is where Kobweb looks for public and Markdown files.
+     *
+     * For example, `addResourceToProject("public/resume.pdf", "")` adds a file that Kobweb serves at "/resume.pdf".
+     */
+    protected fun CodeInsightTestFixture.addResourceToProject(relativePath: String, text: String): PsiFile {
+        return addFileToProject("$RESOURCES_PATH/$relativePath", text)
+    }
+
+    /** Like [addResourceToProject], but returns a folder in the module's resources, creating it if needed. */
+    protected fun CodeInsightTestFixture.findOrCreateResourceDir(relativePath: String): VirtualFile {
+        return tempDirFixture.findOrCreateDir("$RESOURCES_PATH/$relativePath")
+    }
+
+    /**
      * Register the Kobweb project that this test's module represents, replacing any previous registration.
      */
     protected fun registerKobwebProject(
@@ -169,6 +192,12 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         super.setUp()
         this.project.kobwebPluginState = KobwebPluginState.INITIALIZED
         registerKobwebProject()
+
+        runInEdtAndWait {
+            val resourcesRoot = myFixture.tempDirFixture.findOrCreateDir(RESOURCES_PATH)
+            PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
+            Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        }
     }
 
     override fun tearDown() {

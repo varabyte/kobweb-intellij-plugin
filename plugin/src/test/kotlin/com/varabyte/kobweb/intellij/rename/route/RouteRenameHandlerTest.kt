@@ -4,17 +4,14 @@ package com.varabyte.kobweb.intellij.rename.route
 
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.ex.util.EditorUtil
-import com.intellij.openapi.util.Disposer
 import com.intellij.refactoring.rename.RenameHandler
 import com.intellij.refactoring.rename.RenameHandlerRegistry
 import com.intellij.refactoring.rename.inplace.VariableInplaceRenameHandler
 import com.intellij.refactoring.util.CommonRefactoringUtil.RefactoringErrorHintException
-import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.fixtures.CodeInsightTestUtil
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebFullStackTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
-import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 import org.jetbrains.kotlin.idea.refactoring.rename.KotlinRenameDispatcherHandler
@@ -276,11 +273,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
     }
 
     fun testRenamingFromPublicFilePathIsUnaffected() {
-        // Files in `resources/public/` are served by Kobweb
-        val resourcesRoot = myFixture.tempDirFixture.findOrCreateDir("resources")
-        PsiTestUtil.addSourceRoot(jsModule, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(jsModule, resourcesRoot) }
-        addFileToProject(Platform.Js, "resources/public/images/cat.png", "")
+        myFixture.addResourceToProject("public/images/cat.png", "")
 
         configureByText(
             Platform.Js,

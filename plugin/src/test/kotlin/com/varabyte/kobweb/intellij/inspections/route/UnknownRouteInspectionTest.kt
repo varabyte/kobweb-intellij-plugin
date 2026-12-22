@@ -8,7 +8,6 @@ import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.util.kobweb.KOBWEB_METADATA_MODULE
-import org.jetbrains.jps.model.java.JavaResourceRootType
 
 class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = UnknownRouteInspection()
@@ -88,10 +87,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testRoutesWithUnknownSegmentsMightLeadToPublicFiles() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/images/cat.png", "")
-            .virtualFile.parent.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
             $$"""
@@ -114,10 +110,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testCssUrlsAreChecked() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/images/cat.png", "")
-            .virtualFile.parent.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
             """
@@ -138,10 +131,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testRoutesPassedThroughBasePathAreCheckedWhereTheResultIsUsed() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/images/cat.png", "")
-            .virtualFile.parent.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
             """
@@ -302,12 +292,9 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testPublicResourcesAreNotFlagged() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/resume.pdf", "")
-            .virtualFile.parent.parent
+        myFixture.addResourceToProject("public/resume.pdf", "")
         // Files Kobweb generates are public files too
-        myFixture.addFileToProject("resources/public/_kobweb/fonts/font.woff2", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
 
         doTest(
             """
@@ -328,10 +315,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
 
     fun testRoutesToMarkdownPagesAreNotFlagged() {
         registerKobwebProject(markdown = MarkdownBlock())
-        val resourcesRoot = myFixture.addFileToProject("resources/markdown/about.md", "# About")
-            .virtualFile.parent.parent
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("markdown/about.md", "# About")
 
         doTest(
             """
@@ -371,11 +355,8 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testDotSegmentsInPublicResourcesAreResolvedLikeBrowsersDo() {
-        val resourcesRoot = myFixture.addFileToProject("resources/public/resume.pdf", "")
-            .virtualFile.parent.parent
-        myFixture.addFileToProject("resources/secret.txt", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResourceToProject("secret.txt", "")
 
         doTest(
             """
@@ -400,11 +381,8 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
 
     fun testCustomPublicPathIsUsed() {
         registerKobwebProject(publicPath = "static")
-        val resourcesRoot = myFixture.addFileToProject("resources/static/resume.pdf", "")
-            .virtualFile.parent.parent
-        myFixture.addFileToProject("resources/public/old.pdf", "")
-        PsiTestUtil.addSourceRoot(module, resourcesRoot, JavaResourceRootType.RESOURCE)
-        Disposer.register(testRootDisposable) { PsiTestUtil.removeSourceRoot(module, resourcesRoot) }
+        myFixture.addResourceToProject("static/resume.pdf", "")
+        myFixture.addResourceToProject("public/old.pdf", "")
 
         doTest(
             """
