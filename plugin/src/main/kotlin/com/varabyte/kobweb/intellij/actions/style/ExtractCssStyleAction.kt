@@ -26,10 +26,8 @@ class ExtractCssStyleAction : AnAction() {
     }
 
     override fun actionPerformed(e: AnActionEvent) {
-        val editor = e.getData(CommonDataKeys.EDITOR) ?: return
         val modifierChainStart = e.presentation.getClientProperty(TARGET_MODIFIER_CHAIN_KEY) ?: return
-
-        modifierChainStart.extractCssStyle(editor)
+        modifierChainStart.extractCssStyle()
     }
 
     private fun findTargetModifierChain(e: AnActionEvent): KtDotQualifiedExpression? {

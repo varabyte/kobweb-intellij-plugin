@@ -5,7 +5,6 @@ import com.intellij.openapi.application.readAction
 import com.intellij.openapi.command.CommandProcessor
 import com.intellij.openapi.command.undo.BasicUndoableAction
 import com.intellij.openapi.command.undo.UndoManager
-import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.RangeMarker
 import com.intellij.openapi.editor.ScrollType
 import com.intellij.openapi.fileEditor.FileEditorManager
@@ -1173,12 +1172,10 @@ private class ExtractCssCodeGenerator(val result: ExtractCssStyleWizard.Result) 
     }
 }
 
-fun ExtractCssStyleWizard.Result.performRefactoring(
-    editor: Editor,
-    modifierChainStart: KtDotQualifiedExpression,
-) {
+fun ExtractCssStyleWizard.Result.performRefactoring(modifierChainStart: KtDotQualifiedExpression) {
     val ktFile = modifierChainStart.containingKtFile
     val project = modifierChainStart.project
+    val document = PsiDocumentManager.getInstance(project).getDocument(ktFile) ?: return
     val psiFactory = KtPsiFactory(project)
     val codeGen = ExtractCssCodeGenerator(this)
 
@@ -1190,7 +1187,7 @@ fun ExtractCssStyleWizard.Result.performRefactoring(
     CommandProcessor.getInstance().executeCommand(
         project,
         {
-            val undoRangeMarker = editor.document.createRangeMarker(modifierChainStart.textRange)
+            val undoRangeMarker = document.createRangeMarker(modifierChainStart.textRange)
 
             // When we're done with the write action, `Modifier.a.b.c` will become `SomeCssStyle.toModifier()`
             val cssStyleToModifierElementPtr = WriteAction.compute<SmartPsiElementPointer<PsiElement>, Throwable> {
@@ -1248,18 +1245,17 @@ fun ExtractCssStyleWizard.Result.performRefactoring(
             }
 
             PsiDocumentManager.getInstance(project).apply {
-                doPostponedOperationsAndUnblockDocument(editor.document)
-                commitDocument(editor.document)
+                doPostponedOperationsAndUnblockDocument(document)
+                commitDocument(document)
             }
 
-            val redoRangeMarker = editor.document.createRangeMarker(cssStyleToModifierElementPtr.element!!.textRange)
+            val redoRangeMarker = document.createRangeMarker(cssStyleToModifierElementPtr.element!!.textRange)
 
-            val action = object : BasicUndoableAction(editor.document) {
+            val action = object : BasicUndoableAction(document) {
                 fun RangeMarker.updateCaret() {
                     if (!this.isValid) return
-                    // We need to fetch editors dynamically, instead of using our editor property, as a user can
-                    // close a file and reopen it and press undo / redo, at which point our captured editor has been
-                    // disposed
+                    // Editors are looked up on each undo / redo, as a user can close a file and reopen it in between,
+                    // disposing the editors that were open before
                     FileEditorManager.getInstance(project).allEditors
                         .asSequence()
                         .filterIsInstance<TextEditor>()
@@ -1278,6 +1274,6 @@ fun ExtractCssStyleWizard.Result.performRefactoring(
         },
         ExtractCssStyleWizard.TITLE,
         null,
-        editor.document
+        document
     )
 }

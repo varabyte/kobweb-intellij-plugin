@@ -1,6 +1,5 @@
 package com.varabyte.kobweb.intellij.util.features
 
-import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.PsiTreeUtil
@@ -91,12 +90,12 @@ fun PsiElement.toInlineModifierChain(allowAnyElementInChain: Boolean = false): K
 /**
  * Extract this modifier chain (see [toInlineModifierChain]) into a `CssStyle`, after asking the user how via a wizard.
  */
-fun KtDotQualifiedExpression.extractCssStyle(editor: Editor) {
+fun KtDotQualifiedExpression.extractCssStyle() {
     val containingFun = parentOfType<KtNamedFunction>()
     val wizard = ExtractCssStyleWizard(project, ExtractCssStyleWizard.Input(
         this,
         initialPrefix = containingFun?.name
     ))
     val wizardResult = wizard.show() ?: return
-    wizardResult.performRefactoring(editor, this)
+    wizardResult.performRefactoring(this)
 }

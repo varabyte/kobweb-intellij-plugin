@@ -23,6 +23,6 @@ class ExtractCssStyleIntention : CacheDerivedPsiElementIntentionAction<KtDotQual
     }
 
     override fun handleElementIsInvoked(project: Project, editor: Editor, element: KtDotQualifiedExpression) {
-        element.extractCssStyle(editor)
+        element.extractCssStyle()
     }
 }

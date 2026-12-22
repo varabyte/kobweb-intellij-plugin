@@ -39,7 +39,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
 
         val ktDotExpr = myFixture.elementUnderCaret.getEntireDotQualifiedExpression()!!
         val result = produceResult(ktDotExpr)
-        result.performRefactoring(myFixture.editor, ktDotExpr)
+        result.performRefactoring(ktDotExpr)
 
         myFixture.checkResultAndHighlight(after)
     }

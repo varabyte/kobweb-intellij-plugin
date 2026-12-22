@@ -6,7 +6,6 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import com.intellij.psi.util.PsiEditorUtil
 import com.varabyte.kobweb.intellij.util.features.extractCssStyle
 import com.varabyte.kobweb.intellij.util.features.toInlineModifierChain
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
@@ -34,10 +33,7 @@ class ExtractCssStyleRefactorLineMarkerProvider : LineMarkerProviderDescriptor()
         return KobwebLineMarkerInfo(
             element,
             ExtractCssStyleWizard.TITLE,
-            navHandler = { _, _ ->
-                val editor = PsiEditorUtil.findEditor(modifierChainStart) ?: return@KobwebLineMarkerInfo
-                modifierChainStart.extractCssStyle(editor)
-            },
+            navHandler = { _, _ -> modifierChainStart.extractCssStyle() },
             presentation = { modifierChainStart.toOneLiner() },
         )
     }
