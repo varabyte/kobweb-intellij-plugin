@@ -39,14 +39,6 @@ private fun ExtensionAware.getPropertyValue(getterName: String): String? {
 }
 
 /**
- * Read the `kobweb { worker { fqcn.set(...) } }` value from a worker project's build script, if set.
- */
-private fun Project.findWorkerFqcn(): String? {
-    val workerBlock = kobwebBlock?.extensions?.findByName("worker") as? ExtensionAware ?: return null
-    return workerBlock.getPropertyValue("getFqcn")
-}
-
-/**
  * Read the `kobweb { pagesPackage.set(...) }` value from a project's build script.
  */
 private fun Project.findPagesPackage(): String {
@@ -70,7 +62,14 @@ private fun Project.findPublicPath(): String {
     return kobwebBlock?.getPropertyValue("getPublicPath") ?: KobwebModel.DEFAULT_PUBLIC_PATH
 }
 
-private fun Project.createWorkerBlock() = WorkerBlock(fqcn = findWorkerFqcn())
+/**
+ * Read the `kobweb { worker { ... } }` values from a project's build script, or null if the project isn't a worker
+ * (as only Kobweb's worker plugin adds that block).
+ */
+private fun Project.createWorkerBlock(): WorkerBlock? {
+    val workerBlock = kobwebBlock?.extensions?.findByName("worker") as? ExtensionAware ?: return null
+    return WorkerBlock(fqcn = workerBlock.getPropertyValue("getFqcn"))
+}
 
 /**
  * Read the `kobweb { markdown { ... } }` values from a project's build script, or null if the project doesn't apply
@@ -101,7 +100,7 @@ private fun Project.toKobwebModel(): KobwebModel? {
         findApiPackage(),
         findPublicPath(),
         createMarkdownBlock(),
-        if (projectType == KobwebProjectType.Worker) createWorkerBlock() else null,
+        createWorkerBlock(),
     )
 }
 
