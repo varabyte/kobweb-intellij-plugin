@@ -17,8 +17,8 @@ import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 class ApiPathReferenceTest : KobwebFullStackTestCase() {
     private lateinit var helloApi: KtNamedFunction
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         helloApi = addFileToProject(
             Platform.Jvm,
@@ -115,51 +115,51 @@ class ApiPathReferenceTest : KobwebFullStackTestCase() {
         return allowAnalysisOnEdt { (reference.resolve() as? KtCallableDeclaration)?.name }
     }
 
-    fun testApiPathLeadsToApiFunction() {
+    fun testApiPathLeadsToApiFunction() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("hel<caret>lo"))).isEqualTo("hello")
     }
 
-    fun testLeadingSlashMakesNoDifference() {
+    fun testLeadingSlashMakesNoDifference() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("/hel<caret>lo"))).isEqualTo("hello")
         assertThat(resolveApiPathAtCaret(produceStream("/ch<caret>at"))).isEqualTo("chat")
     }
 
-    fun testQueryParametersAreIgnored() {
+    fun testQueryParametersAreIgnored() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("hel<caret>lo?name=bob"))).isEqualTo("hello")
     }
 
-    fun testDynamicSegmentsMatchAnySegment() {
+    fun testDynamicSegmentsMatchAnySegment() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("users/b<caret>ob"))).isEqualTo("user")
     }
 
-    fun testStaticSegmentsWinOverDynamicOnes() {
+    fun testStaticSegmentsWinOverDynamicOnes() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("users/m<caret>e"))).isEqualTo("me")
     }
 
-    fun testSegmentsNotKnownUntilRuntimeOnlyMatchDynamicSegments() {
+    fun testSegmentsNotKnownUntilRuntimeOnlyMatchDynamicSegments() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch($$"us<caret>ers/$id"))).isEqualTo("user")
     }
 
-    fun testUnknownApiPathsDontResolve() {
+    fun testUnknownApiPathsDontResolve() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("good<caret>bye"))).isNull()
         assertThat(resolveApiPathAtCaret(produceFetch("us<caret>ers"))).isNull()
     }
 
-    fun testStreamPathLeadsToStream() {
+    fun testStreamPathLeadsToStream() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceStream("ch<caret>at"))).isEqualTo("chat")
     }
 
-    fun testStreamPathsMustMatchExactly() {
+    fun testStreamPathsMustMatchExactly() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceStream("ch<caret>a"))).isNull()
         assertThat(resolveApiPathAtCaret(produceStream($$"ch<caret>at/$room"))).isNull()
     }
 
-    fun testApiPathsAndStreamPathsDontMix() {
+    fun testApiPathsAndStreamPathsDontMix() = runProjectTest {
         assertThat(resolveApiPathAtCaret(produceFetch("ch<caret>at"))).isNull()
         assertThat(resolveApiPathAtCaret(produceStream("hel<caret>lo"))).isNull()
     }
 
-    fun testStringsNotUsedAsApiPathsDontResolve() {
+    fun testStringsNotUsedAsApiPathsDontResolve() = runProjectTest {
         // Named like `ApiFetcher.get`, but doesn't take an API path
         assertThat(
             resolveApiPathAtCaret(
@@ -172,7 +172,7 @@ class ApiPathReferenceTest : KobwebFullStackTestCase() {
         ).isNull()
     }
 
-    fun testRenamingApiFunctionLeavesApiPathsAlone() {
+    fun testRenamingApiFunctionLeavesApiPathsAlone() = runProjectTest {
         configureByText(Platform.Js, "Fetch.kt", produceFetch("hello"))
 
         myFixture.renameElement(helloApi, "greet")

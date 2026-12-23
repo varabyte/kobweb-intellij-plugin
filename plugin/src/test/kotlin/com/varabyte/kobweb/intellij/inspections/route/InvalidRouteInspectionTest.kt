@@ -12,7 +12,7 @@ import com.varabyte.truthish.assertions.*
 class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = InvalidRouteInspection()
 
-    fun testValidRoutesAreNotFlagged() {
+    fun testValidRoutesAreNotFlagged() = runProjectTest {
         doTest(
             fileName = "Posts.kt",
             """
@@ -44,7 +44,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testMisplacedDynamicSegmentsAreFlagged() {
+    fun testMisplacedDynamicSegmentsAreFlagged() = runProjectTest {
         doTest(
             fileName = "Posts.kt",
             """
@@ -66,7 +66,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStrayCurlyBracesAreFlagged() {
+    fun testStrayCurlyBracesAreFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -83,7 +83,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStrayCurlyBracesCanBeCompleted() {
+    fun testStrayCurlyBracesCanBeCompleted() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -116,7 +116,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStrayCurlyBracesCanBePercentEncoded() {
+    fun testStrayCurlyBracesCanBePercentEncoded() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -152,7 +152,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testMalformedDynamicSegmentsAreFlagged() {
+    fun testMalformedDynamicSegmentsAreFlagged() = runProjectTest {
         doTest(
             fileName = "Files.kt",
             """
@@ -182,7 +182,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDotSegmentsAreFlagged() {
+    fun testDotSegmentsAreFlagged() = runProjectTest {
         doTest(
             fileName = "About.kt",
             """
@@ -205,7 +205,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRepeatedDynamicSegmentNamesAreFlagged() {
+    fun testRepeatedDynamicSegmentNamesAreFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -228,7 +228,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRepeatedInferredDynamicSegmentNamesAreFlagged() {
+    fun testRepeatedInferredDynamicSegmentNamesAreFlagged() = runProjectTest {
         // The easiest way to hit this, as the names come from different places
         myFixture.addFileToProject(
             "pages/users/user/PackageMapping.kt",
@@ -258,7 +258,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testEmptySegmentsAreFlagged() {
+    fun testEmptySegmentsAreFlagged() = runProjectTest {
         doTest(
             fileName = "About.kt",
             """
@@ -288,7 +288,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInvalidCharactersAreFlagged() {
+    fun testInvalidCharactersAreFlagged() = runProjectTest {
         doTest(
             fileName = "Drafts.kt",
             """
@@ -305,7 +305,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInvalidCharactersCanBePercentEncoded() {
+    fun testInvalidCharactersCanBePercentEncoded() = runProjectTest {
         doTest(
             fileName = "About.kt",
             """
@@ -335,7 +335,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testEscapeSequencesAreDecoded() {
+    fun testEscapeSequencesAreDecoded() = runProjectTest {
         // "\u003F" is "?", so the problem's position in the string's text is unclear, and the whole value is
         // highlighted instead
         doTest(
@@ -354,7 +354,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testEscapeSequencesAreDecodedWhenFixing() {
+    fun testEscapeSequencesAreDecodedWhenFixing() = runProjectTest {
         // "\u002F" is "/"
         doTest(
             fileName = "About.kt",
@@ -385,7 +385,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesOutsidePagesPackageNeedAnAbsoluteRoute() {
+    fun testPagesOutsidePagesPackageNeedAnAbsoluteRoute() = runProjectTest {
         doTest(
             fileName = "Widget.kt",
             """
@@ -408,7 +408,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRelativeRouteOutsidePagesPackageCanBeMadeAbsolute() {
+    fun testRelativeRouteOutsidePagesPackageCanBeMadeAbsolute() = runProjectTest {
         doTest(
             fileName = "Widget.kt",
             """
@@ -438,7 +438,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesStartingWithApiAreFlagged() {
+    fun testRoutesStartingWithApiAreFlagged() = runProjectTest {
         doTest(
             fileName = "Status.kt",
             """
@@ -461,7 +461,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesFromApiPackageAreFlagged() {
+    fun testRoutesFromApiPackageAreFlagged() = runProjectTest {
         doTest(
             fileName = "Status.kt",
             """
@@ -478,7 +478,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRouteOverridesThatAreNotLiteralsAreIgnored() {
+    fun testRouteOverridesThatAreNotLiteralsAreIgnored() = runProjectTest {
         doTest(
             fileName = "Widget.kt",
             """
@@ -497,7 +497,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackageMappingsCantUseCatchAllOrOptionalSegments() {
+    fun testPackageMappingsCantUseCatchAllOrOptionalSegments() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -522,7 +522,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testOnlyTheLastSegmentOfAPackageMappingCanBeInferred() {
+    fun testOnlyTheLastSegmentOfAPackageMappingCanBeInferred() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -535,7 +535,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackageMappingsGetSyntaxChecks() {
+    fun testPackageMappingsGetSyntaxChecks() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -557,7 +557,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testBlankPackageMappingsAreErrors() {
+    fun testBlankPackageMappingsAreErrors() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -575,7 +575,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackagesMappedMoreThanOnceAreErrors() {
+    fun testPackagesMappedMoreThanOnceAreErrors() = runProjectTest {
         myFixture.addFileToProject(
             "pages/blog/BlogMapping.kt",
             // language=kotlin
@@ -612,7 +612,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackageMappingsOutsidePagesPackageAreFlagged() {
+    fun testPackageMappingsOutsidePagesPackageAreFlagged() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """

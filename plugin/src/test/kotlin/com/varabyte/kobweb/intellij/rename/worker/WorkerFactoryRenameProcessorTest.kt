@@ -6,6 +6,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.refactoring.rename.inplace.MemberInplaceRenameHandler
 import com.intellij.refactoring.util.CommonRefactoringUtil
 import com.intellij.testFramework.fixtures.CodeInsightTestUtil
+import com.varabyte.kobweb.intellij.model.WorkerBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebWorkerTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -57,7 +58,7 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         myFixture.renameElement(factory, newName)
     }
 
-    fun testRenamingFactoryRenamesWorkerUsages() {
+    fun testRenamingFactoryRenamesWorkerUsages() = runProjectTest {
         val factory = addWorkerFactory()
         val usageFile = addCodeWithWorkerCalls()
 
@@ -67,7 +68,7 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         assertThat(usageFile.text).isEqualTo(produceCodeWithWorkerCalls("PiWorker"))
     }
 
-    fun testInPlaceRenamingFactoryRenamesWorkerUsages() {
+    fun testInPlaceRenamingFactoryRenamesWorkerUsages() = runProjectTest {
         // Users typically rename by typing the new name directly in the editor, which takes a different code path than
         // the Rename dialog
         myFixture.configureByText("Factory.kt", produceWorkerFactory("<caret>CalculatePiWorkerFactory"))
@@ -86,7 +87,7 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testRenamingWorkerDirectlyIsRefused() {
+    fun testRenamingWorkerDirectlyIsRefused() = runProjectTest {
         addWorkerFactory()
         val usageFile = configureCodeWithWorkerCallsAtCaret()
 
@@ -99,7 +100,7 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         assertThat(usageFile.text).isEqualTo(produceCodeWithWorkerCalls("CalculatePiWorker"))
     }
 
-    fun testInPlaceRenamingWorkerDirectlyIsRefused() {
+    fun testInPlaceRenamingWorkerDirectlyIsRefused() = runProjectTest {
         addWorkerFactory()
         val usageFile = configureCodeWithWorkerCallsAtCaret()
 
@@ -113,8 +114,7 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         assertThat(usageFile.text).isEqualTo(produceCodeWithWorkerCalls("CalculatePiWorker"))
     }
 
-    fun testRenamingWorkerDirectlyIsRefusedIfFqcnSetsClassName() {
-        setWorkerFqcn(".CalculatePiWorker")
+    fun testRenamingWorkerDirectlyIsRefusedIfFqcnSetsClassName() = runProjectTest(worker = WorkerBlock(".CalculatePiWorker")) {
         addWorkerFactory()
         configureCodeWithWorkerCallsAtCaret()
 
@@ -124,9 +124,8 @@ class WorkerFactoryRenameProcessorTest : KobwebWorkerTestCase() {
         assertThat(e.message!!).contains("`fqcn`")
     }
 
-    fun testWorkerUsagesUnchangedIfFqcnSetsClassName() {
+    fun testWorkerUsagesUnchangedIfFqcnSetsClassName() = runProjectTest(worker = WorkerBlock(".CalculatePiWorker")) {
         // The worker's name doesn't depend on the factory's name in this case
-        setWorkerFqcn(".CalculatePiWorker")
         val factory = addWorkerFactory()
         val usageFile = addCodeWithWorkerCalls()
 

@@ -9,12 +9,10 @@ import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 import com.varabyte.kobweb.intellij.util.kobweb.KOBWEB_METADATA_MODULE
 
 class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
-    override val supportsMarkdown = true
-
     override fun produceInspection() = UnknownRouteInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "pages/blog/Post.kt",
@@ -49,7 +47,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesThatLeadToNoPageAreFlagged() {
+    fun testRoutesThatLeadToNoPageAreFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -69,7 +67,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesWithUnknownSegmentsAreOnlyFlaggedIfNothingCouldMatch() {
+    fun testRoutesWithUnknownSegmentsAreOnlyFlaggedIfNothingCouldMatch() = runProjectTest {
         doTest(
             $$"""
             package $$TEST_GROUP.components
@@ -87,7 +85,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesWithUnknownSegmentsMightLeadToPublicFiles() {
+    fun testRoutesWithUnknownSegmentsMightLeadToPublicFiles() = runProjectTest {
         myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
@@ -110,7 +108,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testCssUrlsAreChecked() {
+    fun testCssUrlsAreChecked() = runProjectTest {
         myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
@@ -131,7 +129,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesPassedThroughBasePathAreCheckedWhereTheResultIsUsed() {
+    fun testRoutesPassedThroughBasePathAreCheckedWhereTheResultIsUsed() = runProjectTest {
         myFixture.addResourceToProject("public/images/cat.png", "")
 
         doTest(
@@ -152,7 +150,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesForwardedToRoutePathsAreChecked() {
+    fun testRoutesForwardedToRoutePathsAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -181,7 +179,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesForwardedThroughSeveralFunctionsAreChecked() {
+    fun testRoutesForwardedThroughSeveralFunctionsAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -207,7 +205,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesForwardedByRecursiveFunctionsAreChecked() {
+    fun testRoutesForwardedByRecursiveFunctionsAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -229,7 +227,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesAreCheckedWhereTheirRedirectsLead() {
+    fun testRoutesAreCheckedWhereTheirRedirectsLead() = runProjectTest {
         myFixture.addFileToProject(
             ".kobweb/conf.yaml",
             // language=yaml
@@ -269,7 +267,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesThatArentCheckedAreNotFlagged() {
+    fun testRoutesThatArentCheckedAreNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -292,7 +290,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPublicResourcesAreNotFlagged() {
+    fun testPublicResourcesAreNotFlagged() = runProjectTest {
         myFixture.addResourceToProject("public/resume.pdf", "")
         // Files Kobweb generates are public files too
         myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
@@ -314,7 +312,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesToMarkdownPagesAreNotFlagged() {
+    fun testRoutesToMarkdownPagesAreNotFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
         myFixture.addResourceToProject("markdown/about.md", "# About")
 
         doTest(
@@ -335,7 +333,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDotSegmentsInPageRoutesAreResolvedLikeBrowsersDo() {
+    fun testDotSegmentsInPageRoutesAreResolvedLikeBrowsersDo() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -354,7 +352,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDotSegmentsInPublicResourcesAreResolvedLikeBrowsersDo() {
+    fun testDotSegmentsInPublicResourcesAreResolvedLikeBrowsersDo() = runProjectTest {
         myFixture.addResourceToProject("public/resume.pdf", "")
         myFixture.addResourceToProject("secret.txt", "")
 
@@ -379,8 +377,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testCustomPublicPathIsUsed() {
-        registerKobwebProject(publicPath = "static")
+    fun testCustomPublicPathIsUsed() = runProjectTest(publicPath = "static") {
         myFixture.addResourceToProject("static/resume.pdf", "")
         myFixture.addResourceToProject("public/old.pdf", "")
 
@@ -401,7 +398,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPublicFoldersOutsideResourcesAreFlagged() {
+    fun testPublicFoldersOutsideResourcesAreFlagged() = runProjectTest {
         // In a source root, not a resources root, so Kobweb wouldn't serve it
         myFixture.addFileToProject("public/resume.pdf", "")
 
@@ -420,7 +417,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPublicResourcesFromKobwebLibrariesAreNotFlagged() {
+    fun testPublicResourcesFromKobwebLibrariesAreNotFlagged() = runProjectTest {
         val libsDir = FileUtil.createTempDirectory("kobweb-libs", null)
         Disposer.register(testRootDisposable) { FileUtil.delete(libsDir) }
         // Built with a version of Kobweb that doesn't record the public path, so it's Kobweb's default
@@ -448,7 +445,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPublicResourcesFromKobwebLibrariesUseTheirOwnPublicPath() {
+    fun testPublicResourcesFromKobwebLibrariesUseTheirOwnPublicPath() = runProjectTest {
         val libsDir = FileUtil.createTempDirectory("kobweb-libs", null)
         Disposer.register(testRootDisposable) { FileUtil.delete(libsDir) }
         libsDir.resolve("kobweb-lib/$KOBWEB_METADATA_MODULE").apply { parentFile.mkdirs() }
@@ -474,7 +471,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutePathParametersAreChecked() {
+    fun testRoutePathParametersAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -499,7 +496,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testComparisonsAndAssignmentsWithRoutePathPropertiesAreChecked() {
+    fun testComparisonsAndAssignmentsWithRoutePathPropertiesAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -527,7 +524,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPathsSetByRouteInterceptorsAreChecked() {
+    fun testPathsSetByRouteInterceptorsAreChecked() = runProjectTest {
         // The version of Kobweb we test against doesn't annotate `RouteInterceptorScope.path` yet, but we recognize it
         // anyway
         doTest(
@@ -551,7 +548,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInitialValuesOfRoutePathDeclarationsAreChecked() {
+    fun testInitialValuesOfRoutePathDeclarationsAreChecked() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components

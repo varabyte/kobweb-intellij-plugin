@@ -7,7 +7,7 @@ import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = InvalidRouteFormatInspection()
 
-    fun testFullUrlsAreFlaggedForPathParameters() {
+    fun testFullUrlsAreFlaggedForPathParameters() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -30,7 +30,7 @@ class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testQueryParametersAndFragmentsAreFlaggedForPathOnlyParameters() {
+    fun testQueryParametersAndFragmentsAreFlaggedForPathOnlyParameters() = runProjectTest {
         doTest(
             $$"""
             package $$TEST_GROUP.components
@@ -55,7 +55,7 @@ class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testParametersDefaultToAcceptingAnyUrl() {
+    fun testParametersDefaultToAcceptingAnyUrl() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -77,7 +77,7 @@ class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testComparisonsAreCheckedAgainstWhatThePropertyHolds() {
+    fun testComparisonsAreCheckedAgainstWhatThePropertyHolds() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -103,7 +103,7 @@ class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testComparisonsWithCurrentRouteAreChecked() {
+    fun testComparisonsWithCurrentRouteAreChecked() = runProjectTest {
         // The version of Kobweb we test against doesn't annotate these properties yet, but we recognize them anyway
         doTest(
             """
@@ -123,7 +123,7 @@ class InvalidRouteFormatInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testAssignmentsAreCheckedAgainstWhatThePropertyTakes() {
+    fun testAssignmentsAreCheckedAgainstWhatThePropertyTakes() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components

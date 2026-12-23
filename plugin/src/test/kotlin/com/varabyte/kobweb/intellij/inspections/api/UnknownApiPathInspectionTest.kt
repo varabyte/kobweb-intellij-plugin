@@ -8,8 +8,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(UnknownApiPathInspection())
 
         addFileToProject(
@@ -64,7 +64,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         allowAnalysisOnEdt { myFixture.checkHighlighting() }
     }
 
-    fun testApiPathsThatLeadNowhereAreFlagged() {
+    fun testApiPathsThatLeadNowhereAreFlagged() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -85,7 +85,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPathsWithUnknownSegmentsAreOnlyFlaggedIfNothingCouldMatch() {
+    fun testApiPathsWithUnknownSegmentsAreOnlyFlaggedIfNothingCouldMatch() = runProjectTest {
         checkHighlighting(
             $$"""
             package $$TEST_GROUP.components
@@ -103,7 +103,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPathsThatIncludeTheApiPrefixAreCalledOut() {
+    fun testApiPathsThatIncludeTheApiPrefixAreCalledOut() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -119,7 +119,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testStreamPathsThatLeadNowhereAreFlagged() {
+    fun testStreamPathsThatLeadNowhereAreFlagged() = runProjectTest {
         checkHighlighting(
             $$"""
             package $$TEST_GROUP.components
@@ -139,7 +139,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testStreamsArentApiEndpoints() {
+    fun testStreamsArentApiEndpoints() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -154,7 +154,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPathsThatDontNeedToExistAreNotFlagged() {
+    fun testPathsThatDontNeedToExistAreNotFlagged() = runProjectTest {
         // Stands in for Kobweb's own annotation, which the version of Kobweb these tests use doesn't have yet
         addFileToProject(
             Platform.Js,
@@ -185,7 +185,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testFullUrlsAreLeftToTheInvalidApiPathFormatInspection() {
+    fun testFullUrlsAreLeftToTheInvalidApiPathFormatInspection() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -202,7 +202,7 @@ class UnknownApiPathInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPathsThatLeaveTheApiFolderAreLeftToTheInvalidApiPathFormatInspection() {
+    fun testApiPathsThatLeaveTheApiFolderAreLeftToTheInvalidApiPathFormatInspection() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components

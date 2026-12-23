@@ -7,8 +7,8 @@ import com.varabyte.kobweb.intellij.quickfixes.layout.RemoveNoLayoutQuickFix
 class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = ConflictingLayoutAnnotationsInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "components/layouts/Layouts.kt",
@@ -28,7 +28,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithLayoutAndNoLayoutIsFlagged() {
+    fun testPageWithLayoutAndNoLayoutIsFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -48,7 +48,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInvalidLayoutPathStillConflicts() {
+    fun testInvalidLayoutPathStillConflicts() = runProjectTest {
         // The path is reported as invalid too (by another inspection), but that shouldn't hide the conflict
         doTest(
             """
@@ -69,7 +69,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutWithoutPathIsNotFlagged() {
+    fun testLayoutWithoutPathIsNotFlagged() = runProjectTest {
         // Kobweb treats a `@Layout` without a path as having no layout, so it agrees with `@NoLayout`
         doTest(
             """
@@ -90,7 +90,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testNonPagesAreNotFlagged() {
+    fun testNonPagesAreNotFlagged() = runProjectTest {
         // Kobweb ignores `@NoLayout` on anything but pages
         doTest(
             """
@@ -110,7 +110,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutCanBeRemoved() {
+    fun testLayoutCanBeRemoved() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -145,7 +145,7 @@ class ConflictingLayoutAnnotationsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testNoLayoutCanBeRemoved() {
+    fun testNoLayoutCanBeRemoved() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages

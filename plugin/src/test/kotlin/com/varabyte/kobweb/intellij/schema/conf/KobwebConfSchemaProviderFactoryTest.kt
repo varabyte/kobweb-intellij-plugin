@@ -21,17 +21,17 @@ class KobwebConfSchemaProviderFactoryTest : KobwebApplicationTestCase() {
         return provider.isAvailable(file)
     }
 
-    fun testProviderPointsAtKobwebSchema() {
+    fun testProviderPointsAtKobwebSchema() = runProjectTest {
         assertThat(provider.remoteSource)
             .isEqualTo("https://raw.githubusercontent.com/varabyte/kobweb/main/schemas/kobweb-conf.schema.json")
     }
 
-    fun testKobwebConfGetsSchema() {
+    fun testKobwebConfGetsSchema() = runProjectTest {
         assertThat(isAvailableFor("site/.kobweb/conf.yaml")).isTrue()
         assertThat(isAvailableFor(".kobweb/conf.yaml")).isTrue()
     }
 
-    fun testOtherYamlFilesDontGetSchema() {
+    fun testOtherYamlFilesDontGetSchema() = runProjectTest {
         assertThat(isAvailableFor("site/conf.yaml")).isFalse()
         assertThat(isAvailableFor("site/.kobweb/other.yaml")).isFalse()
     }

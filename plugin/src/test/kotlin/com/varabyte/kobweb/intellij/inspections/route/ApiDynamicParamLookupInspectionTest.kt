@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ApiDynamicParamLookupInspectionTest : KobwebFullStackTestCase() {
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testDynamicParamsLookupsOfKnownKeysAreFlagged() {
+    fun testDynamicParamsLookupsOfKnownKeysAreFlagged() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/users/Post.kt",
@@ -30,7 +30,7 @@ class ApiDynamicParamLookupInspectionTest : KobwebFullStackTestCase() {
     }
 
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testParamsLookupsOfKnownKeysAreFlagged() {
+    fun testParamsLookupsOfKnownKeysAreFlagged() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/users/Post.kt",

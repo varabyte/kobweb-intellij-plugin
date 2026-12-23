@@ -25,7 +25,7 @@ abstract class KobwebModuleWriterTestCase : KobwebFullStackTestCase() {
      * Rather than really compiling, this highlights every generated Kotlin file. That still catches most broken code,
      * e.g. a bad import that only shows up with one rare combination of options.
      */
-    protected fun runWriterTest(block: () -> Unit) {
+    protected fun runWriterTest(block: () -> Unit) = runProjectTest {
         block()
         assertThat(findKotlinProblems()).isEmpty()
     }

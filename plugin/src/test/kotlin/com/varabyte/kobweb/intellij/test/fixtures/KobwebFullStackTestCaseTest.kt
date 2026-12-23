@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.idea.base.util.module
 
 /** Sanity checks that the fixture sets up modules like a real Kobweb site's `jsMain` and `jvmMain`. */
 class KobwebFullStackTestCaseTest : KobwebFullStackTestCase() {
-    fun testJvmModuleUsesKobwebBackendLibraries() {
+    fun testJvmModuleUsesKobwebBackendLibraries() = runProjectTest {
         val file = configureByText(
             Platform.Jvm,
             "Hello.kt",
@@ -30,7 +30,7 @@ class KobwebFullStackTestCaseTest : KobwebFullStackTestCase() {
         myFixture.checkHighlighting()
     }
 
-    fun testJsModuleCantSeeJvmCode() {
+    fun testJsModuleCantSeeJvmCode() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "com/example/Backend.kt",
@@ -56,7 +56,7 @@ class KobwebFullStackTestCaseTest : KobwebFullStackTestCase() {
         myFixture.checkHighlighting()
     }
 
-    fun testBothModulesBelongToSameKobwebProject() {
+    fun testBothModulesBelongToSameKobwebProject() = runProjectTest {
         val jvmFile = addFileToProject(Platform.Jvm, "com/example/Backend.kt", "package com.example")
         val jsFile = addFileToProject(Platform.Js, "com/example/Frontend.kt", "package com.example")
 

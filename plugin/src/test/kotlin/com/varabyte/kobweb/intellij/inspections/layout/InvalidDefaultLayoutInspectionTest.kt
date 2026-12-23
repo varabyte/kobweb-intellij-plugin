@@ -8,8 +8,8 @@ import com.varabyte.kobweb.intellij.quickfixes.layout.RemoveDefaultLayoutQuickFi
 class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = InvalidDefaultLayoutInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "components/layouts/Layouts.kt",
@@ -29,7 +29,7 @@ class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDefaultLayoutsInPagesPackageAreNotFlagged() {
+    fun testDefaultLayoutsInPagesPackageAreNotFlagged() = runProjectTest {
         doTest(
             """
             @file:Layout(".components.layouts.PageLayout")
@@ -41,7 +41,7 @@ class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDefaultLayoutsOutsidePagesPackageAreFlagged() {
+    fun testDefaultLayoutsOutsidePagesPackageAreFlagged() = runProjectTest {
         doTest(
             """
             <error descr="Default layouts must be declared under the pages package (`$TEST_GROUP.pages`).">@file:Layout(".components.layouts.PageLayout")</error>
@@ -64,7 +64,7 @@ class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackagesGivenMoreThanOneDefaultLayoutAreFlagged() {
+    fun testPackagesGivenMoreThanOneDefaultLayoutAreFlagged() = runProjectTest {
         myFixture.addFileToProject(
             "pages/blog/BlogLayout.kt",
             // language=kotlin
@@ -106,7 +106,7 @@ class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDefaultLayoutsWithoutPathsAreNotDuplicates() {
+    fun testDefaultLayoutsWithoutPathsAreNotDuplicates() = runProjectTest {
         // These are reported by `InvalidLayoutPathInspection` instead, and Kobweb ignores them
         myFixture.addFileToProject(
             "pages/blog/BlogLayout.kt",
@@ -140,7 +140,7 @@ class InvalidDefaultLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutsOnFunctionsAreNotFlagged() {
+    fun testLayoutsOnFunctionsAreNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components

@@ -15,8 +15,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ApiPathCompletionTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         addFileToProject(
             Platform.Jvm,
@@ -111,22 +111,22 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         return allowAnalysisOnEdt { myFixture.completeBasic() }?.map { it.lookupString }
     }
 
-    fun testApiPathsAreSuggestedInEmptyString() {
+    fun testApiPathsAreSuggestedInEmptyString() = runProjectTest {
         assertThat(complete(produceFetch("<caret>"))!!).containsExactly("hello", "users/{user}").inOrder()
     }
 
-    fun testSingleMatchIsInserted() {
+    fun testSingleMatchIsInserted() = runProjectTest {
         assertThat(complete(produceFetch("he<caret>"))).isNull()
         myFixture.checkResult(produceFetch("hello<caret>"))
     }
 
-    fun testLeadingSlashIsKeptIfTyped() {
+    fun testLeadingSlashIsKeptIfTyped() = runProjectTest {
         assertThat(complete(produceFetch("/<caret>"))!!).containsExactly("/hello", "/users/{user}").inOrder()
         assertThat(complete(produceFetch("/he<caret>"))).isNull()
         myFixture.checkResult(produceFetch("/hello<caret>"))
     }
 
-    fun testDynamicSegmentsAreFilledInWithTemplate() {
+    fun testDynamicSegmentsAreFilledInWithTemplate() = runProjectTest {
         TemplateManagerImpl.setTemplateTesting(testRootDisposable)
 
         assertThat(complete(produceFetch("us<caret>"))).isNull()
@@ -137,11 +137,11 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         myFixture.checkResult(produceFetch("users/bob<caret>"))
     }
 
-    fun testStreamPathsAreSuggested() {
+    fun testStreamPathsAreSuggested() = runProjectTest {
         assertThat(complete(produceStream("<caret>"))!!).containsExactly("chat", "echo").inOrder()
     }
 
-    fun testRememberApiStreamPathsAreSuggested() {
+    fun testRememberApiStreamPathsAreSuggested() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -159,7 +159,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         ).containsExactly("chat", "echo").inOrder()
     }
 
-    fun testStringsComparedWithStreamRoutesAreCompleted() {
+    fun testStringsComparedWithStreamRoutesAreCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -173,7 +173,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         ).containsExactly("chat", "echo").inOrder()
     }
 
-    fun testStringsNotPassedToApiParametersAreNotCompleted() {
+    fun testStringsNotPassedToApiParametersAreNotCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -187,7 +187,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         ).isEmpty()
     }
 
-    fun testParametersAnnotatedWithApiPathAreCompleted() {
+    fun testParametersAnnotatedWithApiPathAreCompleted() = runProjectTest {
         // `@ApiPath` and `@ApiStreamPath` are newer than the version of Kobweb these tests use
         addFileToProject(
             Platform.Js,
@@ -236,7 +236,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         ).containsExactly("chat", "echo").inOrder()
     }
 
-    fun testEndpointsKobwebRejectsAreNotSuggested() {
+    fun testEndpointsKobwebRejectsAreNotSuggested() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "server/Outside.kt",
@@ -290,7 +290,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         assertThat(complete(produceStream("<caret>"))!!).containsExactly("chat", "echo").inOrder()
     }
 
-    fun testEndpointsOutsideTheApiPackageCanUseAnAbsoluteRouteOverride() {
+    fun testEndpointsOutsideTheApiPackageCanUseAnAbsoluteRouteOverride() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "server/Outside.kt",
@@ -315,8 +315,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         assertThat(complete(produceStream("<caret>"))!!).containsExactly("chat", "echo", "news").inOrder()
     }
 
-    fun testApiPackageComesFromTheBuildScript() {
-        registerKobwebProject(apiPackage = ".server")
+    fun testApiPackageComesFromTheBuildScript() = runProjectTest(apiPackage = ".server") {
         addFileToProject(
             Platform.Jvm,
             "server/Status.kt",
@@ -337,7 +336,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         assertThat(complete(produceFetch("<caret>"))!!).containsExactly("status")
     }
 
-    fun testBackendPackageMappingsAreUsed() {
+    fun testBackendPackageMappingsAreUsed() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "api/users/PackageMapping.kt",
@@ -354,7 +353,7 @@ class ApiPathCompletionTest : KobwebFullStackTestCase() {
         assertThat(complete(produceFetch("<caret>"))!!).containsExactly("hello", "people/{user}").inOrder()
     }
 
-    fun testLibraryEndpointsAreSuggested() {
+    fun testLibraryEndpointsAreSuggested() = runProjectTest {
         val libsDir = FileUtil.createTempDirectory("kobweb-libs", null)
         Disposer.register(testRootDisposable) { FileUtil.delete(libsDir) }
         libsDir.resolve("kobweb-lib/$KOBWEB_METADATA_BACKEND").apply { parentFile.mkdirs() }.writeText(

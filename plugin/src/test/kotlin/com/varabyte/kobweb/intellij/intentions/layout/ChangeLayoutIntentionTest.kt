@@ -55,7 +55,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testAvailableOnValidPath() {
+    fun testAvailableOnValidPath() = runProjectTest {
         addPageAndBlogLayouts()
         assertIntentionIsAvailable(
             """
@@ -74,7 +74,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnInvalidPath() {
+    fun testNotAvailableOnInvalidPath() = runProjectTest {
         addPageAndBlogLayouts()
         // Invalid paths are handled by a quick fix instead
         assertIntentionNotAvailable(
@@ -94,7 +94,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testAvailableOnLayoutAnnotation() {
+    fun testAvailableOnLayoutAnnotation() = runProjectTest {
         addPageAndBlogLayouts()
         assertIntentionIsAvailable(
             """
@@ -113,7 +113,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnLayoutAnnotationWithInvalidPath() {
+    fun testNotAvailableOnLayoutAnnotationWithInvalidPath() = runProjectTest {
         addPageAndBlogLayouts()
         // Invalid paths are handled by a quick fix instead
         assertIntentionNotAvailable(
@@ -133,7 +133,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testChoosingLayoutFromAnnotationReplacesPath() {
+    fun testChoosingLayoutFromAnnotationReplacesPath() = runProjectTest {
         addPageAndBlogLayouts()
         myFixture.configureByText(
             "Index.kt",
@@ -180,7 +180,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnUnrelatedStrings() {
+    fun testNotAvailableOnUnrelatedStrings() = runProjectTest {
         addPageAndBlogLayouts()
         assertIntentionNotAvailable(
             """
@@ -191,7 +191,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testChoosingLayoutListsCurrentLayoutFirst() {
+    fun testChoosingLayoutListsCurrentLayoutFirst() = runProjectTest {
         addPageAndBlogLayouts()
         myFixture.configureByText(
             "Index.kt",
@@ -254,7 +254,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testAvailableOnPageUsingDefaultLayout() {
+    fun testAvailableOnPageUsingDefaultLayout() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         assertIntentionIsAvailable(
@@ -272,7 +272,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableInPageBody() {
+    fun testNotAvailableInPageBody() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         assertIntentionNotAvailable(
@@ -291,7 +291,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testOfferedAsChooseLayoutOnPageWithoutLayout() {
+    fun testOfferedAsChooseLayoutOnPageWithoutLayout() = runProjectTest {
         addPageAndBlogLayouts()
         myFixture.configureByText(
             "HomePage.kt",
@@ -314,7 +314,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         assertThat(intention.text).isEqualTo("Choose layout…")
     }
 
-    fun testAvailableOnPageAnnotation() {
+    fun testAvailableOnPageAnnotation() = runProjectTest {
         addPageAndBlogLayouts()
         assertIntentionIsAvailable(
             """
@@ -331,7 +331,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnPageLayoutAnnotationWithoutPath() {
+    fun testNotAvailableOnPageLayoutAnnotationWithoutPath() = runProjectTest {
         // A page's `@Layout` must have a path, which a quick fix handles instead
         addPageAndBlogLayouts()
         myFixture.configureByText(
@@ -355,7 +355,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         assertThat(myFixture.availableIntentions.map { it.familyName }).doesNotContain("Change layout…")
     }
 
-    fun testChoosingLayoutForPageWithoutLayoutAddsAnnotation() {
+    fun testChoosingLayoutForPageWithoutLayoutAddsAnnotation() = runProjectTest {
         addPageAndBlogLayouts()
         myFixture.configureByText(
             "HomePage.kt",
@@ -400,7 +400,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testChoosingLayoutFromHeaderOfPageWithLayoutUpdatesIt() {
+    fun testChoosingLayoutFromHeaderOfPageWithLayoutUpdatesIt() = runProjectTest {
         addPageAndBlogLayouts()
         myFixture.configureByText(
             "HomePage.kt",
@@ -447,7 +447,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testOfferedAsChooseLayoutInsteadOfChangeLayoutOnPageWithNoLayout() {
+    fun testOfferedAsChooseLayoutInsteadOfChangeLayoutOnPageWithNoLayout() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         myFixture.configureByText(
@@ -472,7 +472,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         assertThat(intention.text).isEqualTo("Choose layout…")
     }
 
-    fun testChoosingLayoutForPageWithNoLayoutReplacesIt() {
+    fun testChoosingLayoutForPageWithNoLayoutReplacesIt() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         myFixture.configureByText(
@@ -521,7 +521,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testChoosingDefaultLayoutForPageWithNoLayoutJustRemovesIt() {
+    fun testChoosingDefaultLayoutForPageWithNoLayoutJustRemovesIt() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         myFixture.configureByText(
@@ -564,7 +564,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testChoosingLayoutForPageUsingDefaultLayoutAddsAnnotation() {
+    fun testChoosingLayoutForPageUsingDefaultLayoutAddsAnnotation() = runProjectTest {
         addPageAndBlogLayouts()
         addBlogDefaultLayout()
         myFixture.configureByText(
@@ -609,7 +609,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnPathToOnlyLayout() {
+    fun testNotAvailableOnPathToOnlyLayout() = runProjectTest {
         addPageLayout()
         assertIntentionNotAvailable(
             """
@@ -628,7 +628,7 @@ class ChangeLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableOnPageUsingOnlyLayoutByDefault() {
+    fun testNotAvailableOnPageUsingOnlyLayoutByDefault() = runProjectTest {
         addPageLayout()
         myFixture.addFileToProject(
             "pages/DefaultLayout.kt",

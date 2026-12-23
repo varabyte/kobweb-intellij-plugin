@@ -11,7 +11,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         doTest(code, fileName = fileName)
     }
 
-    fun testPageShowsRouteFromPackageAndFileName() {
+    fun testPageShowsRouteFromPackageAndFileName() = runProjectTest {
         doTest(
             "BlogPost.kt",
             """
@@ -28,7 +28,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testIndexPageShowsParentRoute() {
+    fun testIndexPageShowsParentRoute() = runProjectTest {
         doTest(
             "Index.kt",
             """
@@ -45,7 +45,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testPageShowsRouteWithOverride() {
+    fun testPageShowsRouteWithOverride() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -62,7 +62,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testPageShowsRouteWithPackageMapping() {
+    fun testPageShowsRouteWithPackageMapping() = runProjectTest {
         myFixture.addFileToProject(
             "pages/users/PackageMapping.kt",
             // language=kotlin
@@ -91,7 +91,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testInvalidPackageMappingsAreIgnored() {
+    fun testInvalidPackageMappingsAreIgnored() = runProjectTest {
         myFixture.addFileToProject(
             "pages/team/PackageMapping.kt",
             // language=kotlin
@@ -120,7 +120,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testLongRoutesAreNotTruncated() {
+    fun testLongRoutesAreNotTruncated() = runProjectTest {
         // IntelliJ truncates long inline hints, so this checks we use a position where it doesn't
         doTest(
             "ReleaseNotes.kt",
@@ -138,7 +138,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testEscapeSequencesInRouteOverrideAreDecoded() {
+    fun testEscapeSequencesInRouteOverrideAreDecoded() = runProjectTest {
         doTest(
             "Team.kt",
             """
@@ -155,7 +155,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testHintIsShownAtEndOfLineWhenPageAnnotationSharesItsLine() {
+    fun testHintIsShownAtEndOfLineWhenPageAnnotationSharesItsLine() = runProjectTest {
         doTest(
             "About.kt",
             """
@@ -171,7 +171,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintWhenOverrideIsTheFullRoute() {
+    fun testNoHintWhenOverrideIsTheFullRoute() = runProjectTest {
         doTest(
             "About.kt",
             """
@@ -188,7 +188,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintForPagesKobwebSkips() {
+    fun testNoHintForPagesKobwebSkips() = runProjectTest {
         doTest(
             "Widget.kt",
             """
@@ -212,7 +212,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintWhenRouteOverrideIsNotALiteral() {
+    fun testNoHintWhenRouteOverrideIsNotALiteral() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -231,7 +231,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintForFunctionsThatAreNotPages() {
+    fun testNoHintForFunctionsThatAreNotPages() = runProjectTest {
         doTest(
             "About.kt",
             """

@@ -5,7 +5,7 @@ import com.varabyte.kobweb.intellij.intentions.KobwebIntentionTestBase
 class ConvertStyleToExpandedFormatIntentionTest : KobwebIntentionTestBase() {
     override val intentionFamilyName = ConvertStyleToExpandedFormatIntention().familyName
 
-    fun testStyleDefinition_ConciseStyleCanBeConvertedToExpanded() {
+    fun testStyleDefinition_ConciseStyleCanBeConvertedToExpanded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -42,7 +42,7 @@ class ConvertStyleToExpandedFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExpandedStyle_ConciseFormatCanBeConvertedToExpanded() {
+    fun testExpandedStyle_ConciseFormatCanBeConvertedToExpanded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -79,7 +79,7 @@ class ConvertStyleToExpandedFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExpandedStyle_ImportStillInUseIsKept() {
+    fun testExpandedStyle_ImportStillInUseIsKept() = runProjectTest {
         // Only one of the styles is converted, so the other still needs `extendedByBase`
         doTest(
             """
@@ -120,7 +120,7 @@ class ConvertStyleToExpandedFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_ConciseFormatCanBeConvertedToExpanded() {
+    fun testStyleVariant_ConciseFormatCanBeConvertedToExpanded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -161,7 +161,7 @@ class ConvertStyleToExpandedFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExpandedStyleVariant_ConciseFormatCanBeConvertedToExpanded() {
+    fun testExpandedStyleVariant_ConciseFormatCanBeConvertedToExpanded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier

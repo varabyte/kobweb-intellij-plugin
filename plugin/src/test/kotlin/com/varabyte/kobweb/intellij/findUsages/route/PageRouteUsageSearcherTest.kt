@@ -12,8 +12,8 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
     private lateinit var blogPostPage: KtNamedFunction
     private lateinit var postPage: KtNamedFunction
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         homePage = myFixture.addFileToProject(
             "pages/Index.kt",
@@ -91,14 +91,14 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testStaticPageUsages() {
+    fun testStaticPageUsages() = runProjectTest {
         assertThat(project.findUsages(blogPostPage)).containsExactly(
             "Nav.kt: Anchor(\"[/blog/post]#comments\")",
             "Nav.kt: Link(\"[/blog/post]\")",
         )
     }
 
-    fun testDynamicPageUsages() {
+    fun testDynamicPageUsages() = runProjectTest {
         assertThat(project.findUsages(postPage)).containsExactly(
             "Nav.kt: Link(\"[/posts/123]\")",
             $$"Nav.kt: Link(\"[/posts/$id]\")",
@@ -106,7 +106,7 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRouteWithSeveralWordsInOneSegmentUsages() {
+    fun testRouteWithSeveralWordsInOneSegmentUsages() = runProjectTest {
         // IntelliJ indexes "release-notes" as two words, "release" and "notes", rather than as one
         val releaseNotesPage = myFixture.addFileToProject(
             "pages/ReleaseNotes.kt",
@@ -145,7 +145,7 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRouteWithoutWordsUsages() {
+    fun testRouteWithoutWordsUsages() = runProjectTest {
         // "/" has no static segments to look up, so every string has to be checked
         assertThat(project.findUsages(homePage)).containsExactly(
             "Nav.kt: Link(\"[/]\")",

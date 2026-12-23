@@ -46,7 +46,7 @@ class WorkerFactoryUsageSearcherTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testFactoryUsagesIncludeWorkerUsages() {
+    fun testFactoryUsagesIncludeWorkerUsages() = runProjectTest {
         val factory = addWorkerFactory()
         addCodeWithWorkerCalls()
 
@@ -56,7 +56,7 @@ class WorkerFactoryUsageSearcherTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testNoWorkerUsagesIfMultipleFactories() {
+    fun testNoWorkerUsagesIfMultipleFactories() = runProjectTest {
         // Kobweb doesn't generate a worker if there are multiple factories, so there's no worker to find usages of
         val factory = addWorkerFactory()
         addWorkerFactory("OtherCalculateWorkerFactory", "com/example/OtherFactory.kt")

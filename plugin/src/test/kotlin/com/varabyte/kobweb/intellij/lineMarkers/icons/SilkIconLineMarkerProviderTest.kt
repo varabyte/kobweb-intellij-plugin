@@ -17,8 +17,8 @@ import java.awt.geom.Path2D
 import java.awt.geom.Rectangle2D
 
 class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         // Latest Kobweb defaults to FA7
         IconPreviewService.instance.useFakeFaIconSetForTests(
@@ -32,7 +32,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
 
     private fun isIconPreview(tooltip: String?) = tooltip?.startsWith(SilkIconSet.FONT_AWESOME.displayName) == true
 
-    fun testGutterIconShownForIconCalls() {
+    fun testGutterIconShownForIconCalls() = runProjectTest {
         val expectedTooltips = listOf(
             "Font Awesome: square (regular)",
             "Font Awesome: square (solid)",
@@ -60,7 +60,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForNonIconCalls() {
+    fun testGutterIconNotShownForNonIconCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -81,7 +81,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForOldStyles() {
+    fun testGutterIconShownForOldStyles() = runProjectTest {
         myFixture.addLegacyFaIconsKt("Square")
         IconPreviewService.instance.useFakeFaIconSetForTests(
             FontAwesomeSource.V6,
@@ -112,7 +112,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForMdiCoreFunction() {
+    fun testGutterIconNotShownForMdiCoreFunction() = runProjectTest {
         // An icon named "icon" would match `MdiIcon` if the core function were mistaken for an icon
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.MATERIAL_ICONS,
@@ -153,7 +153,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconMatchesIconByExactFunctionName() {
+    fun testGutterIconMatchesIconByExactFunctionName() = runProjectTest {
         // Lucide has both "letter-s" and "letters", which only differ by a separator
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.LUCIDE,
@@ -206,7 +206,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconPrefersIconOverRenameWithSameName() {
+    fun testGutterIconPrefersIconOverRenameWithSameName() = runProjectTest {
         // "home" was renamed to "house", and then reused for a new icon
         IconPreviewService.instance.useIconSetForTests(
             SilkIconSet.LUCIDE,
@@ -260,7 +260,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForSvgIconCalls() {
+    fun testGutterIconShownForSvgIconCalls() = runProjectTest {
         val expectedTooltips = listOf(
             "Icon: ArrowBack",
             "Icon: CheckCircle",
@@ -288,7 +288,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForCreateIconCalls() {
+    fun testGutterIconShownForCreateIconCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -321,7 +321,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUnreadableCreateIconCalls() {
+    fun testGutterIconNotShownForUnreadableCreateIconCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -339,7 +339,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForOtherCreateIconFunctions() {
+    fun testGutterIconNotShownForOtherCreateIconFunctions() = runProjectTest {
         doTest(
             """
             fun createIcon(content: () -> Unit) {}
@@ -352,7 +352,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForSvgCalls() {
+    fun testGutterIconShownForSvgCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -369,7 +369,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUnreadableSvgCalls() {
+    fun testGutterIconNotShownForUnreadableSvgCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -386,7 +386,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserIconCallsThatUseSvg() {
+    fun testGutterIconShownForUserIconCallsThatUseSvg() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -411,7 +411,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserIconCallsThatWrapSvg() {
+    fun testGutterIconShownForUserIconCallsThatWrapSvg() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -463,7 +463,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserFunctionsWithOneSvgAmongOtherContent() {
+    fun testGutterIconShownForUserFunctionsWithOneSvgAmongOtherContent() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -502,7 +502,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserIconCallsThatCallAnotherIconAmongOtherContent() {
+    fun testGutterIconShownForUserIconCallsThatCallAnotherIconAmongOtherContent() = runProjectTest {
         val expectedTooltips = listOf(
             "Icon: GitHub",
             "Icon: UnderlinedGitHub",
@@ -543,7 +543,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserFunctionsThatCallAnIconAmongOtherContent() {
+    fun testGutterIconShownForUserFunctionsThatCallAnIconAmongOtherContent() = runProjectTest {
         val expectedTooltips = listOf(
             "Icon: GitHub",
             "Icon: GitHubSourceLink",
@@ -584,7 +584,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserFunctionsThatCallASilkIconAmongOtherContent() {
+    fun testGutterIconShownForUserFunctionsThatCallASilkIconAmongOtherContent() = runProjectTest {
         val expectedTooltips = listOf(
             "Icon: Check",
             "Icon: DoneLabel",
@@ -619,7 +619,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUserFunctionsThatCallMoreThanOneIcon() {
+    fun testGutterIconNotShownForUserFunctionsThatCallMoreThanOneIcon() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -657,7 +657,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUserFunctionsThatCallAnIconThroughNonIconFunctions() {
+    fun testGutterIconNotShownForUserFunctionsThatCallAnIconThroughNonIconFunctions() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -706,7 +706,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserIconCalls() {
+    fun testGutterIconShownForUserIconCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -738,7 +738,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUserFunctionsThatAreNotIcons() {
+    fun testGutterIconNotShownForUserFunctionsThatAreNotIcons() = runProjectTest {
         doTest(
             """
             fun DrawIcon() {
@@ -753,7 +753,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUserFunctionsWithMoreThanOneSvg() {
+    fun testGutterIconNotShownForUserFunctionsWithMoreThanOneSvg() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -778,7 +778,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForUnreadableUserIconCalls() {
+    fun testGutterIconNotShownForUnreadableUserIconCalls() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -801,7 +801,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconShownForUserIconCallsWithoutIconSuffix() {
+    fun testGutterIconShownForUserIconCallsWithoutIconSuffix() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -831,7 +831,7 @@ class SilkIconLineMarkerProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testGutterIconNotShownForOtherCallsWithoutIconSuffix() {
+    fun testGutterIconNotShownForOtherCallsWithoutIconSuffix() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable

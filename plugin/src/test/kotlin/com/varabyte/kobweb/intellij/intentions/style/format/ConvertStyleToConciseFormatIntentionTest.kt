@@ -5,7 +5,7 @@ import com.varabyte.kobweb.intellij.intentions.KobwebIntentionTestBase
 class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
     override val intentionFamilyName = ConvertStyleToConciseFormatIntention().familyName
 
-    fun testStyleDefinition_ExpandedStyleCanBeConvertedToConcise() {
+    fun testStyleDefinition_ExpandedStyleCanBeConvertedToConcise() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -39,7 +39,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleDefinition_OverheadCommentsArePreserved() {
+    fun testStyleDefinition_OverheadCommentsArePreserved() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -79,7 +79,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleDefinition_EmptyStyleCanBeConvertedToConcise() {
+    fun testStyleDefinition_EmptyStyleCanBeConvertedToConcise() = runProjectTest {
         // Dummy Modifier has to be added so the concise format can compile
         doTest(
             """
@@ -101,7 +101,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleDefinition_CannotCollapseStyleIfExtraStatementsFound() {
+    fun testStyleDefinition_CannotCollapseStyleIfExtraStatementsFound() = runProjectTest {
         assertIntentionNotAvailable(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -126,7 +126,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_ExpandedFormatCanBeConvertedToConcise() {
+    fun testExtendedStyle_ExpandedFormatCanBeConvertedToConcise() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -163,7 +163,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_ImportStillInUseIsKept() {
+    fun testExtendedStyle_ImportStillInUseIsKept() = runProjectTest {
         // Only one of the styles is converted, so the other still needs `extendedBy`
         doTest(
             """
@@ -208,7 +208,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_OverheadCommentsArePreserved() {
+    fun testExtendedStyle_OverheadCommentsArePreserved() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -247,7 +247,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_EmptyStyleCanBeConvertedToConcise() {
+    fun testExtendedStyle_EmptyStyleCanBeConvertedToConcise() = runProjectTest {
         // Dummy Modifier has to be added so the concise format can compile
         doTest(
             """
@@ -273,7 +273,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_CannotCollapseStyleIfExtraStatementsFound() {
+    fun testExtendedStyle_CannotCollapseStyleIfExtraStatementsFound() = runProjectTest {
         assertIntentionNotAvailable(
             """
             import androidx.compose.runtime.Composable
@@ -301,7 +301,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyle_QualifiedStyleReceiverCanBeConverted() {
+    fun testExtendedStyle_QualifiedStyleReceiverCanBeConverted() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -340,7 +340,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_ExpandedFormatCanBeConvertedToConcise() {
+    fun testStyleVariant_ExpandedFormatCanBeConvertedToConcise() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -381,7 +381,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_OverheadCommentsArePreserved() {
+    fun testStyleVariant_OverheadCommentsArePreserved() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -424,7 +424,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_EmptyVariantCanBeConvertedToConcise() {
+    fun testStyleVariant_EmptyVariantCanBeConvertedToConcise() = runProjectTest {
         // Dummy Modifier has to be added so the concise format can compile
         doTest(
             """
@@ -452,7 +452,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_CannotCollapseVariantIfExtraStatementsFound() {
+    fun testStyleVariant_CannotCollapseVariantIfExtraStatementsFound() = runProjectTest {
         assertIntentionNotAvailable(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -481,7 +481,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testStyleVariant_QualifiedStyleReceiverCanBeConverted() {
+    fun testStyleVariant_QualifiedStyleReceiverCanBeConverted() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -520,7 +520,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyleVariant_ExpandedFormatCanBeConvertedToConcise() {
+    fun testExtendedStyleVariant_ExpandedFormatCanBeConvertedToConcise() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -565,7 +565,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyleVariant_OverheadCommentsArePreserved() {
+    fun testExtendedStyleVariant_OverheadCommentsArePreserved() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -612,7 +612,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyleVariant_EmptyVariantCanBeConvertedToConcise() {
+    fun testExtendedStyleVariant_EmptyVariantCanBeConvertedToConcise() = runProjectTest {
         // Dummy Modifier has to be added so the concise format can compile
         doTest(
             """
@@ -643,7 +643,7 @@ class ConvertStyleToConciseFormatIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testExtendedStyleVariant_CannotCollapseVariantIfExtraStatementsFound() {
+    fun testExtendedStyleVariant_CannotCollapseVariantIfExtraStatementsFound() = runProjectTest {
         assertIntentionNotAvailable(
             """
             import com.varabyte.kobweb.compose.ui.Modifier

@@ -5,8 +5,8 @@ import com.varabyte.kobweb.intellij.intentions.KobwebIntentionTestBase
 class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
     override val intentionFamilyName = OptOutOfDefaultLayoutIntention().familyName
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "components/layouts/Layouts.kt",
@@ -44,7 +44,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testPageUsingDefaultLayoutCanOptOut() {
+    fun testPageUsingDefaultLayoutCanOptOut() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog
@@ -73,7 +73,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testAvailableFromPageAnnotation() {
+    fun testAvailableFromPageAnnotation() = runProjectTest {
         assertIntentionIsAvailable(
             """
             package $TEST_GROUP.pages.blog
@@ -89,7 +89,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableInPageBody() {
+    fun testNotAvailableInPageBody() = runProjectTest {
         assertIntentionNotAvailable(
             """
             package $TEST_GROUP.pages.blog
@@ -106,7 +106,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableForPagesWithoutDefaultLayout() {
+    fun testNotAvailableForPagesWithoutDefaultLayout() = runProjectTest {
         assertIntentionNotAvailable(
             """
             package $TEST_GROUP.pages
@@ -122,7 +122,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableForPagesThatChooseTheirOwnLayout() {
+    fun testNotAvailableForPagesThatChooseTheirOwnLayout() = runProjectTest {
         assertIntentionNotAvailable(
             """
             package $TEST_GROUP.pages.blog
@@ -156,7 +156,7 @@ class OptOutOfDefaultLayoutIntentionTest : KobwebIntentionTestBase() {
         )
     }
 
-    fun testNotAvailableForFunctionsThatAreNotPages() {
+    fun testNotAvailableForFunctionsThatAreNotPages() = runProjectTest {
         assertIntentionNotAvailable(
             """
             package $TEST_GROUP.pages.blog

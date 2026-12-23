@@ -7,12 +7,12 @@ import com.varabyte.kobweb.intellij.test.util.configureByTextAndHighlight
 import org.jetbrains.kotlin.idea.codeInsight.inspections.shared.ObjectPropertyNameInspection
 
 class ObjectPropertyNameInspectionSuppressorTest : KobwebApplicationTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(ObjectPropertyNameInspection())
     }
 
-    fun testPrivateStylesCanStartWithAnUnderscore() {
+    fun testPrivateStylesCanStartWithAnUnderscore() = runProjectTest {
         // Kobweb recommends a leading underscore for private styles, which it otherwise expects to be public
         myFixture.configureByTextAndHighlight(
             "Styles.kt",
@@ -32,7 +32,7 @@ class ObjectPropertyNameInspectionSuppressorTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testOtherLeadingUnderscoresAreStillReported() {
+    fun testOtherLeadingUnderscoresAreStillReported() = runProjectTest {
         myFixture.configureByTextAndHighlight(
             "Styles.kt",
             // language=kotlin

@@ -17,12 +17,10 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 
 class RouteReferenceTest : KobwebApplicationTestCase() {
-    override val supportsMarkdown = true
-
     private lateinit var blogPostPage: KtNamedFunction
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "pages/Index.kt",
@@ -101,7 +99,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         return allowAnalysisOnEdt { (reference.resolve() as? KtNamedFunction)?.name }
     }
 
-    fun testLinkLeadsToPage() {
+    fun testLinkLeadsToPage() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -119,7 +117,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testAnchorLeadsToPage() {
+    fun testAnchorLeadsToPage() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -137,7 +135,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("HomePage")
     }
 
-    fun testNavigateToLeadsToDynamicPage() {
+    fun testNavigateToLeadsToDynamicPage() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -156,7 +154,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("PostPage")
     }
 
-    fun testStaticRouteWinsOverDynamicRoute() {
+    fun testStaticRouteWinsOverDynamicRoute() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -174,7 +172,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("NewPostPage")
     }
 
-    fun testTemplateExpressionsOnlyLeadToDynamicRoutes() {
+    fun testTemplateExpressionsOnlyLeadToDynamicRoutes() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 $$"""
@@ -192,7 +190,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("PostPage")
     }
 
-    fun testQueryParametersAreIgnored() {
+    fun testQueryParametersAreIgnored() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -210,7 +208,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testStringsThatArentRoutesDontLeadToPages() {
+    fun testStringsThatArentRoutesDontLeadToPages() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -225,7 +223,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testLinkLeadsToMarkdownPage() {
+    fun testLinkLeadsToMarkdownPage() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
         val aboutFile = myFixture.addResourceToProject("markdown/About.md", "# About")
 
         myFixture.configureByText(
@@ -267,7 +265,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         return VfsUtilCore.getRelativePath(file, publicFolder)
     }
 
-    fun testRoutesToPublicFilesLeadToThem() {
+    fun testRoutesToPublicFilesLeadToThem() = runProjectTest {
         myFixture.addResourceToProject("public/images/logo.png", "")
 
         fun produceNav(path: String) = """
@@ -291,7 +289,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         assertThat(resolvePublicFileAtCaret(produceNav("/ima<caret>ges/missing.png"))).isNull()
     }
 
-    fun testRoutesToPagesDontLeadToPublicFiles() {
+    fun testRoutesToPagesDontLeadToPublicFiles() = runProjectTest {
         // Kobweb serves the page at "/blog/post" instead
         myFixture.addResourceToProject("public/blog/post", "")
 
@@ -312,7 +310,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isNull()
     }
 
-    fun testPublicFilesWinOverPagesWherePagesArentAllowed() {
+    fun testPublicFilesWinOverPagesWherePagesArentAllowed() = runProjectTest {
         // The server serves this file to `Image`, without ever routing to the page at "/blog/post"
         myFixture.addResourceToProject("public/blog/post", "")
 
@@ -333,7 +331,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         assertThat(resolveRouteAtCaret(code)).isNull()
     }
 
-    fun testRenamingPublicFileUpdatesRoutes() {
+    fun testRenamingPublicFileUpdatesRoutes() = runProjectTest {
         val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         myFixture.configureByText(
             "Links.kt",
@@ -373,7 +371,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRenamingPublicFolderUpdatesRoutes() {
+    fun testRenamingPublicFolderUpdatesRoutes() = runProjectTest {
         val imagesFolder = myFixture.addResourceToProject("public/images/logo.png", "").containingDirectory
         myFixture.configureByText(
             "Links.kt",
@@ -409,7 +407,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingPublicFileUpdatesRoutes() {
+    fun testMovingPublicFileUpdatesRoutes() = runProjectTest {
         val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         val iconsFolder = myFixture.psiManager.findDirectory(
             myFixture.findOrCreateResourceDir("public/brand/icons")
@@ -447,7 +445,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingPublicFileOutOfPublicFolderDoesNotChangeRoutes() {
+    fun testMovingPublicFileOutOfPublicFolderDoesNotChangeRoutes() = runProjectTest {
         val logoFile = myFixture.addResourceToProject("public/images/logo.png", "")
         val archiveFolder = myFixture.psiManager.findDirectory(
             myFixture.findOrCreateResourceDir("archive")
@@ -472,7 +470,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(code)
     }
 
-    fun testParametersAnnotatedWithRoutePathTakeRoutes() {
+    fun testParametersAnnotatedWithRoutePathTakeRoutes() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -494,7 +492,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testComparisonsWithRoutePathPropertiesLeadToPages() {
+    fun testComparisonsWithRoutePathPropertiesLeadToPages() = runProjectTest {
         @Language("kotlin")
         fun produceNav(comparison: String) = """
             package $TEST_GROUP.components
@@ -514,7 +512,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         assertThat(resolveRouteAtCaret(produceNav("route.title == \"/blog/po<caret>st\""))).isNull()
     }
 
-    fun testComparisonsWithCurrentRouteLeadToPages() {
+    fun testComparisonsWithCurrentRouteLeadToPages() = runProjectTest {
         // The version of Kobweb we test against doesn't annotate `ctx.route.path` yet, but we recognize it anyway
         assertThat(
             resolveRouteAtCaret(
@@ -534,7 +532,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testAssignmentsToRoutePathPropertiesLeadToPages() {
+    fun testAssignmentsToRoutePathPropertiesLeadToPages() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -573,7 +571,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testInitialValuesOfRoutePathDeclarationsLeadToPages() {
+    fun testInitialValuesOfRoutePathDeclarationsLeadToPages() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -614,7 +612,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isNull()
     }
 
-    fun testWhenBranchesOnRoutePathPropertiesLeadToPages() {
+    fun testWhenBranchesOnRoutePathPropertiesLeadToPages() = runProjectTest {
         assertThat(
             resolveRouteAtCaret(
                 """
@@ -636,7 +634,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         ).isEqualTo("BlogPostPage")
     }
 
-    fun testRedirectedRoutesLeadToWhereTheRedirectSendsThem() {
+    fun testRedirectedRoutesLeadToWhereTheRedirectSendsThem() = runProjectTest {
         myFixture.addFileToProject(
             ".kobweb/conf.yaml",
             // language=yaml
@@ -668,7 +666,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
         assertThat(resolveRouteAtCaret(produceNav("/blog/po<caret>st"))).isEqualTo("BlogPostPage")
     }
 
-    fun testRenamingPageDoesNotChangeRoutes() {
+    fun testRenamingPageDoesNotChangeRoutes() = runProjectTest {
         @Language("kotlin")
         val code = """
             package $TEST_GROUP.components

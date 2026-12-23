@@ -10,8 +10,8 @@ import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
 class LayoutPathGotoDeclarationHandlerTest : KobwebApplicationTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "PageLayout.kt",
@@ -55,32 +55,32 @@ class LayoutPathGotoDeclarationHandlerTest : KobwebApplicationTestCase() {
             .map { target -> (target as? KtNamedFunction)?.name }
     }
 
-    fun testPackagePartOfPathLeadsToLayout() {
+    fun testPackagePartOfPathLeadsToLayout() = runProjectTest {
         assertThat(navigationTargetsAtCaret(producePageUsingLayout(".compo<caret>nents.layouts.PageLayout")))
             .containsExactly("PageLayout")
     }
 
-    fun testStartOfPathLeadsToLayout() {
+    fun testStartOfPathLeadsToLayout() = runProjectTest {
         assertThat(navigationTargetsAtCaret(producePageUsingLayout("<caret>.components.layouts.PageLayout")))
             .containsExactly("PageLayout")
     }
 
-    fun testLayoutNameStillLeadsToLayout() {
+    fun testLayoutNameStillLeadsToLayout() = runProjectTest {
         assertThat(navigationTargetsAtCaret(producePageUsingLayout(".components.layouts.Page<caret>Layout")))
             .containsExactly("PageLayout")
     }
 
-    fun testFullyQualifiedPathLeadsToLayout() {
+    fun testFullyQualifiedPathLeadsToLayout() = runProjectTest {
         assertThat(navigationTargetsAtCaret(producePageUsingLayout("$TEST_GROUP.compo<caret>nents.layouts.PageLayout")))
             .containsExactly("PageLayout")
     }
 
-    fun testInvalidPathLeadsNowhere() {
+    fun testInvalidPathLeadsNowhere() = runProjectTest {
         assertThat(navigationTargetsAtCaret(producePageUsingLayout(".compo<caret>nents.layouts.MissingLayout")))
             .isEmpty()
     }
 
-    fun testOtherStringsAreUnaffected() {
+    fun testOtherStringsAreUnaffected() = runProjectTest {
         assertThat(
             navigationTargetsAtCaret(
                 """

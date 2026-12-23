@@ -9,8 +9,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 /** Tests for [InvalidRouteInspection] on the routes of API endpoints and streams. */
 class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(InvalidRouteInspection())
     }
 
@@ -20,7 +20,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         allowAnalysisOnEdt { myFixture.checkHighlighting() }
     }
 
-    fun testValidApiRoutesAreNotFlagged() {
+    fun testValidApiRoutesAreNotFlagged() = runProjectTest {
         checkHighlighting(
             "api/users/User.kt",
             """
@@ -47,7 +47,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiRouteOverridesGetSyntaxChecks() {
+    fun testApiRouteOverridesGetSyntaxChecks() = runProjectTest {
         checkHighlighting(
             "api/users/Posts.kt",
             """
@@ -71,7 +71,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiEndpointsAndStreamsOutsideApiPackageNeedAnAbsoluteRoute() {
+    fun testApiEndpointsAndStreamsOutsideApiPackageNeedAnAbsoluteRoute() = runProjectTest {
         checkHighlighting(
             "server/Status.kt",
             """
@@ -101,7 +101,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testRepeatedDynamicSegmentNamesInApiRoutesAreFlagged() {
+    fun testRepeatedDynamicSegmentNamesInApiRoutesAreFlagged() = runProjectTest {
         checkHighlighting(
             "api/users/User.kt",
             """
@@ -117,7 +117,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testStreamsWithDynamicSegmentsAreFlagged() {
+    fun testStreamsWithDynamicSegmentsAreFlagged() = runProjectTest {
         checkHighlighting(
             "api/Chat.kt",
             """
@@ -135,7 +135,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPackageMappingsAreChecked() {
+    fun testApiPackageMappingsAreChecked() = runProjectTest {
         checkHighlighting(
             "api/users/PackageMapping.kt",
             """
@@ -148,7 +148,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPackageMappingsOutsideApiPackageAreFlagged() {
+    fun testApiPackageMappingsOutsideApiPackageAreFlagged() = runProjectTest {
         checkHighlighting(
             "server/PackageMapping.kt",
             """
@@ -161,7 +161,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPackagesMappedMoreThanOnceAreErrors() {
+    fun testApiPackagesMappedMoreThanOnceAreErrors() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "api/users/OtherPackageMapping.kt",

@@ -8,8 +8,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(InvalidApiPathFormatInspection())
     }
 
@@ -19,7 +19,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
         allowAnalysisOnEdt { myFixture.checkHighlighting() }
     }
 
-    fun testFullUrlsAreFlaggedInApiPaths() {
+    fun testFullUrlsAreFlaggedInApiPaths() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -37,7 +37,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiPathsThatLeaveTheApiFolderAreFlagged() {
+    fun testApiPathsThatLeaveTheApiFolderAreFlagged() = runProjectTest {
         checkHighlighting(
             $$"""
             package $$TEST_GROUP.components
@@ -59,7 +59,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testFullUrlsAndQueriesAreFlaggedInStreamPaths() {
+    fun testFullUrlsAndQueriesAreFlaggedInStreamPaths() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components
@@ -76,7 +76,7 @@ class InvalidApiPathFormatInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testOtherStringsAreNotFlagged() {
+    fun testOtherStringsAreNotFlagged() = runProjectTest {
         checkHighlighting(
             """
             package $TEST_GROUP.components

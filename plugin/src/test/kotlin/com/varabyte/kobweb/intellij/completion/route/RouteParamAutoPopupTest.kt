@@ -11,7 +11,7 @@ import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class RouteParamAutoPopupTest : KobwebApplicationTestCase() {
-    private lateinit var tester: CompletionAutoPopupTester
+    private val tester by lazy { CompletionAutoPopupTester(myFixture) }
 
     // Auto-popups are scheduled asynchronously, so the tester needs to wait for them away from the UI thread
     override fun runInDispatchThread() = false
@@ -20,18 +20,13 @@ class RouteParamAutoPopupTest : KobwebApplicationTestCase() {
         tester.runWithAutoPopupEnabled(testRunnable)
     }
 
-    override fun setUp() {
-        super.setUp()
-        tester = CompletionAutoPopupTester(myFixture)
-    }
-
     private fun configure(fileName: String, @Language("kotlin") code: String) {
         runInEdtAndWait { myFixture.configureByText(fileName, code) }
     }
 
     private val lookupStrings get() = tester.lookup?.items?.map { it.lookupString }
 
-    fun testTypingInRouteParamKeyShowsPopup() {
+    fun testTypingInRouteParamKeyShowsPopup() = runProjectTest {
         configure(
             "Post.kt",
             """
@@ -54,7 +49,7 @@ class RouteParamAutoPopupTest : KobwebApplicationTestCase() {
         assertThat(lookupStrings!!).containsExactly("user")
     }
 
-    fun testTypingInKeyOfOtherMapDoesNotShowPopup() {
+    fun testTypingInKeyOfOtherMapDoesNotShowPopup() = runProjectTest {
         configure(
             "Post.kt",
             """

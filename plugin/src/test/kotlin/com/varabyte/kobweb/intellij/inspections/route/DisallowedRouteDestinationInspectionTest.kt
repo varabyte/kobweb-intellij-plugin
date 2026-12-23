@@ -7,8 +7,8 @@ import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
 class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = DisallowedRouteDestinationInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "pages/About.kt",
@@ -47,7 +47,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         myFixture.addResourceToProject("public/resume.pdf", "")
     }
 
-    fun testPagesAreFlaggedWherePagesArentAllowed() {
+    fun testPagesAreFlaggedWherePagesArentAllowed() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -65,7 +65,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesAreFlaggedWhenPassedThroughBasePathWherePagesArentAllowed() {
+    fun testPagesAreFlaggedWhenPassedThroughBasePathWherePagesArentAllowed() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -83,7 +83,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPublicFilesWinOverPagesWherePagesArentAllowed() {
+    fun testPublicFilesWinOverPagesWherePagesArentAllowed() = runProjectTest {
         doTest(
             $$"""
             package $$TEST_GROUP.components
@@ -102,7 +102,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testResourcesAreFlaggedWhereOnlyPagesAreAllowed() {
+    fun testResourcesAreFlaggedWhereOnlyPagesAreAllowed() = runProjectTest {
         doTest(
             $$"""
             package $$TEST_GROUP.components
@@ -122,7 +122,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testResourcesAreFlaggedInPathsSetByRouteInterceptors() {
+    fun testResourcesAreFlaggedInPathsSetByRouteInterceptors() = runProjectTest {
         // The version of Kobweb we test against doesn't annotate `RouteInterceptorScope.path` yet, but we recognize it
         // anyway
         doTest(
@@ -142,7 +142,7 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesAndResourcesAreNotFlaggedWhereBothAreAllowed() {
+    fun testPagesAndResourcesAreNotFlaggedWhereBothAreAllowed() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components

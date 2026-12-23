@@ -15,7 +15,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
 
     private fun findQuickFixNames(): List<String> = myFixture.getAllQuickFixes().map(IntentionAction::getText)
 
-    fun testRouteOverrideMatchingDefaultIsFlagged() {
+    fun testRouteOverrideMatchingDefaultIsFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -45,7 +45,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testOtherRedundantRouteOverridesAreFlagged() {
+    fun testOtherRedundantRouteOverridesAreFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -73,7 +73,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testIndexRouteOverrideInIndexFileIsFlagged() {
+    fun testIndexRouteOverrideInIndexFileIsFlagged() = runProjectTest {
         doTest(
             fileName = "Index.kt",
             """
@@ -90,7 +90,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDynamicSegmentNamedAfterFileCanBeShortened() {
+    fun testDynamicSegmentNamedAfterFileCanBeShortened() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -120,7 +120,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRouteOverridesThatChangeTheRouteAreNotFlagged() {
+    fun testRouteOverridesThatChangeTheRouteAreNotFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -153,7 +153,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRedundantPackageMappingInItsOwnFileCanBeDeleted() {
+    fun testRedundantPackageMappingInItsOwnFileCanBeDeleted() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -177,7 +177,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         assertThat(file.isValid).isFalse()
     }
 
-    fun testRedundantPackageMappingInSharedFileIsRemoved() {
+    fun testRedundantPackageMappingInSharedFileIsRemoved() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -200,7 +200,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         assertThat(findQuickFixNames()).doesNotContain(DeletePackageMappingFileQuickFix().familyName)
     }
 
-    fun testDynamicPackageMappingNamedAfterPackageCanBeShortened() {
+    fun testDynamicPackageMappingNamedAfterPackageCanBeShortened() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """
@@ -222,7 +222,7 @@ class RedundantRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPackageMappingsThatChangeTheRouteAreNotFlagged() {
+    fun testPackageMappingsThatChangeTheRouteAreNotFlagged() = runProjectTest {
         doTest(
             fileName = "PackageMapping.kt",
             """

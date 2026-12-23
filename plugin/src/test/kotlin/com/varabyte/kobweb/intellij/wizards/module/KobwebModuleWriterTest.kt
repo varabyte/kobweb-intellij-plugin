@@ -22,7 +22,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
             KobwebModuleWriter(project, rootDir, versionOverrides = emptyMap()).addAsDependency(moduleDir, dependentDirs, includeJvm)
         }
 
-    fun testKotlinPluginIsAddedToExistingRootBuildScriptWithPluginsBlock() {
+    fun testKotlinPluginIsAddedToExistingRootBuildScriptWithPluginsBlock() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -60,7 +60,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testKotlinPluginIsAddedToExistingRootBuildScriptWithoutPluginsBlock() {
+    fun testKotlinPluginIsAddedToExistingRootBuildScriptWithoutPluginsBlock() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -100,7 +100,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testKotlinPluginDeclaredWithAliasIsNotAddedAgain() {
+    fun testKotlinPluginDeclaredWithAliasIsNotAddedAgain() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -137,7 +137,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testKotlinPluginDeclaredByIdIsNotAddedAgain() {
+    fun testKotlinPluginDeclaredByIdIsNotAddedAgain() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -174,7 +174,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testModuleIsAddedToApplicationDependencies() {
+    fun testModuleIsAddedToApplicationDependencies() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -211,7 +211,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testModuleIsAddedToSeveralDependents() {
+    fun testModuleIsAddedToSeveralDependents() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -276,7 +276,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testExistingDependencyIsNotAddedAgain() {
+    fun testExistingDependencyIsNotAddedAgain() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -310,7 +310,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testDependentWithoutRecognizedJsMainBlockIsSkipped() {
+    fun testDependentWithoutRecognizedJsMainBlockIsSkipped() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -365,7 +365,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testFullstackModuleIsAlsoAddedToJvmDependencies() {
+    fun testFullstackModuleIsAlsoAddedToJvmDependencies() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -409,7 +409,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testFullstackModuleIsAddedToCommonDependencies() {
+    fun testFullstackModuleIsAddedToCommonDependencies() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -458,7 +458,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testFullstackModuleIsAddedToCommonDependenciesOfLibrary() {
+    fun testFullstackModuleIsAddedToCommonDependenciesOfLibrary() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -507,7 +507,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testJsOnlyModuleIsNotAddedToCommonDependencies() {
+    fun testJsOnlyModuleIsNotAddedToCommonDependencies() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -550,7 +550,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testFullstackModuleIsOnlyAddedToJsDependenciesOfJsOnlyDependent() {
+    fun testFullstackModuleIsOnlyAddedToJsDependenciesOfJsOnlyDependent() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -587,7 +587,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testJsOnlyModuleIsNotAddedToJvmDependencies() {
+    fun testJsOnlyModuleIsNotAddedToJvmDependencies() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -630,7 +630,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testNewProject() {
+    fun testNewProject() = runProjectTest {
         val rootDir = myFixture.tempDirFixture.getFile("")!!
 
         WriteCommandAction.runWriteCommandAction(project) {
@@ -733,7 +733,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("README.md")).isFalse()
     }
 
-    fun testNewProjectReadme() {
+    fun testNewProjectReadme() = runProjectTest {
         val rootDir = myFixture.tempDirFixture.getFile("")!!
 
         WriteCommandAction.runWriteCommandAction(project) {
@@ -778,7 +778,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         assertThat(exists("site/README.md")).isTrue()
     }
 
-    fun testMissingCatalogIsCreatedFromTheTemplateCatalog() {
+    fun testMissingCatalogIsCreatedFromTheTemplateCatalog() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -801,7 +801,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         assertThat(textOf("gradle/libs.versions.toml")).isEqualTo(templateCatalogText)
     }
 
-    fun testVersionOverridesAreUsedInNewCatalog() {
+    fun testVersionOverridesAreUsedInNewCatalog() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 
@@ -835,7 +835,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         assertThat(catalogText).doesNotContain("dokka")
     }
 
-    fun testVersionOverridesOnlyFillInMissingVersions() {
+    fun testVersionOverridesOnlyFillInMissingVersions() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
         myFixture.addFileToProject(
@@ -893,7 +893,7 @@ class KobwebModuleWriterTest : KobwebModuleWriterTestCase() {
         )
     }
 
-    fun testNestedModuleDirectoryGetsNestedGradlePath() {
+    fun testNestedModuleDirectoryGetsNestedGradlePath() = runProjectTest {
         val rootDir = myFixture.addFileToProject("settings.gradle.kts", "rootProject.name = \"mysite\"")
             .virtualFile.parent
 

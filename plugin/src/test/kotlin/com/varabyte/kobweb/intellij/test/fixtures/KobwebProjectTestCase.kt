@@ -20,6 +20,7 @@ import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 import com.intellij.testFramework.fixtures.DefaultLightProjectDescriptor
+import com.intellij.testFramework.replaceService
 import com.intellij.testFramework.runInEdtAndWait
 import com.intellij.util.PathUtil
 import com.varabyte.kobweb.intellij.model.KobwebModel
@@ -46,6 +47,23 @@ import java.io.File
  * A base test case for a single Kobweb module, which has access to the real Kobweb framework.
  *
  * Subclasses determine what type of Kobweb project this module is treated as.
+ *
+ * Every test must be wrapped with [runProjectTest], which creates the Kobweb project that the test runs in. The project
+ * can't change after that, as the plugin and IntelliJ may have already used it (and cached the results).
+ *
+ * For example:
+ *
+ * ```
+ * class ExampleTest : KobwebApplicationTestCase() {
+ *     override fun onProjectCreated() {
+ *         super.onProjectCreated()
+ *         // Add files that all tests need
+ *     }
+ *
+ *     fun testDefaultSettings() = runProjectTest { ... }
+ *     fun testCustomSettings() = runProjectTest(publicPath = "static") { ... }
+ * }
+ * ```
  */
 abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType) : BasePlatformTestCase() {
     companion object {
@@ -131,11 +149,8 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         return KOBWEB_WITH_JDK_11
     }
 
-    /** The modules of the Kobweb project this test runs in, which [registerKobwebProject] registers. */
+    /** The modules that belong to the Kobweb project this test runs in. */
     protected open val kobwebModules: List<Module> get() = listOf(module)
-
-    /** If true, this test's module represents a project that has Kobweb's Markdown support enabled. */
-    protected open val supportsMarkdown: Boolean get() = false
 
     /**
      * Adds a file to the module's resources, which is where Kobweb looks for public and Markdown files.
@@ -159,52 +174,101 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         return MarkdownFolder(findOrCreateResourceDir(relativePath).url, targetPackage)
     }
 
-    /** What Kobweb's Markdown plugin sets up by default. */
-    private val defaultMarkdownBlock: MarkdownBlock
-        get() = MarkdownBlock(listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages")))
+    /**
+     * The folders that Kobweb's Markdown plugin uses by default.
+     *
+     * This mimics the actual framework, which by default expects Markdown files to live under `resources/markdown`.
+     *
+     * Most Markdown tests can pass this value into [runProjectTest] to indicate that they want Markdown enabled for
+     * this it (as if it were a project with the Markdown plugin enabled) but don't care about setting any custom
+     * folder.
+     */
+    protected val defaultMarkdownFolders: List<MarkdownFolder> by lazy {
+        listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"))
+    }
+
+    /** The Kobweb project this test runs in, or null if it wasn't created yet (see [runProjectTest]). */
+    private var _kobwebProject: KobwebProject? = null
+    private val kobwebProject: KobwebProject
+        get() = _kobwebProject ?: error("There is no Kobweb project yet. Wrap your test with `runProjectTest { ... }`.")
 
     /**
-     * Register the Kobweb project that this test's module represents, replacing any previous registration.
+     * Called right after this test's Kobweb project was created, e.g. to add files that all tests in a class need.
+     *
+     * Overrides should call `super` first.
      */
-    protected fun registerKobwebProject(
+    protected open fun onProjectCreated() {}
+
+    /**
+     * Creates a Kobweb project with the given settings, and then runs [test] inside it.
+     *
+     * @param markdownFolders The folders that Kobweb looks for Markdown files in, or null if the project doesn't apply
+     *   Kobweb's Markdown plugin.
+     * @param worker The settings of the project's `worker` block. Must be null for all other types of projects.
+     */
+    protected fun runProjectTest(
         group: String? = TEST_GROUP,
         pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
         apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
         publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
-        markdown: MarkdownBlock? = if (supportsMarkdown) defaultMarkdownBlock else null,
+        markdownFolders: List<MarkdownFolder>? = null,
         worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
+        test: () -> Unit,
     ) {
-        if (worker != null && projectType != KobwebProjectType.Worker) {
-            error("Cannot set worker values for a non-worker project")
-        }
-        if (markdown != null && !projectType.isFrameworkType()) {
-            error("Markdown support is only applicable to framework-type projects; got \"$projectType\"")
-        }
-
-        val kobwebProject = KobwebProject(
-            "test-shell",
-            projectType,
-            Local(this.module),
-            group,
-            pagesPackage,
-            apiPackage,
-            publicPath,
-            markdown,
-            worker
+        createKobwebProject(
+            KobwebProject(
+                "test-shell",
+                projectType,
+                Local(this.module),
+                group,
+                pagesPackage,
+                apiPackage,
+                publicPath,
+                markdownFolders?.let(::MarkdownBlock),
+                worker,
+            )
         )
-        val kobwebProjectsCache = project.service<KobwebProjectCacheService>()
-        kobwebModules.forEach { module -> kobwebProjectsCache.add(module, kobwebProject) }
-
-        // Kotlin analysis may have cached results based on the previous registration (e.g. from an earlier test)
-        // (Wrapped in `runInEdtAndWait` for as some tests run off the UI thread)
-        @OptIn(KaPlatformInterface::class)
-        runInEdtAndWait { WriteAction.run<Throwable> { project.publishGlobalSourceModuleStateModificationEvent() } }
+        test()
     }
 
-    override fun setUp() {
+    private fun createKobwebProject(kobwebProject: KobwebProject) {
+        check(_kobwebProject == null) { "A test can only have one Kobweb project" }
+        if (kobwebProject.worker != null && projectType != KobwebProjectType.Worker) {
+            error("Cannot set worker values for a non-worker project")
+        }
+        if (kobwebProject.markdown != null && !projectType.isFrameworkType()) {
+            error("Markdown support is only applicable to framework-type projects; got \"$projectType\"")
+        }
+        _kobwebProject = kobwebProject
+
+        // Kotlin analysis may have cached results based on an earlier test's Kobweb project
+        // (Wrapped in `runInEdtAndWait` as some tests run off the UI thread)
+        @OptIn(KaPlatformInterface::class)
+        runInEdtAndWait { WriteAction.run<Throwable> { project.publishGlobalSourceModuleStateModificationEvent() } }
+
+        onProjectCreated()
+    }
+
+    /** Provides [kobwebProject] for this test's modules. */
+    @Suppress("JavaDefaultMethodsNotOverriddenByDelegation")
+    private inner class TestKobwebProjectCacheService(
+        private val delegate: KobwebProjectCacheService,
+    ) : KobwebProjectCacheService by delegate {
+        private val modules = kobwebModules.toSet()
+
+        override fun get(module: Module) = if (module in modules) kobwebProject else delegate[module]
+    }
+
+    // Final because there is no Kobweb project at this point. Subclasses should override `onProjectCreated` instead.
+    final override fun setUp() {
         super.setUp()
         this.project.kobwebPluginState = KobwebPluginState.INITIALIZED
-        registerKobwebProject()
+
+        project.replaceService(
+            KobwebProjectCacheService::class.java,
+            TestKobwebProjectCacheService(project.service<KobwebProjectCacheService>()),
+            testRootDisposable
+        )
 
         runInEdtAndWait {
             val resourcesRoot = myFixture.tempDirFixture.findOrCreateDir(RESOURCES_PATH)

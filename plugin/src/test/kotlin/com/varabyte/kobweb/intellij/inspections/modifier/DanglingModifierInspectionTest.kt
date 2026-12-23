@@ -1,13 +1,12 @@
 package com.varabyte.kobweb.intellij.inspections.modifier
 
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
-import com.varabyte.kobweb.intellij.inspections.modifier.DanglingModifierInspection
 import com.varabyte.kobweb.intellij.quickfixes.style.WrapModifierInBaseBlockQuickFix
 
 class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = DanglingModifierInspection()
 
-    fun testUnusedModifierChainIsFlagged() {
+    fun testUnusedModifierChainIsFlagged() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -20,7 +19,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testUnusedModifierFunctionCallIsFlagged() {
+    fun testUnusedModifierFunctionCallIsFlagged() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -35,7 +34,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testUnusedModifierPropertyIsFlagged() {
+    fun testUnusedModifierPropertyIsFlagged() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -50,7 +49,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierAsLastStatementOnBlockThatReturnsModifierIsFine() {
+    fun testModifierAsLastStatementOnBlockThatReturnsModifierIsFine() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -69,7 +68,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierAsLastStatementOfBranchUsedAsValueIsFine() {
+    fun testModifierAsLastStatementOfBranchUsedAsValueIsFine() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -93,7 +92,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierReturnedFromGenericLambdaIsFine() {
+    fun testModifierReturnedFromGenericLambdaIsFine() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -105,7 +104,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierReturnedFromComposableLambdaIsFine() {
+    fun testModifierReturnedFromComposableLambdaIsFine() = runProjectTest {
         // See also: https://github.com/varabyte/kobweb-intellij-plugin/issues/86
         doTest(
             """
@@ -137,7 +136,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierAsLastStatementOfBranchInComposableLambdaIsFine() {
+    fun testModifierAsLastStatementOfBranchInComposableLambdaIsFine() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -160,7 +159,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testModifierAsLastStatementOfComposableLambdaReturningUnitIsFlagged() {
+    fun testModifierAsLastStatementOfComposableLambdaReturningUnitIsFlagged() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -176,7 +175,7 @@ class DanglingModifierInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testUnusedModifierInCssStyleBlockCanBeWrapped() {
+    fun testUnusedModifierInCssStyleBlockCanBeWrapped() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*

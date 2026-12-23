@@ -7,7 +7,7 @@ import com.varabyte.kobweb.intellij.intentions.KobwebIntentionTestBase
 class ExtractCssStyleIntentionTest : KobwebIntentionTestBase() {
     override val intentionFamilyName: String = ExtractCssStyleIntention().familyName
 
-    fun testExtractCssStyleIntentionAvailableAnywhereInModifierChain() {
+    fun testExtractCssStyleIntentionAvailableAnywhereInModifierChain() = runProjectTest {
         assertIntentionIsAvailable(
             """
             import androidx.compose.runtime.Composable

@@ -16,8 +16,8 @@ class ApiRouteUsageSearcherTest : KobwebFullStackTestCase() {
     private lateinit var meApi: KtNamedFunction
     private lateinit var chatStream: KtProperty
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         helloApi = addFileToProject(
             Platform.Jvm,
@@ -116,27 +116,27 @@ class ApiRouteUsageSearcherTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiUsages() {
+    fun testApiUsages() = runProjectTest {
         assertThat(project.findUsages(helloApi)).containsExactly(
             "Client.kt: window.api.get(\"[hello]\")",
             "Client.kt: window.api.post(\"[/hello]?name=bob\")",
         )
     }
 
-    fun testDynamicApiUsages() {
+    fun testDynamicApiUsages() = runProjectTest {
         assertThat(project.findUsages(userApi)).containsExactly(
             "Client.kt: window.api.get(\"[users/bob]\")",
             $$"Client.kt: window.api.get(\"[users/$id]\")",
         )
     }
 
-    fun testStaticApiUsagesWinOverDynamicOnes() {
+    fun testStaticApiUsagesWinOverDynamicOnes() = runProjectTest {
         assertThat(project.findUsages(meApi)).containsExactly(
             "Client.kt: window.api.get(\"[users/me]\")",
         )
     }
 
-    fun testStreamUsages() {
+    fun testStreamUsages() = runProjectTest {
         assertThat(project.findUsages(chatStream)).containsExactly(
             "Client.kt: ApiStream(\"[chat]\")",
             "Client.kt: ApiStream(\"[/chat]\")",

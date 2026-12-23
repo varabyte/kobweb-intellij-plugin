@@ -11,8 +11,8 @@ import com.varabyte.truthish.assertions.*
 class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RedirectedPageInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             ".kobweb/conf.yaml",
@@ -30,7 +30,7 @@ class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesWhoseRouteIsRedirectedAreFlagged() {
+    fun testPagesWhoseRouteIsRedirectedAreFlagged() = runProjectTest {
         doTest(
             fileName = "OldPost.kt",
             """
@@ -47,7 +47,7 @@ class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testGoToRedirectSelectsTheRedirect() {
+    fun testGoToRedirectSelectsTheRedirect() = runProjectTest {
         doTest(
             fileName = "OldPost.kt",
             """
@@ -75,7 +75,7 @@ class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testGoToRedirectSelectsTheFirstRedirectInAChain() {
+    fun testGoToRedirectSelectsTheFirstRedirectInAChain() = runProjectTest {
         doTest(
             fileName = "OlderPost.kt",
             """
@@ -102,7 +102,7 @@ class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesWhoseRouteIsntRedirectedAreNotFlagged() {
+    fun testPagesWhoseRouteIsntRedirectedAreNotFlagged() = runProjectTest {
         doTest(
             fileName = "Post.kt",
             """
@@ -119,7 +119,7 @@ class RedirectedPageInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPagesWithDynamicRoutesAreNotChecked() {
+    fun testPagesWithDynamicRoutesAreNotChecked() = runProjectTest {
         doTest(
             fileName = "Users.kt",
             """

@@ -12,8 +12,8 @@ import com.varabyte.truthish.assertions.*
 class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RedirectedRouteInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             ".kobweb/conf.yaml",
@@ -31,7 +31,7 @@ class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRedirectedRoutesAreFlagged() {
+    fun testRedirectedRoutesAreFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -66,7 +66,7 @@ class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testGoToRedirectSelectsTheRedirect() {
+    fun testGoToRedirectSelectsTheRedirect() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -93,7 +93,7 @@ class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testFixReplacesRoutesWithWhereAllRedirectsLead() {
+    fun testFixReplacesRoutesWithWhereAllRedirectsLead() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -122,7 +122,7 @@ class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testComparisonsWithRedirectedRoutesAreFlagged() {
+    fun testComparisonsWithRedirectedRoutesAreFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components
@@ -135,7 +135,7 @@ class RedirectedRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesWithUnknownSegmentsAreNotFlagged() {
+    fun testRoutesWithUnknownSegmentsAreNotFlagged() = runProjectTest {
         doTest(
             $$"""
             package $$TEST_GROUP.components

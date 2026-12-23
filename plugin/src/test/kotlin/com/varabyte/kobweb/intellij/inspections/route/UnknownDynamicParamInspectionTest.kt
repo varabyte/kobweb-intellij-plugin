@@ -15,7 +15,7 @@ import com.varabyte.truthish.assertions.*
 class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = UnknownDynamicParamInspection()
 
-    fun testUnknownDynamicParamsAreFlagged() {
+    fun testUnknownDynamicParamsAreFlagged() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -61,7 +61,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         choices.getValue(choice).performAndExecute(context)
     }
 
-    fun testUnknownDynamicParamCanBeFixedByChoosingClosestName() {
+    fun testUnknownDynamicParamCanBeFixedByChoosingClosestName() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -98,7 +98,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testChoosingNameReplacesFallbackWithGetValue() {
+    fun testChoosingNameReplacesFallbackWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -134,7 +134,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testChoosingNameOnlyChangesKeyOfContainsKey() {
+    fun testChoosingNameOnlyChangesKeyOfContainsKey() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -170,7 +170,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testChoosingNameOnlyChangesKeyOfInCheck() {
+    fun testChoosingNameOnlyChangesKeyOfInCheck() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -206,7 +206,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInferredSegmentNamesAreKnown() {
+    fun testInferredSegmentNamesAreKnown() = runProjectTest {
         doTest(
             "PostId.kt",
             """
@@ -226,7 +226,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testAnyDynamicParamIsFlaggedInRouteWithoutDynamicSegments() {
+    fun testAnyDynamicParamIsFlaggedInRouteWithoutDynamicSegments() = runProjectTest {
         doTest(
             "About.kt",
             """
@@ -249,7 +249,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         assertThat(fixNames).doesNotContain(ChooseDynamicParamQuickFix(emptyList()).familyName)
     }
 
-    fun testParamsAreNotChecked() {
+    fun testParamsAreNotChecked() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -269,7 +269,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testInitRouteIsCheckedAgainstThePageInTheSameFile() {
+    fun testInitRouteIsCheckedAgainstThePageInTheSameFile() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -294,7 +294,7 @@ class UnknownDynamicParamInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testKeysOutsideAPageOrWithUnknownValuesAreNotChecked() {
+    fun testKeysOutsideAPageOrWithUnknownValuesAreNotChecked() = runProjectTest {
         doTest(
             "Post.kt",
             $$"""

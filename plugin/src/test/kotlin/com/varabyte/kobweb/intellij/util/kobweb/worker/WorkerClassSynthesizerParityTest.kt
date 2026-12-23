@@ -1,5 +1,6 @@
 package com.varabyte.kobweb.intellij.util.kobweb.worker
 
+import com.varabyte.kobweb.intellij.model.WorkerBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebWorkerTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -112,14 +113,20 @@ class WorkerClassSynthesizerParityTest : KobwebWorkerTestCase() {
     }
 
     /**
-     * Load the target test case and verify our synthesized worker class matches what Kobweb's processor generated.
+     * Load the target test case and verify our synthesized worker class matches its golden file, which is the
+     * worker class that Kobweb's processor generated for it.
+     *
+     * @param caseName The name of a folder under `src/test/testData/worker/cases`.
      */
-    @OptIn(KaAllowAnalysisOnEdt::class)
-    private fun assertParity(caseName: String) {
+    private fun runParityTest(caseName: String) {
         val case = loadCase(caseName)
+        runProjectTest(worker = WorkerBlock(case.fqcnOverride)) { assertParity(case) }
+    }
+
+    @OptIn(KaAllowAnalysisOnEdt::class)
+    private fun assertParity(case: WorkerCase) {
         val generated = case.generated
 
-        setWorkerFqcn(case.fqcnOverride)
         case.sources.forEach { (path, text) -> myFixture.addFileToProject(path, text) }
 
         // Move the generated class into its own package, so it doesn't conflict with our synthesized version
@@ -148,14 +155,14 @@ class WorkerClassSynthesizerParityTest : KobwebWorkerTestCase() {
 
     private fun FqName.child(relative: FqName) = FqName("${asString()}.${relative.asString()}")
 
-    fun testDefaultName() = assertParity("default-name")
-    fun testFqcnOverride() = assertParity("fqcn-override")
-    fun testFqcnOverrideWithRelativeClassName() = assertParity("fqcn-override-with-relative-class-name")
-    fun testFqcnOverrideWithPackageOnly() = assertParity("fqcn-override-with-package-only")
-    fun testFqcnOverrideWithRelativePackage() = assertParity("fqcn-override-with-relative-package")
-    fun testFqcnOverrideWithRelativePackageOnly() = assertParity("fqcn-override-with-relative-package-only")
-    fun testFqcnOverrideWithAnyFactoryName() = assertParity("fqcn-override-with-any-factory-name")
-    fun testFactoryInRootPackage() = assertParity("factory-in-root-package")
-    fun testTypesInFactoryPackage() = assertParity("types-in-factory-package")
-    fun testFullyQualifiedTypes() = assertParity("fully-qualified-types")
+    fun testDefaultName() = runParityTest("default-name")
+    fun testFqcnOverride() = runParityTest("fqcn-override")
+    fun testFqcnOverrideWithRelativeClassName() = runParityTest("fqcn-override-with-relative-class-name")
+    fun testFqcnOverrideWithPackageOnly() = runParityTest("fqcn-override-with-package-only")
+    fun testFqcnOverrideWithRelativePackage() = runParityTest("fqcn-override-with-relative-package")
+    fun testFqcnOverrideWithRelativePackageOnly() = runParityTest("fqcn-override-with-relative-package-only")
+    fun testFqcnOverrideWithAnyFactoryName() = runParityTest("fqcn-override-with-any-factory-name")
+    fun testFactoryInRootPackage() = runParityTest("factory-in-root-package")
+    fun testTypesInFactoryPackage() = runParityTest("types-in-factory-package")
+    fun testFullyQualifiedTypes() = runParityTest("fully-qualified-types")
 }

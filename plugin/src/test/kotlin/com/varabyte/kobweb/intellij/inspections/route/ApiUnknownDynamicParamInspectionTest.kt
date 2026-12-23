@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ApiUnknownDynamicParamInspectionTest : KobwebFullStackTestCase() {
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testUnknownDynamicParamsAreFlagged() {
+    fun testUnknownDynamicParamsAreFlagged() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/users/Post.kt",

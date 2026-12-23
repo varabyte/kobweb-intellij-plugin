@@ -15,8 +15,8 @@ import com.varabyte.truthish.assertions.*
 class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = InvalidLayoutPathInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "PageLayout.kt",
@@ -47,7 +47,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testValidPathsAreNotFlagged() {
+    fun testValidPathsAreNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -71,7 +71,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPathToMissingLayoutIsFlagged() {
+    fun testPathToMissingLayoutIsFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -89,10 +89,8 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRelativePathsAreNotFlaggedWhenGroupIsUnknown() {
+    fun testRelativePathsAreNotFlaggedWhenGroupIsUnknown() = runProjectTest(group = null) {
         // e.g. IntelliJ restored a Kobweb model saved by an older version of the plugin, which didn't record the group
-        registerKobwebProject(group = null)
-
         doTest(
             """
             package $TEST_GROUP.pages
@@ -116,7 +114,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPathToFunctionThatIsNotALayoutIsFlagged() {
+    fun testPathToFunctionThatIsNotALayoutIsFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -134,7 +132,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPathInDefaultLayoutIsChecked() {
+    fun testPathInDefaultLayoutIsChecked() = runProjectTest {
         doTest(
             """
             @file:Layout("<error>.components.layouts.MissingLayout</error>")
@@ -146,7 +144,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDefaultLayoutWithoutPathIsFlagged() {
+    fun testDefaultLayoutWithoutPathIsFlagged() = runProjectTest {
         doTest(
             """
             <error descr="A `@file:Layout` annotation must specify the path of a layout.">@file:Layout</error>
@@ -168,7 +166,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithoutPathIsFlagged() {
+    fun testPageWithoutPathIsFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -192,7 +190,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutWithoutPathIsNotFlagged() {
+    fun testLayoutWithoutPathIsNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.components.layouts
@@ -233,7 +231,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         choices.getValue(choice).performAndExecute(context)
     }
 
-    fun testMisspelledPathCanBeFixedByChoosingClosestLayout() {
+    fun testMisspelledPathCanBeFixedByChoosingClosestLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -273,7 +271,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithoutPathCanBeFixedByChoosingLayout() {
+    fun testPageWithoutPathCanBeFixedByChoosingLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -313,7 +311,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithEmptyPathCanBeFixedByChoosingLayout() {
+    fun testPageWithEmptyPathCanBeFixedByChoosingLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -352,7 +350,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testDefaultLayoutWithoutPathCanBeFixedByChoosingLayout() {
+    fun testDefaultLayoutWithoutPathCanBeFixedByChoosingLayout() = runProjectTest {
         doTest(
             """
             <error>@file:Layout</error>
@@ -379,7 +377,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithoutPathCanBeFixedWithNoLayout() {
+    fun testPageWithoutPathCanBeFixedWithNoLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -412,7 +410,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithoutPathAndNoLayoutCanBeFixedByRemovingLayout() {
+    fun testPageWithoutPathAndNoLayoutCanBeFixedByRemovingLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -447,7 +445,7 @@ class InvalidLayoutPathInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPageWithoutPathAndNoLayoutIsNotOfferedNoLayout() {
+    fun testPageWithoutPathAndNoLayoutIsNotOfferedNoLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages

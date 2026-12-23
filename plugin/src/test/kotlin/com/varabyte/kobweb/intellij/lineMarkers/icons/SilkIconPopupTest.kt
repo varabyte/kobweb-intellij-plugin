@@ -22,8 +22,8 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
     private fun faStyle(enumEntry: String): SilkIconStyle =
         SilkIconSet.FONT_AWESOME.styles.single { enumEntry in it.enumEntries }
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         IconPreviewService.instance.useFakeFaIconSetForTests(
             FontAwesomeSource.V7,
@@ -49,7 +49,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         myFixture.checkResult(expected)
     }
 
-    fun testChoosingStyleAddsArgument() {
+    fun testChoosingStyleAddsArgument() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
@@ -65,7 +65,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingStyleAddsImportIfNeeded() {
+    fun testChoosingStyleAddsImportIfNeeded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.silk.components.icons.fa.FaSquare
@@ -82,7 +82,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingStyleReplacesArgument() {
+    fun testChoosingStyleReplacesArgument() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
@@ -98,7 +98,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingStyleUsesOldEntries() {
+    fun testChoosingStyleUsesOldEntries() = runProjectTest {
         myFixture.addLegacyFaIconsKt("Square")
         IconPreviewService.instance.useFakeFaIconSetForTests(
             FontAwesomeSource.V6,
@@ -122,7 +122,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingStyleReplacesPositionalArgument() {
+    fun testChoosingStyleReplacesPositionalArgument() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -140,7 +140,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingDefaultRemovesArgument() {
+    fun testChoosingDefaultRemovesArgument() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.silk.components.icons.fa.*
@@ -156,7 +156,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testChoosingDefaultNamesFollowingArguments() {
+    fun testChoosingDefaultNamesFollowingArguments() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.Modifier
@@ -174,7 +174,7 @@ class SilkIconPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testSvgIconLinksToItsSource() {
+    fun testSvgIconLinksToItsSource() = runProjectTest {
         myFixture.configureByText(
             "PopupTest.kt",
             """

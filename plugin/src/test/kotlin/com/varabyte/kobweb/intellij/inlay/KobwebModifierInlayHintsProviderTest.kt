@@ -6,7 +6,7 @@ class KobwebModifierInlayHintsProviderTest : KobwebInlayHintsTestBase() {
     private fun attrBadge() = badge("attr")
     private fun styleBadge() = badge("style")
 
-    fun testAllInlayHintsAdded() {
+    fun testAllInlayHintsAdded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -27,7 +27,7 @@ class KobwebModifierInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testAttrInlayHintsAdded() {
+    fun testAttrInlayHintsAdded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -47,7 +47,7 @@ class KobwebModifierInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testStyleInlayHintsAdded() {
+    fun testStyleInlayHintsAdded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -67,7 +67,7 @@ class KobwebModifierInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoInlayHintsAdded() {
+    fun testNoInlayHintsAdded() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -84,6 +84,4 @@ class KobwebModifierInlayHintsProviderTest : KobwebInlayHintsTestBase() {
             enabledOptions = emptySet()
         )
     }
-
-
 }

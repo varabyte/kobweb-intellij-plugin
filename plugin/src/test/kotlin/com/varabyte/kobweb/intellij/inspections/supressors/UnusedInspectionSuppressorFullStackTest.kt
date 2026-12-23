@@ -9,12 +9,12 @@ import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSour
 import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
 
 class UnusedInspectionSuppressorFullStackTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(UnusedSymbolInspection())
     }
 
-    fun testApiStreamsRegisteredByGeneratedCodeAreNotReportedAsUnused() {
+    fun testApiStreamsRegisteredByGeneratedCodeAreNotReportedAsUnused() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/Chat.kt",
@@ -33,7 +33,7 @@ class UnusedInspectionSuppressorFullStackTest : KobwebFullStackTestCase() {
         myFixture.checkHighlighting()
     }
 
-    fun testApiStreamsDeclaredAsObjectsAreNotReportedAsUnused() {
+    fun testApiStreamsDeclaredAsObjectsAreNotReportedAsUnused() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/Echo.kt",
@@ -53,7 +53,7 @@ class UnusedInspectionSuppressorFullStackTest : KobwebFullStackTestCase() {
         myFixture.checkHighlighting()
     }
 
-    fun testApiStreamsAreStillNotReportedAfterEdits() {
+    fun testApiStreamsAreStillNotReportedAfterEdits() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "api/Chat.kt",
@@ -77,7 +77,7 @@ class UnusedInspectionSuppressorFullStackTest : KobwebFullStackTestCase() {
     }
 
     // Control test, to ensure that our other tests are genuinely suppressing unused warnings
-    fun testApiStreamsThatKobwebDoesntRegisterAreReported() {
+    fun testApiStreamsThatKobwebDoesntRegisterAreReported() = runProjectTest {
         configureByText(
             Platform.Jvm,
             "server/Outside.kt",

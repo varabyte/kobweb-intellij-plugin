@@ -3,7 +3,6 @@
 package com.varabyte.kobweb.intellij.lineMarkers.style
 
 import com.intellij.codeInsight.daemon.MergeableLineMarkerInfo
-import com.intellij.openapi.actionSystem.Separator
 import com.intellij.testFramework.TestActionEvent
 import com.varabyte.kobweb.intellij.lineMarkers.KobwebLineMarkerTestBase
 import com.varabyte.kobweb.intellij.wizards.style.ExtractCssStyleWizard
@@ -11,7 +10,7 @@ import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase() {
-    fun testGutterIconShownForInlineModifierChain() {
+    fun testGutterIconShownForInlineModifierChain() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -40,7 +39,7 @@ class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase()
         )
     }
 
-    fun testMultipleModifiersAreSupportedBySingleMergedGutterIcon() {
+    fun testMultipleModifiersAreSupportedBySingleMergedGutterIcon() = runProjectTest {
         // Intentionally add an underscore to the ID value to ensure that it doesn't get converted into a mnemonic
         doTest(
             """
@@ -70,7 +69,7 @@ class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase()
         )
     }
 
-    fun testMergedGutterIconCollapsesAliasedModifierChains() {
+    fun testMergedGutterIconCollapsesAliasedModifierChains() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -96,7 +95,7 @@ class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase()
         )
     }
 
-    fun testGutterIconExcludedFromNonComposableBlocks() {
+    fun testGutterIconExcludedFromNonComposableBlocks() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable
@@ -120,7 +119,7 @@ class ExtractCssStyleRefactorLineMarkerProviderTest : KobwebLineMarkerTestBase()
         )
     }
 
-    fun testInlineLambdasAllowGutterIconsToShowUp() {
+    fun testInlineLambdasAllowGutterIconsToShowUp() = runProjectTest {
         doTest(
             """
             import androidx.compose.runtime.Composable

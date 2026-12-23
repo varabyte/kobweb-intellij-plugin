@@ -9,7 +9,7 @@ import com.varabyte.truthish.assertions.*
 import java.awt.Color
 
 class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
-    fun testColorsAreExposedInTheGutter() {
+    fun testColorsAreExposedInTheGutter() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Colors.Green $GUTTER_TAG
@@ -29,7 +29,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testHslColorWithNegativeHue() {
+    fun testHslColorWithNegativeHue() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color
@@ -44,7 +44,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testHslColorWithTinyNegativeHue() {
+    fun testHslColorWithTinyNegativeHue() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color
@@ -59,7 +59,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testHslColorWithFractionalHue() {
+    fun testHslColorWithFractionalHue() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color
@@ -78,7 +78,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testHslColorWithOutOfRangeSaturationAndLightness() {
+    fun testHslColorWithOutOfRangeSaturationAndLightness() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color
@@ -102,7 +102,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testRgbColorWithOutOfRangeChannels() {
+    fun testRgbColorWithOutOfRangeChannels() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color
@@ -117,7 +117,7 @@ class KobwebColorProviderTest : KobwebLineMarkerTestBase() {
         )
     }
 
-    fun testColorWithNamedArgumentsOutOfOrder() {
+    fun testColorWithNamedArgumentsOutOfOrder() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.graphics.Color

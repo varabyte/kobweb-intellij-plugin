@@ -4,6 +4,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
+import com.varabyte.kobweb.intellij.model.WorkerBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebWorkerTestCase
 import com.varabyte.kobweb.intellij.test.util.configureByTextAndHighlight
 import com.varabyte.truthish.*
@@ -46,7 +47,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         }
     }
 
-    fun testWorkerClassResolves() {
+    fun testWorkerClassResolves() = runProjectTest {
         addWorkerFactoryToProject()
 
         myFixture.configureByTextAndHighlight(
@@ -64,7 +65,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testWorkerClassResolvesForAliasedFactoryImport() {
+    fun testWorkerClassResolvesForAliasedFactoryImport() = runProjectTest {
         // "import WorkerFactory as Factory" works
         addWorkerFactoryToProject(
             // language=kotlin
@@ -86,22 +87,20 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         assertThat(classExists("com.example.EchoWorker")).isTrue()
     }
 
-    fun testWorkerClassUsesFqcnOverride() {
-        setWorkerFqcn(".custom.Echo")
+    fun testWorkerClassUsesFqcnOverride() = runProjectTest(worker = WorkerBlock(".custom.Echo")) {
         addWorkerFactoryToProject()
 
         assertThat(classExists("com.example.custom.Echo")).isTrue()
         assertThat(classExists("com.example.EchoWorker")).isFalse()
     }
 
-    fun testFactoryNameCanBeAnythingWithFqcnOverride() {
-        setWorkerFqcn("com.example.Echo")
+    fun testFactoryNameCanBeAnythingWithFqcnOverride() = runProjectTest(worker = WorkerBlock("com.example.Echo")) {
         addWorkerFactoryToProject(produceEchoWorkerFactory(className = "EchoProvider"))
 
         assertThat(classExists("com.example.Echo")).isTrue()
     }
 
-    fun testNoWorkerClassForInvalidFactoryName() {
+    fun testNoWorkerClassForInvalidFactoryName() = runProjectTest {
         addWorkerFactoryToProject(produceEchoWorkerFactory(className = "EchoProvider"))
 
         assertThat(classExists("com.example.EchoProvider")).isTrue() // Sanity check that the factory itself was added
@@ -109,7 +108,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         assertThat(classExists("com.example.EchoProviderWorker")).isFalse()
     }
 
-    fun testNoWorkerClassIfMultipleFactories() {
+    fun testNoWorkerClassIfMultipleFactories() = runProjectTest {
         addWorkerFactoryToProject()
         myFixture.addFileToProject("com/example/Other.kt", produceEchoWorkerFactory(className = "OtherWorkerFactory"))
 
@@ -117,7 +116,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         assertThat(classExists("com.example.OtherWorker")).isFalse()
     }
 
-    fun testStaleKspOutputForOldWorkerNameIsHidden() {
+    fun testStaleKspOutputForOldWorkerNameIsHidden() = runProjectTest {
         addWorkerFactoryToProject()
         // Simulate KSP output from a previous build, before the factory was renamed (from `OldEchoWorkerFactory`)
         myFixture.addFileToProject(
@@ -143,7 +142,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testKspOutputIsShadowedBySynthesizedClass() {
+    fun testKspOutputIsShadowedBySynthesizedClass() = runProjectTest {
         addWorkerFactoryToProject()
         // Simulate stale KSP output, generated when the factory used different input / output types
         myFixture.addFileToProject(
@@ -174,7 +173,7 @@ class WorkerResolveExtensionTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testWorkerClassUpdatesWhenFactoryChanges() {
+    fun testWorkerClassUpdatesWhenFactoryChanges() = runProjectTest {
         val factoryFile = addWorkerFactoryToProject()
 
         @Language("kotlin")

@@ -11,7 +11,7 @@ import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class RouteAutoPopupTest : KobwebApplicationTestCase() {
-    private lateinit var tester: CompletionAutoPopupTester
+    private val tester by lazy { CompletionAutoPopupTester(myFixture) }
 
     // Auto-popups are scheduled asynchronously, so the tester needs to wait for them away from the UI thread
     override fun runInDispatchThread() = false
@@ -20,10 +20,8 @@ class RouteAutoPopupTest : KobwebApplicationTestCase() {
         tester.runWithAutoPopupEnabled(testRunnable)
     }
 
-    override fun setUp() {
-        super.setUp()
-        tester = CompletionAutoPopupTester(myFixture)
-
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         runInEdtAndWait {
             myFixture.addFileToProject(
                 "pages/blog/Post.kt",
@@ -62,7 +60,7 @@ class RouteAutoPopupTest : KobwebApplicationTestCase() {
 
     private val lookupStrings get() = tester.lookup?.items?.map { it.lookupString }
 
-    fun testTypingSlashShowsPopup() {
+    fun testTypingSlashShowsPopup() = runProjectTest {
         configure(produceNav("<caret>"))
 
         tester.typeWithPauses("/")
@@ -70,7 +68,7 @@ class RouteAutoPopupTest : KobwebApplicationTestCase() {
         assertThat(lookupStrings!!).containsExactly("/blog/post")
     }
 
-    fun testTypingLetterInRouteShowsPopup() {
+    fun testTypingLetterInRouteShowsPopup() = runProjectTest {
         configure(produceNav("/<caret>"))
 
         tester.typeWithPauses("bl")
@@ -78,7 +76,7 @@ class RouteAutoPopupTest : KobwebApplicationTestCase() {
         assertThat(lookupStrings!!).containsExactly("/blog/post")
     }
 
-    fun testTypingInStringsNotPassedToRouteParametersDoesNotShowPopup() {
+    fun testTypingInStringsNotPassedToRouteParametersDoesNotShowPopup() = runProjectTest {
         configure(
             """
             package $TEST_GROUP.components

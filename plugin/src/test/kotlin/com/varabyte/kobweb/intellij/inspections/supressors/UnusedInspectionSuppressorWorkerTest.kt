@@ -5,12 +5,12 @@ import com.varabyte.kobweb.intellij.test.util.configureByTextAndHighlight
 import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
 
 class UnusedInspectionSuppressorWorkerTest : KobwebWorkerTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(UnusedSymbolInspection())
     }
 
-    fun testWorkerFactoryIsNotReportedAsUnused() {
+    fun testWorkerFactoryIsNotReportedAsUnused() = runProjectTest {
         // CalculatePiWorkerFactory is not reported as unused because a synthetic worker is created for it.
         myFixture.configureByTextAndHighlight(
             "WorkerFactory.kt",
@@ -31,7 +31,7 @@ class UnusedInspectionSuppressorWorkerTest : KobwebWorkerTestCase() {
         )
     }
 
-    fun testMultipleWorkerFactoriesAreReportedAsUnused() {
+    fun testMultipleWorkerFactoriesAreReportedAsUnused() = runProjectTest {
         // Kobweb refuses to generate a worker when there are multiple factories, so nothing uses either of them
         myFixture.configureByTextAndHighlight(
             "WorkerFactories.kt",
@@ -58,7 +58,7 @@ class UnusedInspectionSuppressorWorkerTest : KobwebWorkerTestCase() {
     }
 
     // Control test, to ensure that our other tests are genuinely suppressing unused warnings
-    fun testUnusedCodeIsBeingReported() {
+    fun testUnusedCodeIsBeingReported() = runProjectTest {
         myFixture.configureByTextAndHighlight(
             "Helper.kt",
             // language=kotlin

@@ -118,7 +118,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(expectedPath))
     }
 
-    fun testMovingLayoutUpdatesRelativePath() {
+    fun testMovingLayoutUpdatesRelativePath() = runProjectTest {
         doTest(
             path = ".components.layouts.PageLayout",
             targetPackage = "$TEST_GROUP.components.site",
@@ -126,7 +126,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingLayoutUpdatesFullyQualifiedPath() {
+    fun testMovingLayoutUpdatesFullyQualifiedPath() = runProjectTest {
         doTest(
             path = "$TEST_GROUP.components.layouts.PageLayout",
             targetPackage = "$TEST_GROUP.components.site",
@@ -134,7 +134,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingLayoutOutsideGroupMakesRelativePathFullyQualified() {
+    fun testMovingLayoutOutsideGroupMakesRelativePathFullyQualified() = runProjectTest {
         // A relative path can't point outside the group
         doTest(
             path = ".components.layouts.PageLayout",
@@ -143,7 +143,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingLayoutUpdatesDefaultLayoutPath() {
+    fun testMovingLayoutUpdatesDefaultLayoutPath() = runProjectTest {
         val defaultLayout = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/DefaultLayout.kt",
             // language=kotlin
@@ -171,7 +171,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingLayoutFileUpdatesPath() {
+    fun testMovingLayoutFileUpdatesPath() = runProjectTest {
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
@@ -183,7 +183,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.site.PageLayout"))
     }
 
-    fun testMovingLayoutDirectoryUpdatesPath() {
+    fun testMovingLayoutDirectoryUpdatesPath() = runProjectTest {
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
@@ -215,7 +215,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".site.layouts.PageLayout"))
     }
 
-    fun testRenamingLayoutPackageUpdatesPath() {
+    fun testRenamingLayoutPackageUpdatesPath() = runProjectTest {
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
@@ -228,7 +228,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.site.PageLayout"))
     }
 
-    fun testRenamingParentPackageUpdatesPath() {
+    fun testRenamingParentPackageUpdatesPath() = runProjectTest {
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),

@@ -33,7 +33,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
             .map { region -> region.document.getText(region.textRange) to region.placeholderText }
     }
 
-    fun testNonAsciiCharactersInLinksAreFolded() {
+    fun testNonAsciiCharactersInLinksAreFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -56,7 +56,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testRouteValuesAreFolded() {
+    fun testRouteValuesAreFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             @file:PackageMapping("%EB%B8%94%EB%A1%9C%EA%B7%B8")
@@ -80,7 +80,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testEncodedAsciiCharactersAreNotFolded() {
+    fun testEncodedAsciiCharactersAreNotFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -103,7 +103,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testInvisibleAndInvalidCharactersAreNotFolded() {
+    fun testInvisibleAndInvalidCharactersAreNotFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -126,7 +126,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         assertThat(folds).isEmpty()
     }
 
-    fun testCharactersNextToInvisibleOnesAreStillFolded() {
+    fun testCharactersNextToInvisibleOnesAreStillFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -148,7 +148,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testCharactersMadeOfSeveralCodePointsAreKeptTogether() {
+    fun testCharactersMadeOfSeveralCodePointsAreKeptTogether() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -173,7 +173,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testFormatCharactersThatAreVisibleAreFolded() {
+    fun testFormatCharactersThatAreVisibleAreFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -192,7 +192,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         assertThat(folds).containsExactly("%D8%80" to "\u0600")
     }
 
-    fun testPrivateUseCharactersAreFolded() {
+    fun testPrivateUseCharactersAreFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -211,7 +211,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         assertThat(folds).containsExactly("%EE%80%80" to "\uE000")
     }
 
-    fun testStringsThatArentRoutesAreFolded() {
+    fun testStringsThatArentRoutesAreFolded() = runProjectTest {
         val folds = findPercentEncodedFolds(
             """
             package $TEST_GROUP.components
@@ -233,7 +233,7 @@ class PercentEncodedStringFoldingBuilderTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testFoldsCanBeLeftExpandedByDefault() {
+    fun testFoldsCanBeLeftExpandedByDefault() = runProjectTest {
         val folding = KobwebAppSettingsService.getInstance().state.folding
         folding.collapsePercentEncodedStrings = false
         try {

@@ -19,7 +19,7 @@ import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
-    override val supportsMarkdown = true
+    private fun runMarkdownTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) { test() }
 
     override fun tearDown() {
         try {
@@ -53,7 +53,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
         return provider.collectNotificationData(project, file.virtualFile)?.apply(fileEditor) as EditorNotificationPanel?
     }
 
-    fun testBannerAsksForRestartIfYamlWasJustEnabled() {
+    fun testBannerAsksForRestartIfYamlWasJustEnabled() = runMarkdownTest {
         disableYamlSupport()
         val file = myFixture.addResourceToProject(
             "markdown/About.md",
@@ -69,7 +69,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
             .isEqualTo("Restart the IDE so the Kobweb plugin can read this file's front matter.")
     }
 
-    fun testBannerIsNotShownIfYamlIsEnabled() {
+    fun testBannerIsNotShownIfYamlIsEnabled() = runMarkdownTest {
         val file = myFixture.addResourceToProject(
             "markdown/About.md",
             """
@@ -82,14 +82,14 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
         assertThat(openAndFindBanner(file)).isNull()
     }
 
-    fun testBannerIsNotShownWithoutFrontMatter() {
+    fun testBannerIsNotShownWithoutFrontMatter() = runMarkdownTest {
         disableYamlSupport()
         val file = myFixture.addResourceToProject("markdown/About.md", "# About")
 
         assertThat(openAndFindBanner(file)).isNull()
     }
 
-    fun testBannerIsNotShownOutsideOfMarkdownFolders() {
+    fun testBannerIsNotShownOutsideOfMarkdownFolders() = runMarkdownTest {
         disableYamlSupport()
         val file = myFixture.addResourceToProject(
             "docs/About.md",
@@ -103,7 +103,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
         assertThat(openAndFindBanner(file)).isNull()
     }
 
-    fun testBannerIsNotShownAfterBeingDismissed() {
+    fun testBannerIsNotShownAfterBeingDismissed() = runMarkdownTest {
         disableYamlSupport()
         val file = myFixture.addResourceToProject(
             "markdown/About.md",

@@ -20,7 +20,7 @@ class ApiRouteParamCompletionTest : KobwebFullStackTestCase() {
         return allowAnalysisOnEdt { myFixture.completeBasic() }?.map { it.lookupString }
     }
 
-    fun testDynamicSegmentsAreSuggestedInApiEndpoint() {
+    fun testDynamicSegmentsAreSuggestedInApiEndpoint() = runProjectTest {
         val suggestions = complete(
             "api/users/Post.kt",
             // language=kotlin
@@ -40,7 +40,7 @@ class ApiRouteParamCompletionTest : KobwebFullStackTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testDynamicSegmentsAreSuggestedForDynamicParamsInApiEndpoint() {
+    fun testDynamicSegmentsAreSuggestedForDynamicParamsInApiEndpoint() = runProjectTest {
         val suggestions = complete(
             "api/users/Post.kt",
             // language=kotlin
@@ -60,7 +60,7 @@ class ApiRouteParamCompletionTest : KobwebFullStackTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testNothingIsSuggestedOutsideAnApiEndpoint() {
+    fun testNothingIsSuggestedOutsideAnApiEndpoint() = runProjectTest {
         val suggestions = complete(
             "api/users/Post.kt",
             // language=kotlin

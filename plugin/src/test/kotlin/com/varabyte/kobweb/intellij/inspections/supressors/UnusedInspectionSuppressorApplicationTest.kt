@@ -8,12 +8,12 @@ import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSour
 import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
 
 class UnusedInspectionSuppressorApplicationTest : KobwebApplicationTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(UnusedSymbolInspection())
     }
 
-    fun testFunctionsCalledByGeneratedCodeAreNotReportedAsUnused() {
+    fun testFunctionsCalledByGeneratedCodeAreNotReportedAsUnused() = runProjectTest {
         // Kobweb generates code that calls functions with these annotations
         myFixture.configureByTextAndHighlight(
             "Index.kt",
@@ -52,7 +52,7 @@ class UnusedInspectionSuppressorApplicationTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testFunctionsCalledByGeneratedCodeAreStillNotReportedAfterEdits() {
+    fun testFunctionsCalledByGeneratedCodeAreStillNotReportedAfterEdits() = runProjectTest {
         myFixture.configureByTextAndHighlight(
             "Index.kt",
             // language=kotlin
@@ -77,7 +77,7 @@ class UnusedInspectionSuppressorApplicationTest : KobwebApplicationTestCase() {
     }
 
     // Control test, to ensure that our other test is genuinely suppressing unused warnings
-    fun testUnusedCodeIsBeingReported() {
+    fun testUnusedCodeIsBeingReported() = runProjectTest {
         myFixture.configureByTextAndHighlight(
             "Utils.kt",
             // language=kotlin

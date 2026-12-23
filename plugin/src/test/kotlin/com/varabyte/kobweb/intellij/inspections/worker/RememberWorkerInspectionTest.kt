@@ -1,15 +1,13 @@
 package com.varabyte.kobweb.intellij.inspections.worker
 
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
-import com.varabyte.kobweb.intellij.inspections.modifier.DanglingModifierInspection
 import com.varabyte.kobweb.intellij.quickfixes.ReplaceCalleeQuickFix
-import com.varabyte.kobweb.intellij.quickfixes.style.WrapModifierInBaseBlockQuickFix
 import com.varabyte.kobweb.intellij.test.util.configureByTextAndHighlight
 
 class RememberWorkerInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RememberWorkerInspection()
 
-    fun testUnusedModifierChainIsFlagged() {
+    fun testUnusedModifierChainIsFlagged() = runProjectTest {
         myFixture.configureByTextAndHighlight(
             "DummyWorker.kt",
             // language=kotlin

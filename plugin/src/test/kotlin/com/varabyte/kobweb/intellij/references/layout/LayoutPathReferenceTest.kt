@@ -46,7 +46,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.configureByText("Index.kt", producePageUsingLayout(layoutPath))
     }
 
-    fun testCompletingLayoutNameInsertsRelativePath() {
+    fun testCompletingLayoutNameInsertsRelativePath() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout("PageLa<caret>")
 
@@ -55,7 +55,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.layouts.PageLayout<caret>"))
     }
 
-    fun testCompletingPartiallyTypedPathReplacesWholePath() {
+    fun testCompletingPartiallyTypedPathReplacesWholePath() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.layouts.PageLa<caret>")
 
@@ -64,7 +64,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.layouts.PageLayout<caret>"))
     }
 
-    fun testCompletingPathTypedFromItsStart() {
+    fun testCompletingPathTypedFromItsStart() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.lay<caret>")
 
@@ -73,7 +73,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.layouts.PageLayout<caret>"))
     }
 
-    fun testCompletingLayoutOutsideGroupInsertsFullyQualifiedPath() {
+    fun testCompletingLayoutOutsideGroupInsertsFullyQualifiedPath() = runProjectTest {
         addLayout("org.other.layouts", "OtherLayout")
         addPageUsingLayout("OtherLa<caret>")
 
@@ -82,7 +82,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout("org.other.layouts.OtherLayout<caret>"))
     }
 
-    fun testCompletionListsAllLayouts() {
+    fun testCompletionListsAllLayouts() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addLayout("$TEST_GROUP.components.layouts", "BlogLayout")
         addLayout("org.other.layouts", "OtherLayout")
@@ -97,7 +97,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testCompletionExcludesPagesAndSelf() {
+    fun testCompletionExcludesPagesAndSelf() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addLayout("$TEST_GROUP.components.layouts", "BlogLayout")
         // A page with a layout annotation is not itself a layout
@@ -142,7 +142,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testCompletionInDefaultLayoutAnnotation() {
+    fun testCompletionInDefaultLayoutAnnotation() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
 
         myFixture.configureByText(
@@ -171,7 +171,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testNoCompletionForUnrelatedAnnotations() {
+    fun testNoCompletionForUnrelatedAnnotations() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
 
         @Language("kotlin")
@@ -190,7 +190,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         assertThat(myFixture.lookupElementStrings.orEmpty()).doesNotContain(".components.layouts.PageLayout")
     }
 
-    fun testRelativePathResolvesToLayout() {
+    fun testRelativePathResolvesToLayout() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.layouts.Page<caret>Layout")
 
@@ -199,7 +199,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         assertThat((resolved as KtNamedFunction).fqName!!.asString()).isEqualTo("$TEST_GROUP.components.layouts.PageLayout")
     }
 
-    fun testFullyQualifiedPathResolvesToLayout() {
+    fun testFullyQualifiedPathResolvesToLayout() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout("$TEST_GROUP.components.layouts.Page<caret>Layout")
 
@@ -208,14 +208,14 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         assertThat((resolved as KtNamedFunction).fqName!!.asString()).isEqualTo("$TEST_GROUP.components.layouts.PageLayout")
     }
 
-    fun testInvalidPathDoesNotResolve() {
+    fun testInvalidPathDoesNotResolve() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.layouts.Missing<caret>Layout")
 
         assertThat(myFixture.getReferenceAtCaretPositionWithAssertion().resolve()).isNull()
     }
 
-    fun testRenamingLayoutUpdatesRelativePath() {
+    fun testRenamingLayoutUpdatesRelativePath() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.layouts.Page<caret>Layout")
 
@@ -224,7 +224,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.layouts.SiteLayout"))
     }
 
-    fun testRenamingLayoutInPlaceFromItsPathUpdatesOnlyItsName() {
+    fun testRenamingLayoutInPlaceFromItsPathUpdatesOnlyItsName() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout(".components.layouts.Page<caret>Layout")
 
@@ -240,7 +240,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout(".components.layouts.SiteLayout"))
     }
 
-    fun testRenamingLayoutInPlaceUpdatesOnlyItsName() {
+    fun testRenamingLayoutInPlaceUpdatesOnlyItsName() = runProjectTest {
         // In-place renaming (i.e. what Shift+F6 does in the editor when possible) edits the references in the current
         // file live, so declare the layout and a page that uses it in the same file
         myFixture.configureByText(
@@ -293,7 +293,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRenamingLayoutUpdatesFullyQualifiedPath() {
+    fun testRenamingLayoutUpdatesFullyQualifiedPath() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addPageUsingLayout("$TEST_GROUP.components.layouts.Page<caret>Layout")
 
@@ -302,7 +302,7 @@ class LayoutPathReferenceTest : KobwebApplicationTestCase() {
         myFixture.checkResult(producePageUsingLayout("$TEST_GROUP.components.layouts.SiteLayout"))
     }
 
-    fun testRenamingLayoutUpdatesDefaultLayoutPath() {
+    fun testRenamingLayoutUpdatesDefaultLayoutPath() = runProjectTest {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.configureByText(
             "DefaultLayout.kt",

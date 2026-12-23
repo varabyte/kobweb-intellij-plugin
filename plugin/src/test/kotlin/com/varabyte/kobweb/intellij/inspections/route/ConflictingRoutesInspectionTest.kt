@@ -8,8 +8,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(ConflictingRoutesInspection())
 
         addFileToProject(
@@ -65,7 +65,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         allowAnalysisOnEdt { myFixture.checkHighlighting() }
     }
 
-    fun testPagesAtTheSameRouteAreFlagged() {
+    fun testPagesAtTheSameRouteAreFlagged() = runProjectTest {
         checkHighlighting(
             Platform.Js,
             "Company.kt",
@@ -88,7 +88,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiEndpointsAtTheSameRouteAreFlagged() {
+    fun testApiEndpointsAtTheSameRouteAreFlagged() = runProjectTest {
         checkHighlighting(
             Platform.Jvm,
             "Greeting.kt",
@@ -114,7 +114,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testStreamsAtTheSameRouteAreFlagged() {
+    fun testStreamsAtTheSameRouteAreFlagged() = runProjectTest {
         checkHighlighting(
             Platform.Jvm,
             "Talk.kt",
@@ -151,7 +151,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPagesWithDifferentDynamicSegmentsInTheSamePositionAreFlagged() {
+    fun testPagesWithDifferentDynamicSegmentsInTheSamePositionAreFlagged() = runProjectTest {
         addProfilePage()
 
         checkHighlighting(
@@ -171,7 +171,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPagesThatShareADynamicSegmentAreNotFlagged() {
+    fun testPagesThatShareADynamicSegmentAreNotFlagged() = runProjectTest {
         addProfilePage()
 
         checkHighlighting(
@@ -198,7 +198,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiEndpointsWithDifferentDynamicSegmentsInTheSamePositionAreFlagged() {
+    fun testApiEndpointsWithDifferentDynamicSegmentsInTheSamePositionAreFlagged() = runProjectTest {
         addFileToProject(
             Platform.Jvm,
             "api/users/User.kt",
@@ -231,7 +231,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testTrailingOptionalSegmentsThatAreNeverEmptyAreFlagged() {
+    fun testTrailingOptionalSegmentsThatAreNeverEmptyAreFlagged() = runProjectTest {
         addFileToProject(
             Platform.Js,
             "pages/blog/Index.kt",
@@ -272,7 +272,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPagesAtTheSameRouteAsAPublicFileAreFlagged() {
+    fun testPagesAtTheSameRouteAsAPublicFileAreFlagged() = runProjectTest {
         myFixture.addResourceToProject("public/resume", "")
         myFixture.addResourceToProject("public/blog/cat.png", "")
 

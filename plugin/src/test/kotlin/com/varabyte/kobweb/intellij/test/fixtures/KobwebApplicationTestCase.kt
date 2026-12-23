@@ -4,8 +4,8 @@ import com.varabyte.kobweb.intellij.model.KobwebProjectType
 
 /** A test case for code inside a Kobweb application module (e.g. a site). */
 abstract class KobwebApplicationTestCase : KobwebProjectTestCase(KobwebProjectType.Application) {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         // Newer versions of Kobweb have this annotation, but the version we test against doesn't. Delete this once it
         // does, but note that tests for APIs we recognize without the annotation (e.g. `Link`, `ctx.route.path`) will

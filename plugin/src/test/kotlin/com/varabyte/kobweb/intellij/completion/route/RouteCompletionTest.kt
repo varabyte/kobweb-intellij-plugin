@@ -11,10 +11,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class RouteCompletionTest : KobwebApplicationTestCase() {
-    override val supportsMarkdown = true
-
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "pages/blog/Post.kt",
@@ -88,7 +86,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         return allowAnalysisOnEdt { myFixture.completeBasic() }?.map { it.lookupString }
     }
 
-    fun testAllRoutesAreSuggestedInEmptyString() {
+    fun testAllRoutesAreSuggestedInEmptyString() = runProjectTest {
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
             "/blog/",
             "/blog/post",
@@ -96,7 +94,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testMarkdownPagesAreSuggested() {
+    fun testMarkdownPagesAreSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
         myFixture.addResourceToProject("markdown/About.md", "# About")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
@@ -107,7 +105,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testPagesKobwebRejectsAreNotSuggested() {
+    fun testPagesKobwebRejectsAreNotSuggested() = runProjectTest {
         myFixture.addFileToProject(
             "pages/About.kt",
             // language=kotlin
@@ -131,16 +129,16 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testRoutesMatchingWhatsTypedAreSuggested() {
+    fun testRoutesMatchingWhatsTypedAreSuggested() = runProjectTest {
         assertThat(complete(produceNav("/bl<caret>"))!!).containsExactly("/blog/", "/blog/post").inOrder()
     }
 
-    fun testSingleMatchIsInserted() {
+    fun testSingleMatchIsInserted() = runProjectTest {
         assertThat(complete(produceNav("/blog/po<caret>"))).isNull()
         myFixture.checkResult(produceNav("/blog/post<caret>"))
     }
 
-    fun testDynamicSegmentsAreFilledInWithTemplate() {
+    fun testDynamicSegmentsAreFilledInWithTemplate() = runProjectTest {
         TemplateManagerImpl.setTemplateTesting(testRootDisposable)
 
         assertThat(complete(produceNav("/us<caret>"))).isNull()
@@ -151,11 +149,11 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         myFixture.checkResult(produceNav("/users/bob/posts<caret>"))
     }
 
-    fun testRelativePathsAreNotCompleted() {
+    fun testRelativePathsAreNotCompleted() = runProjectTest {
         assertThat(complete(produceNav("bl<caret>")).orEmpty()).isEmpty()
     }
 
-    fun testStringsComparedWithRoutePathPropertiesAreCompleted() {
+    fun testStringsComparedWithRoutePathPropertiesAreCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -171,7 +169,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).containsExactly("/blog/", "/blog/post").inOrder()
     }
 
-    fun testStringsAssignedToRoutePathPropertiesAreCompleted() {
+    fun testStringsAssignedToRoutePathPropertiesAreCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -189,7 +187,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).containsExactly("/blog/", "/blog/post").inOrder()
     }
 
-    fun testStringsForwardedToRouteParametersAreCompleted() {
+    fun testStringsForwardedToRouteParametersAreCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -212,7 +210,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).containsExactly("/blog/", "/blog/post").inOrder()
     }
 
-    fun testStringsForwardedThroughSeveralFunctionsAreCompleted() {
+    fun testStringsForwardedThroughSeveralFunctionsAreCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -245,7 +243,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).containsExactly("/blog/", "/blog/post").inOrder()
     }
 
-    fun testStringsNotPassedToRouteParametersAreNotCompleted() {
+    fun testStringsNotPassedToRouteParametersAreNotCompleted() = runProjectTest {
         assertThat(
             complete(
                 """
@@ -259,7 +257,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).isEmpty()
     }
 
-    fun testPublicFilesAreSuggestedAfterPages() {
+    fun testPublicFilesAreSuggestedAfterPages() = runProjectTest {
         myFixture.addResourceToProject("public/blog/banner.png", "")
         myFixture.addResourceToProject("public/resume.pdf", "")
 
@@ -272,7 +270,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testPublicFilesAreNotSuggestedWhereOnlyPagesAreAllowed() {
+    fun testPublicFilesAreNotSuggestedWhereOnlyPagesAreAllowed() = runProjectTest {
         myFixture.addResourceToProject("public/resume.pdf", "")
 
         assertThat(
@@ -294,7 +292,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testPagesAreNotSuggestedWherePagesArentAllowed() {
+    fun testPagesAreNotSuggestedWherePagesArentAllowed() = runProjectTest {
         myFixture.addResourceToProject("public/blog/banner.png", "")
         myFixture.addResourceToProject("public/resume.pdf", "")
 
@@ -318,7 +316,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testFilesKobwebGeneratesAreNotSuggested() {
+    fun testFilesKobwebGeneratesAreNotSuggested() = runProjectTest {
         myFixture.addResourceToProject("public/resume.pdf", "")
         myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
 

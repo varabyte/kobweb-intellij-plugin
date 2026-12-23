@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class DynamicRouteSegmentAnnotatorTest : KobwebApplicationTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "pages/author/Post.kt",
@@ -88,14 +88,14 @@ class DynamicRouteSegmentAnnotatorTest : KobwebApplicationTestCase() {
     }
 
     private fun List<Pair<String, String>>.values() = this.map { (_, tooltip) -> tooltip }
-    fun testValuesOfDynamicSegmentsAreHighlighted() {
+    fun testValuesOfDynamicSegmentsAreHighlighted() = runProjectTest {
         assertThat(highlightLink("/author/me/post/123?sort=new").values()).containsExactly(
             "\"me\" fills the \"{author}\" segment in \"/author/{author}/post/{post}\".",
             "\"123\" fills the \"{post}\" segment in \"/author/{author}/post/{post}\".",
         ).inOrder()
     }
 
-    fun testCatchAllSegmentsHighlightEachValue() {
+    fun testCatchAllSegmentsHighlightEachValue() = runProjectTest {
         assertThat(highlightLink("/docs/guides/setup")).containsExactly(
             // Each part of the value is highlighted separately, but they all fill the same segment
             "guides" to "\"guides/setup\" fills the \"{...path}\" segment in \"/docs/{...path}\".",
@@ -103,13 +103,13 @@ class DynamicRouteSegmentAnnotatorTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testTemplateExpressionsAreNotHighlighted() {
+    fun testTemplateExpressionsAreNotHighlighted() = runProjectTest {
         assertThat(highlightLink($$"/author/$id/post/123").values()).containsExactly(
             "\"123\" fills the \"{post}\" segment in \"/author/{author}/post/{post}\".",
         )
     }
 
-    fun testCatchAllSegmentsTooltipIncludeTemplateExpressionsIfPresent() {
+    fun testCatchAllSegmentsTooltipIncludeTemplateExpressionsIfPresent() = runProjectTest {
         assertThat(highlightLink($$"/docs/$version/guides/setup")).containsExactly(
             // $version is not highlighted itself but included in the tooltip for "guides" and "setup"
             "guides" to $$"\"$version/guides/setup\" fills the \"{...path}\" segment in \"/docs/{...path}\".",
@@ -117,14 +117,14 @@ class DynamicRouteSegmentAnnotatorTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testValuesWithEscapeSequencesAreHighlighted() {
+    fun testValuesWithEscapeSequencesAreHighlighted() = runProjectTest {
         assertThat(highlightLink("/author/caf\\u00e9/post/123")).containsExactly(
             "caf\\u00e9" to "\"caf\\u00e9\" fills the \"{author}\" segment in \"/author/{author}/post/{post}\".",
             "123" to "\"123\" fills the \"{post}\" segment in \"/author/{author}/post/{post}\".",
         ).inOrder()
     }
 
-    fun testStaticRoutesHaveNothingToHighlight() {
+    fun testStaticRoutesHaveNothingToHighlight() = runProjectTest {
         assertThat(highlightLink("/about")).isEmpty()
     }
 }

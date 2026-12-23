@@ -25,8 +25,8 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
     private lateinit var helloApi: KtNamedFunction
     private lateinit var chatStream: KtProperty
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         aboutPage = addFileToProject(
             Platform.Js,
@@ -101,7 +101,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         }
     }
 
-    fun testRenamingFromPageRouteIsRefused() {
+    fun testRenamingFromPageRouteIsRefused() = runProjectTest {
         configureByText(
             Platform.Js,
             "Nav.kt",
@@ -126,7 +126,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         assertThat(aboutPage.name).isEqualTo("AboutPage")
     }
 
-    fun testRenamingFromApiPathIsRefused() {
+    fun testRenamingFromApiPathIsRefused() = runProjectTest {
         configureByText(
             Platform.Js,
             "Fetch.kt",
@@ -148,7 +148,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         assertThat(helloApi.name).isEqualTo("hello")
     }
 
-    fun testRenamingFromStreamPathIsRefused() {
+    fun testRenamingFromStreamPathIsRefused() = runProjectTest {
         configureByText(
             Platform.Js,
             "Connect.kt",
@@ -169,7 +169,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         assertThat(chatStream.name).isEqualTo("chat")
     }
 
-    fun testRenamingEndpointByItsOwnNameIsUnaffected() {
+    fun testRenamingEndpointByItsOwnNameIsUnaffected() = runProjectTest {
         // Renaming an endpoint's declaration directly (as opposed to from a path that leads to it) is a normal Kotlin
         // rename, which we shouldn't interfere with
         configureByText(
@@ -188,7 +188,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         assertThat(renameHandlerAtCaret()::class).isNotEqualTo(RouteRenameHandler::class)
     }
 
-    fun testRenamingVariableInsideRouteIsUnaffected() {
+    fun testRenamingVariableInsideRouteIsUnaffected() = runProjectTest {
         configureByText(
             Platform.Js,
             "PostLink.kt",
@@ -230,7 +230,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testRenamingVariableAtEndOfRouteIsUnaffected() {
+    fun testRenamingVariableAtEndOfRouteIsUnaffected() = runProjectTest {
         configureByText(
             Platform.Js,
             "PostLink.kt",
@@ -272,7 +272,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testRenamingFromPublicFilePathIsUnaffected() {
+    fun testRenamingFromPublicFilePathIsUnaffected() = runProjectTest {
         myFixture.addResourceToProject("public/images/cat.png", "")
 
         configureByText(

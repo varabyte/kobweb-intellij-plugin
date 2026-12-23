@@ -8,8 +8,8 @@ import com.varabyte.kobweb.intellij.quickfixes.layout.RemoveRedundantLayoutQuick
 class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = RedundantLayoutInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "components/layouts/Layouts.kt",
@@ -47,7 +47,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutMatchingDefaultIsFlagged() {
+    fun testLayoutMatchingDefaultIsFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog
@@ -72,7 +72,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutDifferentFromDefaultIsNotFlagged() {
+    fun testLayoutDifferentFromDefaultIsNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog
@@ -90,7 +90,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutWithoutDefaultIsNotFlagged() {
+    fun testLayoutWithoutDefaultIsNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages
@@ -108,7 +108,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutsAreNotFlagged() {
+    fun testLayoutsAreNotFlagged() = runProjectTest {
         // Normally, a layout would not be defined inside a pages package, but it technically can be, so we check it
         // here. A layout's own `@Layout` annotation sets its parent layout, which default layouts don't apply to
         doTest(
@@ -127,7 +127,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRedundantLayoutCanBeRemoved() {
+    fun testRedundantLayoutCanBeRemoved() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog
@@ -158,7 +158,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRemovingLastAnnotationKeepsCodeOnItsOwnLine() {
+    fun testRemovingLastAnnotationKeepsCodeOnItsOwnLine() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog
@@ -185,7 +185,7 @@ class RedundantLayoutInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testLayoutImportIsKeptWhenStillUsed() {
+    fun testLayoutImportIsKeptWhenStillUsed() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog

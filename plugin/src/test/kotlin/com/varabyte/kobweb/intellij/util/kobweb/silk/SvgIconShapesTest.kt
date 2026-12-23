@@ -26,7 +26,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testFilledPath() {
+    fun testFilledPath() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -50,7 +50,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testPathDataBuilder() {
+    fun testPathDataBuilder() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -80,7 +80,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testPathDataJoinedFromSeveralStrings() {
+    fun testPathDataJoinedFromSeveralStrings() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -107,7 +107,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testStrokesBecomeOutlines() {
+    fun testStrokesBecomeOutlines() = runProjectTest {
         // With SVG's default butt caps, the stroke ends where the line does
         myFixture.configureByText(
             "TestIcons.kt",
@@ -135,7 +135,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(3.0, 10.0, 18.0, 4.0)
     }
 
-    fun testGroupsPassPresentationAttributesToTheirElements() {
+    fun testGroupsPassPresentationAttributesToTheirElements() = runProjectTest {
         // Round caps stick out past the line's ends by half the stroke width
         myFixture.configureByText(
             "TestIcons.kt",
@@ -165,7 +165,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(1.0, 10.0, 22.0, 4.0)
     }
 
-    fun testViewBox() {
+    fun testViewBox() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -208,7 +208,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         offsetIcon.assertBounds(4.0, 4.0, 8.0, 8.0, viewBoxHeight = 16)
     }
 
-    fun testSvg() {
+    fun testSvg() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -252,7 +252,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(0.0, 0.0, 16.0, 15.61, viewBoxHeight = 16)
     }
 
-    fun testSvgWithoutViewBoxUsesItsSize() {
+    fun testSvgWithoutViewBoxUsesItsSize() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -277,7 +277,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(0.0, 0.0, 24.0, 20.0, viewBoxHeight = 20)
     }
 
-    fun testFillAndStrokeAttributes() {
+    fun testFillAndStrokeAttributes() = runProjectTest {
         // A stroked line, plus a dot that turns the stroke off and the fill back on
         myFixture.configureByText(
             "TestIcons.kt",
@@ -317,7 +317,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(3.0, 11.0, 18.0, 11.0)
     }
 
-    fun testFillRule() {
+    fun testFillRule() = runProjectTest {
         // A square with a square hole, which only even-odd filling leaves empty
         myFixture.configureByText(
             "TestIcons.kt",
@@ -345,7 +345,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testShapes() {
+    fun testShapes() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -430,7 +430,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         functions.single { it.name == "PolygonTestIcon" }.readSvgIconShape().assertBounds(3.0, 2.0, 18.0, 16.0)
     }
 
-    fun testPolygonsCloseTheirOutline() {
+    fun testPolygonsCloseTheirOutline() = runProjectTest {
         // Stroked, the polygon draws the diagonal from its last point back to its first, which the polyline doesn't
         myFixture.configureByText(
             "TestIcons.kt",
@@ -468,7 +468,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testLoopOverLiteralValues() {
+    fun testLoopOverLiteralValues() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -497,7 +497,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(0.0, 3.0, 24.0, 18.0)
     }
 
-    fun testIconThatCallsAnotherIcon() {
+    fun testIconThatCallsAnotherIcon() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -527,7 +527,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testIconWrappedInAnElement() {
+    fun testIconWrappedInAnElement() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -552,7 +552,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testElementsWrappedAroundAnIconDontCountTowardItsDelegationDepth() {
+    fun testElementsWrappedAroundAnIconDontCountTowardItsDelegationDepth() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -582,7 +582,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testIconAlongsideOtherContent() {
+    fun testIconAlongsideOtherContent() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -613,7 +613,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testFunctionWithMoreThanOneIconIsNotRead() {
+    fun testFunctionWithMoreThanOneIconIsNotRead() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -646,7 +646,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testFollowingCallsFindsAnIconInAnotherFunction() {
+    fun testFollowingCallsFindsAnIconInAnotherFunction() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -679,7 +679,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         icon.assertBounds(4.0, 4.0, 16.0, 16.0)
     }
 
-    fun testFollowingCallsToMoreThanOneIconIsNotRead() {
+    fun testFollowingCallsToMoreThanOneIconIsNotRead() = runProjectTest {
         myFixture.configureByText(
             "TestIcons.kt",
             // language=kotlin
@@ -715,7 +715,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testUnsupportedCodeFailsTheWholeIcon() {
+    fun testUnsupportedCodeFailsTheWholeIcon() = runProjectTest {
         // An `if`, even alongside elements that could be read
         myFixture.configureByText(
             "TestIcons.kt",
@@ -829,7 +829,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testSvgWithUnsupportedAttributesFails() {
+    fun testSvgWithUnsupportedAttributesFails() = runProjectTest {
         // A transform changes the shape, but isn't supported
         myFixture.configureByText(
             "TestIcons.kt",
@@ -876,7 +876,7 @@ class SvgIconShapesTest : KobwebApplicationTestCase() {
         }
     }
 
-    fun testAllKobwebIconsCanBeRead() {
+    fun testAllKobwebIconsCanBeRead() = runProjectTest {
         // Every icon Kobweb defines in code, read from the sources of the Kobweb version these tests run against
         val icons = KotlinTopLevelFunctionByPackageIndex[
             "com.varabyte.kobweb.silk.components.icons", project, GlobalSearchScope.allScope(project)

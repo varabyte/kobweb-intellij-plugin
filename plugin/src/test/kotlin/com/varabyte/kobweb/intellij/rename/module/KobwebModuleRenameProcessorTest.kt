@@ -59,7 +59,7 @@ class KobwebModuleRenameProcessorTest : BasePlatformTestCase() {
                 ProjectData(GradleConstants.SYSTEM_ID, "root", rootPath, rootPath),
             )
         }
-        project.service<KobwebProjectCacheService>().add(module, KobwebProject(dir, type, KobwebProject.Source.Local(module)))
+        project.service<KobwebProjectCacheService>().add(KobwebProject(dir, type, KobwebProject.Source.Local(module)))
     }
 
     private fun renameDir(path: String, newName: String) {

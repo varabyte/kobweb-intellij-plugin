@@ -6,7 +6,7 @@ import com.varabyte.kobweb.intellij.quickfixes.style.MovePropertyToTopLevelQuick
 class TopLevelStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = TopLevelStyleSingletonsInspection()
 
-    fun testStyleInsideFunctionIsFlagged() {
+    fun testStyleInsideFunctionIsFlagged() = runProjectTest {
         doTest(
             """
              @file:Suppress("UNUSED_VARIABLE")
@@ -29,7 +29,7 @@ class TopLevelStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStyleInsideClassIsFlagged() {
+    fun testStyleInsideClassIsFlagged() = runProjectTest {
         doTest(
             """
             @file:Suppress("UNUSED_VARIABLE")
@@ -53,7 +53,7 @@ class TopLevelStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStyleInsideNonTopLevelObjectIsFlagged() {
+    fun testStyleInsideNonTopLevelObjectIsFlagged() = runProjectTest {
         doTest(
             """
             @file:Suppress("UNUSED_VARIABLE")
@@ -81,7 +81,7 @@ class TopLevelStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStyleInsideObjectsIsNotFlagged() {
+    fun testStyleInsideObjectsIsNotFlagged() = runProjectTest {
         doTest(
             """
              @file:Suppress("UNUSED_VARIABLE")
@@ -95,7 +95,7 @@ class TopLevelStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStyleInsideCompanionObjectIsNotFlagged() {
+    fun testStyleInsideCompanionObjectIsNotFlagged() = runProjectTest {
         doTest(
             """
              @file:Suppress("UNUSED_VARIABLE")

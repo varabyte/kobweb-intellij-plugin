@@ -14,8 +14,8 @@ import kotlin.reflect.KClass
 
 /** Tests for [RedundantRouteInspection] on the routes of API endpoints and streams. */
 class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         myFixture.enableInspections(RedundantRouteInspection())
     }
 
@@ -40,7 +40,7 @@ class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
         myFixture.checkResult(expected)
     }
 
-    fun testApiRouteOverrideMatchingDefaultIsRemoved() {
+    fun testApiRouteOverrideMatchingDefaultIsRemoved() = runProjectTest {
         checkHighlighting(
             "api/Hello.kt",
             """
@@ -70,7 +70,7 @@ class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiDynamicSegmentNamedAfterFileCanBeShortened() {
+    fun testApiDynamicSegmentNamedAfterFileCanBeShortened() = runProjectTest {
         checkHighlighting(
             "api/users/User.kt",
             """
@@ -100,7 +100,7 @@ class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testApiRouteOverridesThatChangeTheRouteAreNotFlagged() {
+    fun testApiRouteOverridesThatChangeTheRouteAreNotFlagged() = runProjectTest {
         checkHighlighting(
             "api/Hello.kt",
             """
@@ -120,7 +120,7 @@ class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testRedundantStreamRouteOverrideIsRemoved() {
+    fun testRedundantStreamRouteOverrideIsRemoved() = runProjectTest {
         checkHighlighting(
             "api/Chat.kt",
             """
@@ -149,7 +149,7 @@ class RedundantRouteInspectionApiTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testRedundantApiPackageMappingIsRemoved() {
+    fun testRedundantApiPackageMappingIsRemoved() = runProjectTest {
         checkHighlighting(
             "api/users/PackageMapping.kt",
             """

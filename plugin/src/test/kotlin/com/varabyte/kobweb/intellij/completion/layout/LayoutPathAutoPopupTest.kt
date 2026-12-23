@@ -9,18 +9,13 @@ import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
-    private lateinit var tester: CompletionAutoPopupTester
+    private val tester by lazy { CompletionAutoPopupTester(myFixture) }
 
     // Auto-popups are scheduled asynchronously, so the tester needs to wait for them away from the UI thread
     override fun runInDispatchThread() = false
 
     override fun runTestRunnable(testRunnable: ThrowableRunnable<Throwable>) {
         tester.runWithAutoPopupEnabled(testRunnable)
-    }
-
-    override fun setUp() {
-        super.setUp()
-        tester = CompletionAutoPopupTester(myFixture)
     }
 
     private fun addLayout(name: String) {
@@ -60,7 +55,7 @@ class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
 
     private val lookupStrings get() = tester.lookup?.items?.map { it.lookupString }
 
-    fun testTypingLetterInLayoutPathShowsPopup() {
+    fun testTypingLetterInLayoutPathShowsPopup() = runProjectTest {
         addLayout("BlogLayout")
         addLayout("BlogPostLayout")
         configure(producePage("<caret>"))
@@ -73,7 +68,7 @@ class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testTypingRelativePathShowsPopup() {
+    fun testTypingRelativePathShowsPopup() = runProjectTest {
         addLayout("BlogLayout")
         addLayout("BlogPostLayout")
         configure(producePage("<caret>"))
@@ -86,7 +81,7 @@ class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testTypingInOtherStringsDoesNotShowPopup() {
+    fun testTypingInOtherStringsDoesNotShowPopup() = runProjectTest {
         addLayout("BlogLayout")
         configure(
             """

@@ -11,7 +11,7 @@ import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
 
 class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
-    private lateinit var tester: CompletionAutoPopupTester
+    private val tester by lazy { CompletionAutoPopupTester(myFixture) }
 
     // Auto-popups are scheduled asynchronously, so the tester needs to wait for them away from the UI thread
     override fun runInDispatchThread() = false
@@ -20,10 +20,8 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
         tester.runWithAutoPopupEnabled(testRunnable)
     }
 
-    override fun setUp() {
-        super.setUp()
-        tester = CompletionAutoPopupTester(myFixture)
-
+    override fun onProjectCreated() {
+        super.onProjectCreated()
         runInEdtAndWait {
             addFileToProject(
                 Platform.Jvm,
@@ -62,7 +60,7 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
 
     private val lookupStrings get() = tester.lookup?.items?.map { it.lookupString }
 
-    fun testTypingInApiPathShowsPopup() {
+    fun testTypingInApiPathShowsPopup() = runProjectTest {
         configure(
             """
             package $TEST_GROUP.components
@@ -81,7 +79,7 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
         assertThat(lookupStrings!!).containsExactly("hello")
     }
 
-    fun testTypingInApiStreamPathShowsPopup() {
+    fun testTypingInApiStreamPathShowsPopup() = runProjectTest {
         configure(
             """
             package $TEST_GROUP.components
@@ -97,7 +95,7 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
         assertThat(lookupStrings!!).containsExactly("chat")
     }
 
-    fun testTypingInParameterAnnotatedWithApiPathShowsPopup() {
+    fun testTypingInParameterAnnotatedWithApiPathShowsPopup() = runProjectTest {
         runInEdtAndWait {
             // `@ApiPath` is newer than the version of Kobweb these tests use
             addFileToProject(
@@ -130,7 +128,7 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
         assertThat(lookupStrings!!).containsExactly("hello")
     }
 
-    fun testTypingInStringsPassedToSameNamedFunctionsDoesNotShowPopup() {
+    fun testTypingInStringsPassedToSameNamedFunctionsDoesNotShowPopup() = runProjectTest {
         // Named like `ApiFetcher.get`, but doesn't take an API path
         configure(
             """
@@ -147,7 +145,7 @@ class ApiPathAutoPopupTest : KobwebFullStackTestCase() {
         assertThat(lookupStrings).isNull()
     }
 
-    fun testTypingInOtherStringsDoesNotShowPopup() {
+    fun testTypingInOtherStringsDoesNotShowPopup() = runProjectTest {
         configure(
             """
             package $TEST_GROUP.components

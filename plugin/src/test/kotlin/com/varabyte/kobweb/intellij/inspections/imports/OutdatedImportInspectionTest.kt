@@ -10,8 +10,8 @@ import com.varabyte.kobweb.intellij.util.kobweb.imports.ImportMigrations
 class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = OutdatedImportInspection()
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         ImportMigrationService.instance.useMigrationsForTests(
             ImportMigrations.parse(
@@ -64,7 +64,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testMovedImportsAreFlagged() {
+    fun testMovedImportsAreFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -95,7 +95,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testAliasesAreKept() {
+    fun testAliasesAreKept() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -120,7 +120,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testExistingNewImportIsNotDuplicated() {
+    fun testExistingNewImportIsNotDuplicated() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -146,7 +146,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testFallsBackToTheNewestTargetThatExists() {
+    fun testFallsBackToTheNewestTargetThatExists() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -171,7 +171,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testImportsWithUsagesThatWouldBreakAreNotFlagged() {
+    fun testImportsWithUsagesThatWouldBreakAreNotFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -186,7 +186,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testImportsWithOnlyMovedUsagesAreFlagged() {
+    fun testImportsWithOnlyMovedUsagesAreFlagged() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP
@@ -200,7 +200,7 @@ class OutdatedImportInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testStarImportsAreIgnored() {
+    fun testStarImportsAreIgnored() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP

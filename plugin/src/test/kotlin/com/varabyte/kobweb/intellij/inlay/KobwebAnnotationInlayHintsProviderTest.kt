@@ -21,8 +21,8 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         doTest(code, enabledOptions = setOf(KobwebAnnotationInlayHintsProvider.DEFAULT_LAYOUT_OPTION))
     }
 
-    override fun setUp() {
-        super.setUp()
+    override fun onProjectCreated() {
+        super.onProjectCreated()
 
         myFixture.addFileToProject(
             "components/layouts/Layouts.kt",
@@ -72,7 +72,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testPageShowsDefaultLayout() {
+    fun testPageShowsDefaultLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.about
@@ -89,7 +89,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintWhenOptionIsDisabled() {
+    fun testNoHintWhenOptionIsDisabled() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.about
@@ -106,7 +106,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testClosestDefaultLayoutWins() {
+    fun testClosestDefaultLayoutWins() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.blog.posts
@@ -123,7 +123,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testDefaultLayoutsMatchWholePackageNames() {
+    fun testDefaultLayoutsMatchWholePackageNames() = runProjectTest {
         // A default layout set in "pages.blog" shouldn't apply to "pages.blogging"
         doTest(
             """
@@ -141,7 +141,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testHintIsShownInlineWhenPageAnnotationSharesItsLine() {
+    fun testHintIsShownInlineWhenPageAnnotationSharesItsLine() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.about
@@ -156,7 +156,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintForPagesThatChooseTheirOwnLayout() {
+    fun testNoHintForPagesThatChooseTheirOwnLayout() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.about
@@ -181,7 +181,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testNoHintForFunctionsThatAreNotPages() {
+    fun testNoHintForFunctionsThatAreNotPages() = runProjectTest {
         doTest(
             """
             package $TEST_GROUP.pages.about
@@ -195,7 +195,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testDefaultLayoutsOutsidePagesPackageAreIgnored() {
+    fun testDefaultLayoutsOutsidePagesPackageAreIgnored() = runProjectTest {
         // Kobweb ignores these
         myFixture.addFileToProject(
             "other/DefaultLayout.kt",
@@ -233,7 +233,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         assertNull(page.findDefaultLayout())
     }
 
-    fun testOptingOutAddsNoLayoutAfterPage() {
+    fun testOptingOutAddsNoLayoutAfterPage() = runProjectTest {
         optOut(
             """
             package $TEST_GROUP.pages.about
@@ -262,7 +262,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testOptingOutFollowsCodeStyle() {
+    fun testOptingOutFollowsCodeStyle() = runProjectTest {
         // The IDE reformats the code we add, and Kotlin's default code style puts each function annotation on its own
         // line
         optOut(
@@ -292,7 +292,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         )
     }
 
-    fun testChoosingDifferentLayoutAddsLayoutAfterPage() {
+    fun testChoosingDifferentLayoutAddsLayoutAfterPage() = runProjectTest {
         myFixture.configureByText(
             "InlayTest.kt",
             """

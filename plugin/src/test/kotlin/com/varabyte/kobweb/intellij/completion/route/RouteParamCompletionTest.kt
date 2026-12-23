@@ -20,7 +20,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         return allowAnalysisOnEdt { myFixture.completeBasic() }?.map { it.lookupString }
     }
 
-    fun testDynamicSegmentsAreSuggestedInRouteOrder() {
+    fun testDynamicSegmentsAreSuggestedInRouteOrder() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -42,7 +42,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testInferredSegmentNameIsSuggested() {
+    fun testInferredSegmentNameIsSuggested() = runProjectTest {
         val suggestions = complete(
             "PostId.kt",
             // language=kotlin
@@ -64,7 +64,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post-id").inOrder()
     }
 
-    fun testOptionalCatchAllSegmentIsSuggestedByName() {
+    fun testOptionalCatchAllSegmentIsSuggestedByName() = runProjectTest {
         val suggestions = complete(
             "Docs.kt",
             // language=kotlin
@@ -86,7 +86,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("version", "rest").inOrder()
     }
 
-    fun testPrefixFiltersSuggestions() {
+    fun testPrefixFiltersSuggestions() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -124,7 +124,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testDynamicParamsAndMapFunctionsAreSupported() {
+    fun testDynamicParamsAndMapFunctionsAreSupported() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -146,7 +146,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testInCheckIsSupported() {
+    fun testInCheckIsSupported() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -168,7 +168,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testInitRouteUsesThePageInTheSameFile() {
+    fun testInitRouteUsesThePageInTheSameFile() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -195,7 +195,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly("user", "post").inOrder()
     }
 
-    fun testNothingIsSuggestedOutsideAPage() {
+    fun testNothingIsSuggestedOutsideAPage() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin
@@ -222,7 +222,7 @@ class RouteParamCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions.orEmpty()).containsNoneIn(listOf("user", "post"))
     }
 
-    fun testOtherMapsNamedParamsGetNoSuggestions() {
+    fun testOtherMapsNamedParamsGetNoSuggestions() = runProjectTest {
         val suggestions = complete(
             "Post.kt",
             // language=kotlin

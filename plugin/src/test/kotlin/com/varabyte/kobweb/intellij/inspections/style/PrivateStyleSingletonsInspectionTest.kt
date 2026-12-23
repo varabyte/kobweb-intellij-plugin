@@ -8,7 +8,7 @@ import com.varabyte.kobweb.intellij.quickfixes.MakePublicQuickFix
 class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = PrivateStyleSingletonsInspection()
 
-    fun testUnderscorePrefixedStyleIsNotFlagged() {
+    fun testUnderscorePrefixedStyleIsNotFlagged() = runProjectTest {
         doTest(
             """
                  import com.varabyte.kobweb.silk.style.CssStyle
@@ -17,7 +17,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testSuppressedStyleIsNotFlagged() {
+    fun testSuppressedStyleIsNotFlagged() = runProjectTest {
         doTest(
             """
                  import com.varabyte.kobweb.silk.style.CssStyle
@@ -27,7 +27,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testPrivateStyleIsFlaggedAndCanBeMadePublic() {
+    fun testPrivateStyleIsFlaggedAndCanBeMadePublic() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.CssStyle
@@ -42,7 +42,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-    fun testPrivateStyleIsFlaggedAndCanBePrefixedWithAnUnderscores() {
+    fun testPrivateStyleIsFlaggedAndCanBePrefixedWithAnUnderscores() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.CssStyle
@@ -57,7 +57,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-    fun testPrivateStyleIsFlaggedAndCanBeSuppressed() {
+    fun testPrivateStyleIsFlaggedAndCanBeSuppressed() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.CssStyle
@@ -73,7 +73,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testPrivateVariantIsFlagged() {
+     fun testPrivateVariantIsFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.*
@@ -84,7 +84,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testUnderscorePrefixedVariantIsNotFlagged() {
+     fun testUnderscorePrefixedVariantIsNotFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.*
@@ -95,7 +95,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testSuppressedVariantIsNotFlagged() {
+     fun testSuppressedVariantIsNotFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.*
@@ -107,7 +107,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testPrivateKeyframesIsFlagged() {
+     fun testPrivateKeyframesIsFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.animation.Keyframes
@@ -116,7 +116,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testUnderscorePrefixedKeyframesIsNotFlagged() {
+     fun testUnderscorePrefixedKeyframesIsNotFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.animation.Keyframes
@@ -125,7 +125,7 @@ class PrivateStyleSingletonsInspectionTest : KobwebInspectionTestBase() {
          )
      }
 
-     fun testSuppressedKeyframesIsNotFlagged() {
+     fun testSuppressedKeyframesIsNotFlagged() = runProjectTest {
          doTest(
              """
              import com.varabyte.kobweb.silk.style.animation.Keyframes

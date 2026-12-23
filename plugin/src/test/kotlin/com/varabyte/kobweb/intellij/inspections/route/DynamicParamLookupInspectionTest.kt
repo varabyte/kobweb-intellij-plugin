@@ -8,7 +8,7 @@ import com.varabyte.kobweb.intellij.quickfixes.route.ReplaceWithDynamicParamGetV
 class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = DynamicParamLookupInspection()
 
-    fun testDynamicParamsLookupsOfKnownKeysAreFlagged() {
+    fun testDynamicParamsLookupsOfKnownKeysAreFlagged() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -33,7 +33,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testParamsLookupsOfKnownKeysAreFlagged() {
+    fun testParamsLookupsOfKnownKeysAreFlagged() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -56,7 +56,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testUnknownKeysAreNotFlagged() {
+    fun testUnknownKeysAreNotFlagged() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -79,7 +79,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testOptionalCatchAllSegmentIsFlagged() {
+    fun testOptionalCatchAllSegmentIsFlagged() = runProjectTest {
         // Kobweb fills an optional catch-all segment with "" when it matches nothing, so the key is still always there
         doTest(
             "Games.kt",
@@ -99,7 +99,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testIndexedLookupCanBeReplacedWithGetValue() {
+    fun testIndexedLookupCanBeReplacedWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -133,7 +133,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testGetCallCanBeReplacedWithGetValue() {
+    fun testGetCallCanBeReplacedWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -167,7 +167,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testElvisDefaultIsRemovedWhenReplacingWithGetValue() {
+    fun testElvisDefaultIsRemovedWhenReplacingWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -201,7 +201,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testGetOrElseCanBeReplacedWithGetValue() {
+    fun testGetOrElseCanBeReplacedWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -235,7 +235,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testParamsLookupCanBeReplacedWithDynamicParamsGetValue() {
+    fun testParamsLookupCanBeReplacedWithDynamicParamsGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """
@@ -269,7 +269,7 @@ class DynamicParamLookupInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testNullableVarTypeIsKeptWhenReplacingWithGetValue() {
+    fun testNullableVarTypeIsKeptWhenReplacingWithGetValue() = runProjectTest {
         doTest(
             "Post.kt",
             """

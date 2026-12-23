@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 class AttributeModifierInStyleSheetBlockInspectionTest : KobwebInspectionTestBase() {
     override fun produceInspection() = AttributeModifierInStyleSheetBlockInspection()
 
-    fun testAttributeModifiersInStylesGetHighlighted() {
+    fun testAttributeModifiersInStylesGetHighlighted() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -40,7 +40,7 @@ class AttributeModifierInStyleSheetBlockInspectionTest : KobwebInspectionTestBas
         )
     }
 
-    fun testCanApplyMoveToExtraModifierQuickFix() {
+    fun testCanApplyMoveToExtraModifierQuickFix() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -72,7 +72,7 @@ class AttributeModifierInStyleSheetBlockInspectionTest : KobwebInspectionTestBas
         )
     }
 
-    fun testMoveToExtraModifierQuickFixWithEmptyArgumentList() {
+    fun testMoveToExtraModifierQuickFixWithEmptyArgumentList() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -103,7 +103,7 @@ class AttributeModifierInStyleSheetBlockInspectionTest : KobwebInspectionTestBas
         )
     }
 
-    fun testCanDeleteAttributeModifiersQuickFix() {
+    fun testCanDeleteAttributeModifiersQuickFix() = runProjectTest {
         doTest(
             """
             import com.varabyte.kobweb.compose.ui.*
@@ -136,7 +136,7 @@ class AttributeModifierInStyleSheetBlockInspectionTest : KobwebInspectionTestBas
     }
 
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testMessageShowsSuggestedFixContainingHtmlCharacters() {
+    fun testMessageShowsSuggestedFixContainingHtmlCharacters() = runProjectTest {
         myFixture.enableInspections(produceInspection())
         myFixture.configureByText(
             "KobwebInspectionTest.kt",

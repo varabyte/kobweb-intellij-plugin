@@ -44,7 +44,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         myFixture.checkResultAndHighlight(after)
     }
 
-    fun testExtractConciseCssStyle() {
+    fun testExtractConciseCssStyle() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -85,7 +85,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractExpandedCssStyle() {
+    fun testExtractExpandedCssStyle() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false) },
             // Before
@@ -127,7 +127,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testTopLevelStyleValuesCanBeExtracted() {
+    fun testTopLevelStyleValuesCanBeExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -178,7 +178,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
     // was fine, but locally defined values would confuse the extraction flow, causing it to declare an unnecessary
     // style variable. Ironically, this meant Kobweb development (which happens in a `playground` project which uses
     // includeBuild on Kobweb, so all of its libraries were treated as source) broke regularly.
-    fun testCompanionValuesFromSourceCanBeExtracted() {
+    fun testCompanionValuesFromSourceCanBeExtracted() = runProjectTest {
         myFixture.addFileToProject(
             "Palette.kt",
             // language=kotlin
@@ -227,7 +227,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractStylesWithLocalBounds() {
+    fun testExtractStylesWithLocalBounds() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false) },
             // Before
@@ -282,7 +282,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testDeterminingLocallyBoundParametersAppliesToClassMembers() {
+    fun testDeterminingLocallyBoundParametersAppliesToClassMembers() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false) },
             // Before
@@ -357,7 +357,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
     }
 
 
-    fun testExtractAttributes() {
+    fun testExtractAttributes() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false, extractAttributes = true) },
             // Before
@@ -395,7 +395,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testLeaveAttributesInline() {
+    fun testLeaveAttributesInline() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false, extractAttributes = false) },
             // Before
@@ -435,7 +435,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testAttributesExtractedOnlyIfPossible() {
+    fun testAttributesExtractedOnlyIfPossible() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = false, extractAttributes = true) },
             // Before,
@@ -475,7 +475,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testAttributesWithComposableValuesAreExtracted() {
+    fun testAttributesWithComposableValuesAreExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true, extractAttributes = true) },
             // Before
@@ -527,7 +527,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
 
     // A modifier the plugin can't trace to `styleModifier` or `attrsModifier` has an unknown type, so the wizard can't
     // tell where it belongs and leaves it at the call site
-    fun testModifiersOfUnknownTypeAreNotExtracted() {
+    fun testModifiersOfUnknownTypeAreNotExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true, extractAttributes = true) },
             // Before
@@ -568,7 +568,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractModifierWithDefaultValues() {
+    fun testExtractModifierWithDefaultValues() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -614,7 +614,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractModifierWithVarArgValues() {
+    fun testExtractModifierWithVarArgValues() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -649,7 +649,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testLocallyBoundVarargStyleModifierCannotBeExtracted() {
+    fun testLocallyBoundVarargStyleModifierCannotBeExtracted() = runProjectTest {
         // NOTE: We might someday decide to support non-spread vararg parameters, as in:
         // ```
         // // Before
@@ -716,7 +716,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testComposableValuesCannotBeExtracted() {
+    fun testComposableValuesCannotBeExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -775,7 +775,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testColorModeReferencesConvertedToStyleBlockColorModeProperty() {
+    fun testColorModeReferencesConvertedToStyleBlockColorModeProperty() = runProjectTest {
         // There are four ways to reference ColorMode inside a modifier chain while inside a composable context...
         // 1) Directly (ColorMode.current)
         // 2) By state value (ColorMode.currentState.value)
@@ -842,7 +842,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
     }
 
     // We need to be careful that we aren't too aggressive in converting colormode variables into `colorMode`.
-    fun testColorModeVariableMayStillNeedToBeSetByStyleVariable() {
+    fun testColorModeVariableMayStillNeedToBeSetByStyleVariable() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -914,7 +914,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
 
     // `colorMode` only exists inside the style block, so values set at the call site must keep their ColorMode
     // references as written
-    fun testColorModeReferencesAreKeptInStyleVariableValues() {
+    fun testColorModeReferencesAreKeptInStyleVariableValues() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -960,7 +960,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
     }
 
     // `colorMode` doesn't exist in `extraModifier`, so attribute modifiers that use a local ColorMode stay inline
-    fun testAttributesThatReferenceLocalColorModeAreNotExtracted() {
+    fun testAttributesThatReferenceLocalColorModeAreNotExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true, extractAttributes = true) },
             // Before
@@ -1001,7 +1001,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testUnrelatedMutableStateValueIsNotColorMode() {
+    fun testUnrelatedMutableStateValueIsNotColorMode() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -1054,7 +1054,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractionBringsCommentsAlong() {
+    fun testExtractionBringsCommentsAlong() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -1105,7 +1105,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractionBringsCommentsAlong_OverheadCommentForcesNewlineAboveSingleModifierCase() {
+    fun testExtractionBringsCommentsAlong_OverheadCommentForcesNewlineAboveSingleModifierCase() = runProjectTest {
         // Normally, extract CSS style logic for single modifiers uses a one-liner concise syntax, but if we have an
         // overhead comment, it forces the less concise syntax so it has a place to add the comment.
 
@@ -1149,7 +1149,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractionMovesCommentsForAttributeModifiers() {
+    fun testExtractionMovesCommentsForAttributeModifiers() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true, extractAttributes = true) },
             // Before
@@ -1196,7 +1196,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExtractionDoesNotDeleteFinalTrailingCommentIfAssociatedModifierIsNotExtracted() {
+    fun testExtractionDoesNotDeleteFinalTrailingCommentIfAssociatedModifierIsNotExtracted() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -1238,7 +1238,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
     }
 
     // Kotlin imports system classes by default, so we don't need to manually add imports for those cases
-    fun testDefaultImportsAreNotAdded() {
+    fun testDefaultImportsAreNotAdded() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -1279,7 +1279,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
 
     // Kobweb's StyleVariables can only hold CSS property values, numbers, and strings, so a locally bound value of any
     // other type has to stay at the call site
-    fun testStyleModifiersWithValuesAStyleVariableCannotHoldAreNotExtracted() {
+    fun testStyleModifiersWithValuesAStyleVariableCannotHoldAreNotExtracted() = runProjectTest {
         myFixture.addFileToProject(
             "Highlighted.kt",
             """
@@ -1328,7 +1328,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRepeatedModifiersGetUniqueStyleVariableNames() {
+    fun testRepeatedModifiersGetUniqueStyleVariableNames() = runProjectTest {
         doTest(
             produceResult = { createResult("MyStyle", useConciseSyntax = true) },
             // Before
@@ -1382,7 +1382,7 @@ class ExtractCssStyleWizardResultTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testCallsAfterTheModifierChainEndsAreKept() {
+    fun testCallsAfterTheModifierChainEndsAreKept() = runProjectTest {
         myFixture.addFileToProject(
             "Describe.kt",
             """
