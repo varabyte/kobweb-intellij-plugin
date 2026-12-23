@@ -30,7 +30,6 @@ interface KobwebModel : Serializable {
         const val DEFAULT_PAGES_PACKAGE = ".pages"
         const val DEFAULT_API_PACKAGE = ".api"
         const val DEFAULT_PUBLIC_PATH = "public"
-        const val DEFAULT_MARKDOWN_PATH = "markdown"
     }
 
     val projectType: KobwebProjectType
@@ -99,11 +98,23 @@ data class WorkerBlock(
 /**
  * A subset of the `kobweb.markdown` extension from the upstream Kobweb Markdown Gradle plugin.
  *
- * @property markdownPath The folder inside the project's resources that holds Markdown files (e.g. "markdown").
- * @property defaultPackage The package that Kotlin code generated from Markdown files goes under (e.g. ".pages").
- *   Like other Kobweb packages, this may start with a leading period, in which case it is relative to the group.
+ * @property folders All folders that Kobweb looks for Markdown files in. Besides the default one in the project's
+ *   resources, these include any that users add themselves, as well as ones that only exist after a build because their
+ *   files are generated.
  */
 data class MarkdownBlock(
-    val markdownPath: String? = null,
-    val defaultPackage: String? = null,
+    val folders: List<MarkdownFolder> = emptyList(),
+) : Serializable
+
+/**
+ * A folder that Kobweb looks for Markdown files in.
+ *
+ * @property url The folder's location, as a URL that IntelliJ's virtual file system understands. For example,
+ *   "file:///path/to/site/src/jsMain/resources/markdown".
+ * @property targetPackage The package that Kotlin code generated from this folder's files goes under (e.g. ".pages").
+ *   Like other Kobweb packages, this may start with a leading period, in which case it is relative to the group.
+ */
+data class MarkdownFolder(
+    val url: String,
+    val targetPackage: String,
 ) : Serializable

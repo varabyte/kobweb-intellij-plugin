@@ -6,7 +6,6 @@ import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.util.parentOfType
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
-import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -18,6 +17,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 
 class RouteReferenceTest : KobwebApplicationTestCase() {
+    override val supportsMarkdown = true
+
     private lateinit var blogPostPage: KtNamedFunction
 
     override fun setUp() {
@@ -225,7 +226,6 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
 
     @OptIn(KaAllowAnalysisOnEdt::class)
     fun testLinkLeadsToMarkdownPage() {
-        registerKobwebProject(markdown = MarkdownBlock())
         val aboutFile = myFixture.addResourceToProject("markdown/About.md", "# About")
 
         myFixture.configureByText(

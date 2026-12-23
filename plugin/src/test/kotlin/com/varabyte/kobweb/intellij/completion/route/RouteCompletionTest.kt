@@ -3,7 +3,6 @@
 package com.varabyte.kobweb.intellij.completion.route
 
 import com.intellij.codeInsight.template.impl.TemplateManagerImpl
-import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -12,6 +11,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 
 class RouteCompletionTest : KobwebApplicationTestCase() {
+    override val supportsMarkdown = true
+
     override fun setUp() {
         super.setUp()
 
@@ -96,7 +97,6 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownPagesAreSuggested() {
-        registerKobwebProject(markdown = MarkdownBlock())
         myFixture.addResourceToProject("markdown/About.md", "# About")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(

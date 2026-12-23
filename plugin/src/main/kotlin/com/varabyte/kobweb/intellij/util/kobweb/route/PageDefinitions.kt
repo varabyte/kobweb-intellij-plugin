@@ -10,6 +10,7 @@ import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiModificationTracker
 import com.varabyte.kobweb.intellij.util.kobweb.layout.PAGE_FQN
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.collectMarkdownPages
+import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.readKobwebFrontendMetadata
 import com.varabyte.kobweb.intellij.util.psi.isAnnotationOfType
 import org.jetbrains.kotlin.idea.base.util.module
@@ -34,10 +35,11 @@ class PageDefinition(
 
 private fun Module.collectPages(): List<PageDefinition> {
     // Kobweb includes the pages of any Kobweb modules this one depends on (e.g. a library in the same project)
-    val markdownPages = buildList {
+    val modules = buildList {
         OrderEnumerator.orderEntries(this@collectPages).recursively().withoutSdk().withoutLibraries().productionOnly()
-            .forEachModule { module -> addAll(module.collectMarkdownPages()); true }
+            .forEachModule { module -> add(module); true }
     }
+    val markdownPages = modules.distinctBy { it.findKobwebProject() }.flatMap { it.collectMarkdownPages() }
     val sourcePages = KotlinAnnotationsIndex[PAGE_FQN.shortName().asString(), project, moduleWithDependenciesScope]
         .asSequence()
         .filter { entry -> entry.isAnnotationOfType(PAGE_FQN) }

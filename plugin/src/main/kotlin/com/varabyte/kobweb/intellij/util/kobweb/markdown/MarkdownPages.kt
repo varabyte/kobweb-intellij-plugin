@@ -1,36 +1,35 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
 import com.intellij.openapi.module.Module
-import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.PsiManager
-import com.varabyte.kobweb.intellij.model.KobwebModel
+import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
-import com.varabyte.kobweb.intellij.util.kobweb.project.qualifiedMarkdownPackage
+import com.varabyte.kobweb.intellij.util.kobweb.project.findQualifiedMarkdownPackage
 import com.varabyte.kobweb.intellij.util.kobweb.project.qualifiedPagesPackage
 import com.varabyte.kobweb.intellij.util.kobweb.route.PageDefinition
 import com.varabyte.kobweb.intellij.util.kobweb.route.PageRouteResolver
-import org.jetbrains.jps.model.java.JavaResourceRootType
-import org.jetbrains.kotlin.config.ResourceKotlinRootType
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.isSubpackageOf
 
+private fun MarkdownFolder.findDirectory(): VirtualFile? {
+    return VirtualFileManager.getInstance().findFileByUrl(url)?.takeIf { it.isDirectory }
+}
+
 /**
- * Returns the folders in this module that Kobweb looks for Markdown files in, e.g. `src/jsMain/resources/markdown`.
+ * Returns the folders that Kobweb looks for this module's Markdown files in, e.g. `src/jsMain/resources/markdown`.
+ *
+ * Folders that don't exist are left out, e.g. those with generated files before the first build.
  *
  * This is empty if the module doesn't apply Kobweb's Markdown plugin.
  */
 fun Module.findMarkdownFolders(): List<VirtualFile> {
-    val markdown = findKobwebProject()?.markdown ?: return emptyList()
-    val markdownPath = (markdown.markdownPath ?: KobwebModel.DEFAULT_MARKDOWN_PATH).trim('/')
-    // Kotlin multiplatform modules mark their resources with Kotlin's own root type
-    return ModuleRootManager.getInstance(this)
-        .getSourceRoots(setOf(JavaResourceRootType.RESOURCE, ResourceKotlinRootType))
-        .mapNotNull { root -> root.findFileByRelativePath(markdownPath)?.takeIf { it.isDirectory } }
+    return findKobwebProject()?.markdown?.folders.orEmpty().mapNotNull { it.findDirectory() }
 }
 
 /**
@@ -43,14 +42,16 @@ fun Module.findMarkdownFolders(): List<VirtualFile> {
 fun Module.collectMarkdownPages(): List<PageDefinition> {
     val kobwebProject = findKobwebProject() ?: return emptyList()
     val pagesPackage = kobwebProject.qualifiedPagesPackage ?: return emptyList()
-    val markdownPackage = kobwebProject.qualifiedMarkdownPackage ?: return emptyList()
     val psiManager = PsiManager.getInstance(project)
 
-    return findMarkdownFolders().flatMap { folder ->
+    return kobwebProject.markdown?.folders.orEmpty().flatMap { folder ->
+        val directory = folder.findDirectory() ?: return@flatMap emptyList()
+        val markdownPackage = kobwebProject.findQualifiedMarkdownPackage(folder) ?: return@flatMap emptyList()
         buildList {
-            VfsUtilCore.iterateChildrenRecursively(folder, null) { file ->
+            // Walk the files directly, as IntelliJ doesn't index generated ones (they're usually in an excluded folder)
+            VfsUtilCore.iterateChildrenRecursively(directory, null) { file ->
                 if (!file.isDirectory && file.extension == "md") {
-                    val page = file.toPageDefinition(folder, markdownPackage, pagesPackage, psiManager)
+                    val page = file.toPageDefinition(directory, markdownPackage, pagesPackage, psiManager)
                     if (page != null) add(page)
                 }
                 true

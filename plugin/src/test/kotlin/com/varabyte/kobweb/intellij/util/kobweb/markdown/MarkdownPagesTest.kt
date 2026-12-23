@@ -3,10 +3,14 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
 import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
+import com.intellij.testFramework.PsiTestUtil
+import com.intellij.testFramework.VfsTestUtil
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
+import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.util.kobweb.route.findPages
 import com.varabyte.truthish.*
@@ -71,26 +75,81 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
         assertThat(myFixture.findPages()).isEmpty()
     }
 
-    fun testCustomMarkdownPathIsUsed() {
-        registerKobwebProject(markdown = MarkdownBlock(markdownPath = "docs"))
+    fun testMarkdownFilesOutsideOfMarkdownFoldersAreNotPages() {
+        val folder = myFixture.findOrCreateMarkdownFolder("docs", targetPackage = ".pages")
+        registerKobwebProject(markdown = MarkdownBlock(listOf(folder)))
         myFixture.addResourceToProject("docs/About.md", "# About")
         myFixture.addResourceToProject("markdown/Old.md", "# Old")
 
         assertThat(myFixture.findPages()).containsExactly("/about About.md")
     }
 
-    fun testMarkdownPackageUnderThePagesPackageExtendsTheRoute() {
-        registerKobwebProject(markdown = MarkdownBlock(defaultPackage = ".pages.articles"))
+    fun testTargetPackageUnderThePagesPackageExtendsTheRoute() {
+        val folder = myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages.articles")
+        registerKobwebProject(markdown = MarkdownBlock(listOf(folder)))
         myFixture.addResourceToProject("markdown/About.md", "# About")
 
         assertThat(myFixture.findPages()).containsExactly("/articles/about About.md")
     }
 
     fun testMarkdownFilesOutsideThePagesPackageAreNotPages() {
-        registerKobwebProject(markdown = MarkdownBlock(defaultPackage = ".components.widgets"))
+        val folder = myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".components.widgets")
+        registerKobwebProject(markdown = MarkdownBlock(listOf(folder)))
         myFixture.addResourceToProject("markdown/Banner.md", "# Banner")
 
         assertThat(myFixture.findPages()).isEmpty()
+    }
+
+    fun testFoldersInsideTheTargetPackageCanLeadToThePagesPackage() {
+        val folder = myFixture.findOrCreateMarkdownFolder("markdown-src", targetPackage = ".")
+        registerKobwebProject(markdown = MarkdownBlock(listOf(folder)))
+        myFixture.addResourceToProject("markdown-src/pages/blog/MyPost.md", "# My Post")
+        myFixture.addResourceToProject("markdown-src/components/Banner.md", "# Banner")
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/my-post MyPost.md")
+    }
+
+    fun testEachMarkdownFolderUsesItsOwnTargetPackage() {
+        registerKobwebProject(
+            markdown = MarkdownBlock(
+                listOf(
+                    myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"),
+                    myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
+                )
+            )
+        )
+        myFixture.addResourceToProject("markdown/About.md", "# About")
+        myFixture.addResourceToProject("articles/First.md", "# First")
+
+        assertThat(myFixture.findPages()).containsExactly(
+            "/about About.md",
+            "/articles/first First.md",
+        )
+    }
+
+    fun testGeneratedMarkdownFilesInExcludedFoldersArePages() {
+        val buildDir = myFixture.tempDirFixture.findOrCreateDir("build")
+        PsiTestUtil.addExcludedRoot(module, buildDir)
+        Disposer.register(testRootDisposable) { PsiTestUtil.removeExcludedRoot(module, buildDir) }
+        registerKobwebProject(
+            markdown = MarkdownBlock(listOf(MarkdownFolder("${buildDir.url}/generated/markdown", ".pages")))
+        )
+        // Reused for both checks, since adding a file would refresh the pages by itself
+        val kotlinFile = myFixture.addFileToProject("Dummy.kt", "")
+        assertThat(kotlinFile.findPages()).isEmpty()
+
+        // Simulate a build, which creates the folder and its files
+        VfsTestUtil.createFile(
+            buildDir,
+            "generated/markdown/Listing.md",
+            """
+            ---
+            routeOverride: /all-posts
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(kotlinFile.findPages().map { it.route.toString() }).containsExactly("/all-posts")
     }
 
     fun testMarkdownFilesArePrioritizedOverTheirGeneratedCode() {

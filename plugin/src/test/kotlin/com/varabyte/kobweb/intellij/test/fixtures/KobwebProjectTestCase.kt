@@ -25,6 +25,7 @@ import com.intellij.util.PathUtil
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
+import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.model.WorkerBlock
 import com.varabyte.kobweb.intellij.model.isFrameworkType
 import com.varabyte.kobweb.intellij.project.KobwebProject
@@ -150,6 +151,18 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         return tempDirFixture.findOrCreateDir("$RESOURCES_PATH/$relativePath")
     }
 
+    /** Like [findOrCreateResourceDir], but for a folder to register as one that Kobweb looks for Markdown files in. */
+    protected fun CodeInsightTestFixture.findOrCreateMarkdownFolder(
+        relativePath: String,
+        targetPackage: String
+    ): MarkdownFolder {
+        return MarkdownFolder(findOrCreateResourceDir(relativePath).url, targetPackage)
+    }
+
+    /** What Kobweb's Markdown plugin sets up by default. */
+    private val defaultMarkdownBlock: MarkdownBlock
+        get() = MarkdownBlock(listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages")))
+
     /**
      * Register the Kobweb project that this test's module represents, replacing any previous registration.
      */
@@ -158,7 +171,7 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
         apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
         publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
-        markdown: MarkdownBlock? = if (supportsMarkdown) MarkdownBlock() else null,
+        markdown: MarkdownBlock? = if (supportsMarkdown) defaultMarkdownBlock else null,
         worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
     ) {
         if (worker != null && projectType != KobwebProjectType.Worker) {

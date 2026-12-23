@@ -6,6 +6,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
+import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.project.KobwebProject
 import com.varabyte.kobweb.intellij.project.findKobwebModel
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
@@ -121,28 +122,31 @@ fun Module.findKobwebProject(): KobwebProject? {
 }
 
 /**
- * The fully qualified root package of this project's pages, e.g. "com.example.pages", or null if it can't be
- * determined (e.g. it's relative but the project's group is unknown).
+ * The fully qualified version of this project's [pagesPackage][KobwebProject.pagesPackage].
+ *
+ * For example, ".pages" becomes "com.example.pages" in a project whose group is "com.example".
+ *
+ * This is null if the package starts with a leading period but we don't know the project's group.
  */
 val KobwebProject.qualifiedPagesPackage: FqName? get() = qualify(pagesPackage)
 
 /**
- * The fully qualified root package of this project's API endpoints, e.g. "com.example.api", or null if it can't be
- * determined (e.g. it's relative but the project's group is unknown).
+ * The fully qualified version of this project's [apiPackage][KobwebProject.apiPackage].
+ *
+ * For example, ".api" becomes "com.example.api" in a project whose group is "com.example".
+ *
+ * This is null if the package starts with a leading period but we don't know the project's group.
  */
 val KobwebProject.qualifiedApiPackage: FqName? get() = qualify(apiPackage)
 
 /**
- * The fully qualified package that Kotlin code generated from this project's Markdown files goes under, e.g.
- * "com.example.pages", or null if the project doesn't apply Kobweb's Markdown plugin or the package can't be
- * determined.
+ * Returns the fully qualified version of a Markdown folder's [target package][MarkdownFolder.targetPackage].
+ *
+ * For example, ".pages" becomes "com.example.pages" in a project whose group is "com.example".
+ *
+ * @return null if the target package starts with a leading period but we don't know the project's group.
  */
-val KobwebProject.qualifiedMarkdownPackage: FqName?
-    get() {
-        val markdown = markdown ?: return null
-        // Kobweb defaults this to the pages package
-        return qualify(markdown.defaultPackage ?: pagesPackage)
-    }
+fun KobwebProject.findQualifiedMarkdownPackage(folder: MarkdownFolder): FqName? = qualify(folder.targetPackage)
 
 private fun KobwebProject.qualify(pkg: String): FqName? {
     // See `PsiElement.kobwebGroup` for why we treat an empty group as unknown

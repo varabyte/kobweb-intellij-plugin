@@ -3,12 +3,15 @@ package com.varabyte.kobweb.intellij.model.gradle.tooling
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
+import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.model.WorkerBlock
 import org.gradle.api.Project
+import org.gradle.api.file.FileCollection
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
 import org.jetbrains.plugins.gradle.tooling.AbstractModelBuilderService
 import org.jetbrains.plugins.gradle.tooling.ModelBuilderContext
+import java.io.File
 
 private class KobwebModelImpl(
     override val projectType: KobwebProjectType,
@@ -26,15 +29,27 @@ private class KobwebModelImpl(
 private val Project.kobwebBlock get() = extensions.findByName("kobweb") as? ExtensionAware
 
 /**
- * Read the value of a `Property<String>` on a Kobweb extension block, e.g. `getPropertyValue("getFqcn")`.
+ * Read the value of a Gradle property on a Kobweb object, e.g. `getPropertyValue<String>("getFqcn")`.
  */
-private fun ExtensionAware.getPropertyValue(getterName: String): String? {
+private inline fun <reified T> Any.getPropertyValue(getterName: String): T? {
     return try {
         val property = javaClass.getMethod(getterName).invoke(this) as? Provider<*> ?: return null
-        property.orNull as? String
+        property.orNull as? T
     } catch (_: Exception) {
         // Shouldn't happen but no harm protecting against it just in case
         null
+    }
+}
+
+/**
+ * Like [getPropertyValue], but for a Gradle file collection.
+ */
+private fun Any.getFiles(getterName: String): Set<File> {
+    return try {
+        (javaClass.getMethod(getterName).invoke(this) as? FileCollection)?.files.orEmpty()
+    } catch (_: Exception) {
+        // The files may come from a user's own task, which might not be able to tell us its outputs before it runs
+        emptySet()
     }
 }
 
@@ -76,11 +91,22 @@ private fun Project.createWorkerBlock(): WorkerBlock? {
  * Kobweb's Markdown plugin (which is what adds that block).
  */
 private fun Project.createMarkdownBlock(): MarkdownBlock? {
-    val markdownBlock = kobwebBlock?.extensions?.findByName("markdown") as? ExtensionAware ?: return null
-    return MarkdownBlock(
-        markdownPath = markdownBlock.getPropertyValue("getMarkdownPath"),
-        defaultPackage = markdownBlock.getPropertyValue("getDefaultPackage"),
-    )
+    if (kobwebBlock?.extensions?.findByName("markdown") == null) return null
+    return MarkdownBlock(folders = findMarkdownFolders())
+}
+
+/**
+ * Read all folders that Kobweb converts Markdown files from.
+ *
+ * We ask the task that does the conversion, as the `kobweb { markdown { ... } }` block doesn't know about the folder
+ * that its own `process` callback generates files into.
+ */
+private fun Project.findMarkdownFolders(): List<MarkdownFolder> {
+    val folders = tasks.findByName("kobwebMarkdownConvert")?.getPropertyValue<List<Any>>("getMarkdownFolders").orEmpty()
+    return folders.flatMap { folder ->
+        val targetPackage = folder.getPropertyValue<String>("getTargetPackage") ?: return@flatMap emptyList()
+        folder.getFiles("getRoots").map { root -> MarkdownFolder("file://${root.invariantSeparatorsPath}", targetPackage) }
+    }
 }
 
 private fun Project.toKobwebModel(): KobwebModel? {
