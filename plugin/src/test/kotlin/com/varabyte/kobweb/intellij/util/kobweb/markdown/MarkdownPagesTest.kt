@@ -2,6 +2,8 @@
 
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
+import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
@@ -40,11 +42,26 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testFolderNamesAreUsedAsTheyAre() {
-        // Unlike the packages of Kotlin pages, these aren't converted to kebab-case. This is because Kotlin packages
-        // can't contain hyphens, but resource folders can. However, we may revisit this decision soon.
+        // Unlike the packages of Kotlin pages, these aren't converted to kebab-case. (Users are expected to name the
+        // folder to exactly what they want, while Kotlin package names are much more limited to what they can express.)
         myFixture.addResourceToProject("markdown/ourTeam/AboutUs.md", "# About us")
+        myFixture.addResourceToProject("markdown/hello_there/2024/MyPost.md", "# My Post")
+        myFixture.addResourceToProject("markdown/blog-posts/MyPost.md", "# My Post")
+        myFixture.addResourceToProject(
+            "markdown/ourTeam/Contact.md",
+            """
+            ---
+            routeOverride: info
+            ---
+            """.trimIndent()
+        )
 
-        assertThat(myFixture.findPages()).containsExactly("/ourTeam/about-us AboutUs.md")
+        assertThat(myFixture.findPages()).containsExactly(
+            "/ourTeam/about-us AboutUs.md",
+            "/hello_there/2024/my-post MyPost.md",
+            "/blog-posts/my-post MyPost.md",
+            "/ourTeam/info Contact.md",
+        )
     }
 
     fun testMarkdownFilesAreNotPagesWithoutTheMarkdownPlugin() {
@@ -76,7 +93,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
         assertThat(myFixture.findPages()).isEmpty()
     }
 
-    fun testCodeGeneratedFromMarkdownFilesIsReplacedByThem() {
+    fun testMarkdownFilesArePrioritizedOverTheirGeneratedCode() {
         myFixture.addResourceToProject("markdown/blog/MyPost.md", "# My Post")
         // What Kobweb generates for the file above, which is part of the project after a build
         myFixture.addFileToProject(
@@ -91,6 +108,221 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
             @Page("/blog/my-post")
             @Composable
             fun MyPostPage() {
+            }
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/my-post MyPost.md")
+    }
+
+    fun testMarkdownFilesArePrioritizedOverTheirGeneratedCodeIfTheirNamesAreNotValidInKotlin() {
+        myFixture.addResourceToProject("markdown/blog/my-post.md", "# My Post")
+        myFixture.addResourceToProject("markdown/blog/2024-recap.md", "# 2024 Recap")
+        // What Kobweb generates for the files above, which are part of the project after a build
+        myFixture.addFileToProject(
+            "generated/pages/blog/MyPost.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.pages.blog
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+
+            @Page("/blog/my-post")
+            @Composable
+            fun MyPostPage() {
+            }
+            """.trimIndent()
+        )
+        myFixture.addFileToProject(
+            "generated/pages/blog/_2024Recap.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.pages.blog
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+
+            @Page("/blog/2024-recap")
+            @Composable
+            fun _2024RecapPage() {
+            }
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly(
+            "/blog/my-post my-post.md",
+            "/blog/2024-recap 2024-recap.md",
+        )
+    }
+
+    fun testAbsoluteRouteOverrideReplacesTheWholeRoute() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            title: My Post
+            routeOverride: /articles/first
+            ---
+
+            # My Post
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/articles/first MyPost.md")
+    }
+
+    fun testRelativeRouteOverrideKeepsTheFolder() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            routeOverride: "first"
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/first MyPost.md")
+    }
+
+    fun testRouteOverrideEndingWithSlashKeepsTheSlug() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            routeOverride: /articles/
+            ---
+            """.trimIndent()
+        )
+        myFixture.addResourceToProject(
+            "markdown/blog/OtherPost.md",
+            """
+            ---
+            routeOverride: drafts/
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly(
+            "/articles/my-post MyPost.md",
+            "/blog/drafts/other-post OtherPost.md",
+        )
+    }
+
+    fun testIndexRouteOverrideIsServedAtTheFolder() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            routeOverride: index
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/ MyPost.md")
+    }
+
+    fun testDynamicRouteOverrideIsNamedAfterTheFile() {
+        myFixture.addResourceToProject(
+            "markdown/blog/Post.md",
+            """
+            ---
+            routeOverride: "{}"
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/{post} Post.md")
+    }
+
+    fun testBlankRouteOverrideIsIgnored() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            routeOverride:
+            ---
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly("/blog/my-post MyPost.md")
+    }
+
+    fun testRouteOverrideOutsideOfFrontMatterIsIgnored() {
+        myFixture.addResourceToProject(
+            "markdown/NotAtTheStart.md",
+            """
+            # Front matter example
+
+            ---
+            routeOverride: /ignored
+            ---
+            """.trimIndent()
+        )
+        myFixture.addResourceToProject(
+            "markdown/NotClosed.md",
+            """
+            ---
+            routeOverride: /ignored
+            """.trimIndent()
+        )
+
+        assertThat(myFixture.findPages()).containsExactly(
+            "/not-at-the-start NotAtTheStart.md",
+            "/not-closed NotClosed.md",
+        )
+    }
+
+    fun testEditingFrontMatterUpdatesTheRoute() {
+        val markdownFile = myFixture.addResourceToProject(
+            "markdown/About.md",
+            """
+            ---
+            routeOverride: /old
+            ---
+            """.trimIndent()
+        )
+        // Reused for both checks, since adding a file would refresh the pages by itself
+        val kotlinFile = myFixture.addFileToProject("Dummy.kt", "")
+        assertThat(kotlinFile.findPages().map { it.route.toString() }).containsExactly("/old")
+
+        val document = myFixture.getDocument(markdownFile)
+        WriteCommandAction.runWriteCommandAction(project) {
+            document.setText(
+                """
+                ---
+                routeOverride: /new
+                ---
+                """.trimIndent()
+            )
+            PsiDocumentManager.getInstance(project).commitDocument(document)
+        }
+
+        assertThat(kotlinFile.findPages().map { it.route.toString() }).containsExactly("/new")
+    }
+
+    fun testMarkdownFilesArePrioritizedOverTheirGeneratedCodeWithCustomFunctionName() {
+        myFixture.addResourceToProject(
+            "markdown/blog/MyPost.md",
+            """
+            ---
+            funName: FirstPostPage
+            ---
+            """.trimIndent()
+        )
+        // What Kobweb generates for the file above, which is part of the project after a build
+        myFixture.addFileToProject(
+            "generated/pages/blog/MyPost.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.pages.blog
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+
+            @Page("/blog/my-post")
+            @Composable
+            fun FirstPostPage() {
             }
             """.trimIndent()
         )

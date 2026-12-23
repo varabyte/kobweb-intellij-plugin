@@ -11,8 +11,6 @@ import com.varabyte.kobweb.intellij.util.kobweb.project.qualifiedMarkdownPackage
 import com.varabyte.kobweb.intellij.util.kobweb.project.qualifiedPagesPackage
 import com.varabyte.kobweb.intellij.util.kobweb.route.PageDefinition
 import com.varabyte.kobweb.intellij.util.kobweb.route.PageRouteResolver
-import com.varabyte.kobweb.intellij.util.kobweb.route.RouteResolver
-import com.varabyte.kobweb.intellij.util.kobweb.route.findPageRouteResolver
 import org.jetbrains.jps.model.java.JavaResourceRootType
 import org.jetbrains.kotlin.config.ResourceKotlinRootType
 import org.jetbrains.kotlin.lexer.KtKeywordToken
@@ -20,7 +18,6 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.isSubpackageOf
-import java.util.Locale
 
 /**
  * Returns the pages that Kobweb generates from the Markdown files in this module's Markdown folders, e.g.
@@ -34,7 +31,6 @@ fun Module.collectMarkdownPages(): List<PageDefinition> {
     val markdown = kobwebProject.markdown ?: return emptyList()
     val pagesPackage = kobwebProject.qualifiedPagesPackage ?: return emptyList()
     val markdownPackage = kobwebProject.qualifiedMarkdownPackage ?: return emptyList()
-    val routeResolver = findPageRouteResolver() ?: return emptyList()
     val psiManager = PsiManager.getInstance(project)
 
     val markdownPath = (markdown.markdownPath ?: KobwebModel.DEFAULT_MARKDOWN_PATH).trim('/')
@@ -47,7 +43,7 @@ fun Module.collectMarkdownPages(): List<PageDefinition> {
         buildList {
             VfsUtilCore.iterateChildrenRecursively(folder, null) { file ->
                 if (!file.isDirectory && file.extension == "md") {
-                    val page = file.toPageDefinition(folder, markdownPackage, pagesPackage, routeResolver, psiManager)
+                    val page = file.toPageDefinition(folder, markdownPackage, pagesPackage, psiManager)
                     if (page != null) add(page)
                 }
                 true
@@ -64,29 +60,43 @@ private fun VirtualFile.toPageDefinition(
     folder: VirtualFile,
     markdownPackage: FqName,
     pagesPackage: FqName,
-    routeResolver: PageRouteResolver,
     psiManager: PsiManager,
 ): PageDefinition? {
     val dirs = VfsUtilCore.getRelativePath(parent, folder)?.split('/')?.filter { it.isNotEmpty() } ?: return null
-    val pkg = dirs.fold(markdownPackage) { pkg, dir ->
+    val folderNames = mutableMapOf<FqName, String>()
+    val pkg = dirs.fold(markdownPackage) { parentPkg, dir ->
         // Kobweb fails the build for folder names without a single valid character
-        pkg.child(Name.identifier(dir.toPackageName().ifEmpty { return null }))
+        parentPkg.child(Name.identifier(dir.toPackageName().ifEmpty { return null })).also { folderNames[it] = dir }
     }
     // Only markdown files whose code is generated under the pages package become pages
     if (!pkg.isSubpackageOf(pagesPackage)) return null
 
-    // The generated page always gets an absolute route, made of the Markdown package's path under the pages package
-    // and the Markdown file's folders as they're written (unlike Kotlin pages, these aren't converted to kebab-case)
-    val packageDirs = markdownPackage.pathSegments().drop(pagesPackage.pathSegments().size).map { it.asString() }
-    val routeWithoutSlug = "/" + (packageDirs + dirs).joinToString("") { dir -> "$dir/" }
-    val slug = if (nameWithoutExtension.equals("index", ignoreCase = true)) "" else {
-        RouteResolver.slugFor(nameWithoutExtension)
-    }
+    val markdownFile = psiManager.findFile(this)
+    val frontMatter = markdownFile?.readFrontMatter()
 
-    // The name of the generated file (and the start of the page function's name), e.g. "Post" for `post.md`
-    val fileName = nameWithoutExtension.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
-    val route = routeResolver.resolve(pkg, fileName, "$routeWithoutSlug$slug") ?: return null
-    return PageDefinition("$pkg.${fileName}Page", route, psiManager.findFile(this))
+    // Kobweb fails the build for file names without a single valid character, even if the front matter sets a name
+    val kotlinName = nameWithoutExtension.toKotlinName().ifEmpty { return null }
+    val funName = frontMatter?.funName ?: "${kotlinName}Page"
+
+    // Unlike Kotlin pages, whose packages are converted to kebab-case, Markdown pages use folder names in their route as
+    // they're written. Therefore, pass those values straight into PageRouteResolver, so it leaves them alone.
+    val packageMappings = generateSequence(pkg) { it.parent() }
+        .takeWhile { it != pagesPackage }
+        .associateWith { folderNames[it] ?: it.shortName().asString() }
+    val route = PageRouteResolver(pagesPackage, packageMappings)
+        .resolve(pkg, nameWithoutExtension, frontMatter?.routeOverride) ?: return null
+    return PageDefinition("$pkg.$funName", route, markdownFile)
+}
+
+/**
+ * Converts a file name (without its extension) into a valid Kotlin name that compiles.
+ */
+private fun String.toKotlinName(): String {
+    val kotlinName = map { if (it.isLetterOrDigit() || it == '_') it else ' ' }
+        .joinToString("")
+        .split(' ')
+        .joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+    return if (kotlinName.firstOrNull()?.isDigit() == true) "_$kotlinName" else kotlinName
 }
 
 /**

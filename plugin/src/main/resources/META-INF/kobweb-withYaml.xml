@@ -3,6 +3,9 @@
     <extensions defaultExtensionNs="com.intellij">
         <applicationService
                 serviceInterface="com.varabyte.kobweb.intellij.services.conf.KobwebConfReader"
-                serviceImplementation="com.varabyte.kobweb.intellij.services.conf.yaml.YamlKobwebConfReader"/>
+                serviceImplementation="com.varabyte.kobweb.intellij.services.conf.yaml.YamlPluginKobwebConfReader"/>
+        <applicationService
+                serviceInterface="com.varabyte.kobweb.intellij.services.markdown.FrontMatterReader"
+                serviceImplementation="com.varabyte.kobweb.intellij.services.markdown.yaml.YamlPluginFrontMatterReader"/>
     </extensions>
 </idea-plugin>
