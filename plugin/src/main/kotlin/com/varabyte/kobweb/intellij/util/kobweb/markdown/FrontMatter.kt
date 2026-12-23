@@ -26,6 +26,11 @@ private fun String.findFrontMatterText(): String? {
 }
 
 /**
+ * Returns true if this Markdown file has front matter, even if we can't read it (see [FrontMatterReader]).
+ */
+fun PsiFile.hasFrontMatter(): Boolean = text.findFrontMatterText() != null
+
+/**
  * Reads the front matter of this Markdown file.
  *
  * @return null if the file has no front matter, or if we can't read it (see [FrontMatterReader]).

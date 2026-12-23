@@ -20,26 +20,33 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.isSubpackageOf
 
 /**
- * Returns the pages that Kobweb generates from the Markdown files in this module's Markdown folders, e.g.
- * `src/jsMain/resources/markdown`.
+ * Returns the folders in this module that Kobweb looks for Markdown files in, e.g. `src/jsMain/resources/markdown`.
+ *
+ * This is empty if the module doesn't apply Kobweb's Markdown plugin.
+ */
+fun Module.findMarkdownFolders(): List<VirtualFile> {
+    val markdown = findKobwebProject()?.markdown ?: return emptyList()
+    val markdownPath = (markdown.markdownPath ?: KobwebModel.DEFAULT_MARKDOWN_PATH).trim('/')
+    // Kotlin multiplatform modules mark their resources with Kotlin's own root type
+    return ModuleRootManager.getInstance(this)
+        .getSourceRoots(setOf(JavaResourceRootType.RESOURCE, ResourceKotlinRootType))
+        .mapNotNull { root -> root.findFileByRelativePath(markdownPath)?.takeIf { it.isDirectory } }
+}
+
+/**
+ * Returns the pages that Kobweb generates from the Markdown files in this module's Markdown folders (see
+ * [findMarkdownFolders]).
  *
  * Each page is defined by its Markdown file, even though Kobweb serves the Kotlin code it generates from it. That code
  * only exists after a build, and it's the Markdown file that users edit.
  */
 fun Module.collectMarkdownPages(): List<PageDefinition> {
     val kobwebProject = findKobwebProject() ?: return emptyList()
-    val markdown = kobwebProject.markdown ?: return emptyList()
     val pagesPackage = kobwebProject.qualifiedPagesPackage ?: return emptyList()
     val markdownPackage = kobwebProject.qualifiedMarkdownPackage ?: return emptyList()
     val psiManager = PsiManager.getInstance(project)
 
-    val markdownPath = (markdown.markdownPath ?: KobwebModel.DEFAULT_MARKDOWN_PATH).trim('/')
-    // Kotlin multiplatform modules mark their resources with Kotlin's own root type
-    val markdownFolders = ModuleRootManager.getInstance(this)
-        .getSourceRoots(setOf(JavaResourceRootType.RESOURCE, ResourceKotlinRootType))
-        .mapNotNull { root -> root.findFileByRelativePath(markdownPath)?.takeIf { it.isDirectory } }
-
-    return markdownFolders.flatMap { folder ->
+    return findMarkdownFolders().flatMap { folder ->
         buildList {
             VfsUtilCore.iterateChildrenRecursively(folder, null) { file ->
                 if (!file.isDirectory && file.extension == "md") {

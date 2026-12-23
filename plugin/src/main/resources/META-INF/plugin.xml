@@ -380,6 +380,7 @@
                 bundle="bundles.KobwebBundle"/>
 
         <notificationGroup displayType="BALLOON" id="Kobweb"/>
+        <editorNotificationProvider implementation="com.varabyte.kobweb.intellij.notification.markdown.FrontMatterNotificationProvider"/>
 
         <platform.backend.documentation.psiTargetProvider
                 order="before KotlinDocumentationTargetProvider"
