@@ -55,7 +55,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
 
     fun testBannerAsksForRestartIfYamlWasJustEnabled() = runMarkdownTest {
         disableYamlSupport()
-        val file = myFixture.addResourceToProject(
+        val file = myFixture.addResource(
             "markdown/About.md",
             """
             ---
@@ -70,7 +70,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
     }
 
     fun testBannerIsNotShownIfYamlIsEnabled() = runMarkdownTest {
-        val file = myFixture.addResourceToProject(
+        val file = myFixture.addResource(
             "markdown/About.md",
             """
             ---
@@ -84,14 +84,14 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
 
     fun testBannerIsNotShownWithoutFrontMatter() = runMarkdownTest {
         disableYamlSupport()
-        val file = myFixture.addResourceToProject("markdown/About.md", "# About")
+        val file = myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(openAndFindBanner(file)).isNull()
     }
 
     fun testBannerIsNotShownOutsideOfMarkdownFolders() = runMarkdownTest {
         disableYamlSupport()
-        val file = myFixture.addResourceToProject(
+        val file = myFixture.addResource(
             "docs/About.md",
             """
             ---
@@ -105,7 +105,7 @@ class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
 
     fun testBannerIsNotShownAfterBeingDismissed() = runMarkdownTest {
         disableYamlSupport()
-        val file = myFixture.addResourceToProject(
+        val file = myFixture.addResource(
             "markdown/About.md",
             """
             ---

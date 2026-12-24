@@ -43,8 +43,8 @@ class DisallowedRouteDestinationInspectionTest : KobwebInspectionTestBase() {
             """.trimIndent()
         )
 
-        myFixture.addResourceToProject("public/images/cat.png", "")
-        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResource("public/images/cat.png", "")
+        myFixture.addResource("public/resume.pdf", "")
     }
 
     fun testPagesAreFlaggedWherePagesArentAllowed() = runProjectTest {

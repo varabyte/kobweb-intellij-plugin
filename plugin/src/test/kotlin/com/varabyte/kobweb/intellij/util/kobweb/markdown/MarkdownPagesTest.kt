@@ -25,8 +25,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesArePages() = runMarkdownTest {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
-        myFixture.addResourceToProject("markdown/blog/MyPost.md", "# My Post")
+        myFixture.addResource("markdown/About.md", "# About")
+        myFixture.addResource("markdown/blog/MyPost.md", "# My Post")
 
         assertThat(myFixture.findPages()).containsExactly(
             "/about About.md",
@@ -35,8 +35,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testIndexFilesAreServedAtTheirFolder() = runMarkdownTest {
-        myFixture.addResourceToProject("markdown/index.md", "# Home")
-        myFixture.addResourceToProject("markdown/blog/Index.md", "# Blog")
+        myFixture.addResource("markdown/index.md", "# Home")
+        myFixture.addResource("markdown/blog/Index.md", "# Blog")
 
         assertThat(myFixture.findPages()).containsExactly(
             "/ index.md",
@@ -47,10 +47,10 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     fun testFolderNamesAreUsedAsTheyAre() = runMarkdownTest {
         // Unlike the packages of Kotlin pages, these aren't converted to kebab-case. (Users are expected to name the
         // folder to exactly what they want, while Kotlin package names are much more limited to what they can express.)
-        myFixture.addResourceToProject("markdown/ourTeam/AboutUs.md", "# About us")
-        myFixture.addResourceToProject("markdown/hello_there/2024/MyPost.md", "# My Post")
-        myFixture.addResourceToProject("markdown/blog-posts/MyPost.md", "# My Post")
-        myFixture.addResourceToProject(
+        myFixture.addResource("markdown/ourTeam/AboutUs.md", "# About us")
+        myFixture.addResource("markdown/hello_there/2024/MyPost.md", "# My Post")
+        myFixture.addResource("markdown/blog-posts/MyPost.md", "# My Post")
+        myFixture.addResource(
             "markdown/ourTeam/Contact.md",
             """
             ---
@@ -68,7 +68,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesAreNotPagesWithoutTheMarkdownPlugin() = runProjectTest(markdownFolders = null) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
+        myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(myFixture.findPages()).isEmpty()
     }
@@ -76,8 +76,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     fun testMarkdownFilesOutsideOfMarkdownFoldersAreNotPages() = runProjectTest(
         markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("docs", targetPackage = ".pages"))
     ) {
-        myFixture.addResourceToProject("docs/About.md", "# About")
-        myFixture.addResourceToProject("markdown/Old.md", "# Old")
+        myFixture.addResource("docs/About.md", "# About")
+        myFixture.addResource("markdown/Old.md", "# Old")
 
         assertThat(myFixture.findPages()).containsExactly("/about About.md")
     }
@@ -85,7 +85,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     fun testTargetPackageUnderThePagesPackageExtendsTheRoute() = runProjectTest(
         markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages.articles"))
     ) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
+        myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(myFixture.findPages()).containsExactly("/articles/about About.md")
     }
@@ -93,7 +93,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     fun testMarkdownFilesOutsideThePagesPackageAreNotPages() = runProjectTest(
         markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".components.widgets"))
     ) {
-        myFixture.addResourceToProject("markdown/Banner.md", "# Banner")
+        myFixture.addResource("markdown/Banner.md", "# Banner")
 
         assertThat(myFixture.findPages()).isEmpty()
     }
@@ -101,8 +101,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     fun testFoldersInsideTheTargetPackageCanLeadToThePagesPackage() = runProjectTest(
         markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown-src", targetPackage = "."))
     ) {
-        myFixture.addResourceToProject("markdown-src/pages/blog/MyPost.md", "# My Post")
-        myFixture.addResourceToProject("markdown-src/components/Banner.md", "# Banner")
+        myFixture.addResource("markdown-src/pages/blog/MyPost.md", "# My Post")
+        myFixture.addResource("markdown-src/components/Banner.md", "# Banner")
 
         assertThat(myFixture.findPages()).containsExactly("/blog/my-post MyPost.md")
     }
@@ -113,8 +113,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
             myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
         )
     ) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
-        myFixture.addResourceToProject("articles/First.md", "# First")
+        myFixture.addResource("markdown/About.md", "# About")
+        myFixture.addResource("articles/First.md", "# First")
 
         assertThat(myFixture.findPages()).containsExactly(
             "/about About.md",
@@ -149,7 +149,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesArePrioritizedOverTheirGeneratedCode() = runMarkdownTest {
-        myFixture.addResourceToProject("markdown/blog/MyPost.md", "# My Post")
+        myFixture.addResource("markdown/blog/MyPost.md", "# My Post")
         // What Kobweb generates for the file above, which is part of the project after a build
         myFixture.addFileToProject(
             "generated/pages/blog/MyPost.kt",
@@ -171,8 +171,8 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesArePrioritizedOverTheirGeneratedCodeIfTheirNamesAreNotValidInKotlin() = runMarkdownTest {
-        myFixture.addResourceToProject("markdown/blog/my-post.md", "# My Post")
-        myFixture.addResourceToProject("markdown/blog/2024-recap.md", "# 2024 Recap")
+        myFixture.addResource("markdown/blog/my-post.md", "# My Post")
+        myFixture.addResource("markdown/blog/2024-recap.md", "# 2024 Recap")
         // What Kobweb generates for the files above, which are part of the project after a build
         myFixture.addFileToProject(
             "generated/pages/blog/MyPost.kt",
@@ -212,7 +212,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testAbsoluteRouteOverrideReplacesTheWholeRoute() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---
@@ -228,7 +228,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testRelativeRouteOverrideKeepsTheFolder() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---
@@ -241,7 +241,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testRouteOverrideEndingWithSlashKeepsTheSlug() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---
@@ -249,7 +249,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
             ---
             """.trimIndent()
         )
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/OtherPost.md",
             """
             ---
@@ -265,7 +265,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testIndexRouteOverrideIsServedAtTheFolder() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---
@@ -278,7 +278,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testDynamicRouteOverrideIsNamedAfterTheFile() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/Post.md",
             """
             ---
@@ -291,7 +291,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testBlankRouteOverrideIsIgnored() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---
@@ -304,7 +304,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testRouteOverrideOutsideOfFrontMatterIsIgnored() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/NotAtTheStart.md",
             """
             # Front matter example
@@ -314,7 +314,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
             ---
             """.trimIndent()
         )
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/NotClosed.md",
             """
             ---
@@ -329,7 +329,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testEditingFrontMatterUpdatesTheRoute() = runMarkdownTest {
-        val markdownFile = myFixture.addResourceToProject(
+        val markdownFile = myFixture.addResource(
             "markdown/About.md",
             """
             ---
@@ -357,7 +357,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesArePrioritizedOverTheirGeneratedCodeWithCustomFunctionName() = runMarkdownTest {
-        myFixture.addResourceToProject(
+        myFixture.addResource(
             "markdown/blog/MyPost.md",
             """
             ---

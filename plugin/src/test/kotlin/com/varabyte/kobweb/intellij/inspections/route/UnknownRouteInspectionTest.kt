@@ -86,7 +86,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testRoutesWithUnknownSegmentsMightLeadToPublicFiles() = runProjectTest {
-        myFixture.addResourceToProject("public/images/cat.png", "")
+        myFixture.addResource("public/images/cat.png", "")
 
         doTest(
             $$"""
@@ -109,7 +109,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testCssUrlsAreChecked() = runProjectTest {
-        myFixture.addResourceToProject("public/images/cat.png", "")
+        myFixture.addResource("public/images/cat.png", "")
 
         doTest(
             """
@@ -130,7 +130,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testRoutesPassedThroughBasePathAreCheckedWhereTheResultIsUsed() = runProjectTest {
-        myFixture.addResourceToProject("public/images/cat.png", "")
+        myFixture.addResource("public/images/cat.png", "")
 
         doTest(
             """
@@ -291,9 +291,9 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testPublicResourcesAreNotFlagged() = runProjectTest {
-        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResource("public/resume.pdf", "")
         // Files Kobweb generates are public files too
-        myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
+        myFixture.addResource("public/_kobweb/fonts/font.woff2", "")
 
         doTest(
             """
@@ -313,7 +313,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testRoutesToMarkdownPagesAreNotFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/about.md", "# About")
+        myFixture.addResource("markdown/about.md", "# About")
 
         doTest(
             """
@@ -353,8 +353,8 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testDotSegmentsInPublicResourcesAreResolvedLikeBrowsersDo() = runProjectTest {
-        myFixture.addResourceToProject("public/resume.pdf", "")
-        myFixture.addResourceToProject("secret.txt", "")
+        myFixture.addResource("public/resume.pdf", "")
+        myFixture.addResource("secret.txt", "")
 
         doTest(
             """
@@ -378,8 +378,8 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
     }
 
     fun testCustomPublicPathIsUsed() = runProjectTest(publicPath = "static") {
-        myFixture.addResourceToProject("static/resume.pdf", "")
-        myFixture.addResourceToProject("public/old.pdf", "")
+        myFixture.addResource("static/resume.pdf", "")
+        myFixture.addResource("public/old.pdf", "")
 
         doTest(
             """

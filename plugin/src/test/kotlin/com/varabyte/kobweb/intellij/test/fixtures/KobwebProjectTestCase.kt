@@ -156,18 +156,18 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
     /**
      * Adds a file to the module's resources, which is where Kobweb looks for public and Markdown files.
      *
-     * For example, `addResourceToProject("public/resume.pdf", "")` adds a file that Kobweb serves at "/resume.pdf".
+     * For example, `addResource("public/resume.pdf", "")` adds a file that Kobweb serves at "/resume.pdf".
      */
-    protected fun CodeInsightTestFixture.addResourceToProject(relativePath: String, text: String): PsiFile {
+    protected fun CodeInsightTestFixture.addResource(relativePath: String, text: String): PsiFile {
         return addFileToProject("$RESOURCES_PATH/$relativePath", text)
     }
 
-    /** Like [addResourceToProject], but also opens the file in the editor, handling any `<caret>` in it. */
+    /** Like [addResource], but also opens the file in the editor, handling any `<caret>` in it. */
     protected fun CodeInsightTestFixture.addAndOpenResource(relativePath: String, text: String): PsiFile {
-        return addResourceToProject(relativePath, text).also { openFile(it) }
+        return addResource(relativePath, text).also { openFile(it) }
     }
 
-    /** Like [addResourceToProject], but returns a folder in the module's resources, creating it if needed. */
+    /** Like [addResource], but returns a folder in the module's resources, creating it if needed. */
     protected fun CodeInsightTestFixture.findOrCreateResourceDir(relativePath: String): VirtualFile {
         return tempDirFixture.findOrCreateDir("$RESOURCES_PATH/$relativePath")
     }

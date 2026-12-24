@@ -16,15 +16,15 @@ class MarkdownFolderReferenceHelperTest : KobwebApplicationTestCase() {
     fun testLinkWithLeadingSlashLeadsToFileInMarkdownFolder() = runProjectTest(
         markdownFolders = defaultMarkdownFolders
     ) {
-        val post = myFixture.addResourceToProject("markdown/blog/Post.md", "# Post")
+        val post = myFixture.addResource("markdown/blog/Post.md", "# Post")
         myFixture.addAndOpenResource("markdown/docs/Guide.md", "[Post](/blog/Po<caret>st.md)")
 
         assertThat(myFixture.getReferenceAtCaretPosition()?.resolve()).isEqualTo(post)
     }
 
     fun testOnlyLinksToMissingFilesAreUnresolved() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
-        myFixture.addResourceToProject("markdown/blog/Post.md", "# Post")
+        myFixture.addResource("markdown/About.md", "# About")
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
         myFixture.addAndOpenResource(
             "markdown/blog/Index.md",
             """
@@ -45,15 +45,15 @@ class MarkdownFolderReferenceHelperTest : KobwebApplicationTestCase() {
             myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
         )
     ) {
-        myFixture.addResourceToProject("markdown/blog/Post.md", "# Post")
-        myFixture.addResourceToProject("articles/blog/Post.md", "# Article")
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
+        myFixture.addResource("articles/blog/Post.md", "# Article")
         myFixture.addAndOpenResource("markdown/Index.md", "[Post](/blog/Post.md)")
 
         checkUnresolvedLinks()
     }
 
     fun testLinksOutsideOfMarkdownFoldersAreLeftAlone() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
+        myFixture.addResource("markdown/About.md", "# About")
         myFixture.addAndOpenResource(
             "notes/Ideas.md",
             """[About](/<warning descr="Cannot resolve file 'About.md'">About.md</warning>)"""
@@ -63,7 +63,7 @@ class MarkdownFolderReferenceHelperTest : KobwebApplicationTestCase() {
     }
 
     fun testRenamingFileUpdatesLinks() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        val post = myFixture.addResourceToProject("markdown/blog/Post.md", "# Post")
+        val post = myFixture.addResource("markdown/blog/Post.md", "# Post")
         myFixture.addAndOpenResource(
             "markdown/blog/Index.md",
             """
@@ -87,9 +87,9 @@ class MarkdownFolderReferenceHelperTest : KobwebApplicationTestCase() {
     }
 
     fun testMovingFileUpdatesLinks() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/blog/Post.md", "# Post")
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
         myFixture.findOrCreateResourceDir("markdown/archive")
-        val index = myFixture.addResourceToProject(
+        val index = myFixture.addResource(
             "markdown/blog/Index.md",
             """
             [Post](Post.md)

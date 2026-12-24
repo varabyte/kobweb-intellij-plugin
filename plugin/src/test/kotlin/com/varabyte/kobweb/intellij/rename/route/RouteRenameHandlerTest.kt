@@ -273,7 +273,7 @@ class RouteRenameHandlerTest : KobwebFullStackTestCase() {
     }
 
     fun testRenamingFromPublicFilePathIsUnaffected() = runProjectTest {
-        myFixture.addResourceToProject("public/images/cat.png", "")
+        myFixture.addResource("public/images/cat.png", "")
 
         configureByText(
             Platform.Js,

@@ -273,8 +273,8 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
     }
 
     fun testPagesAtTheSameRouteAsAPublicFileAreFlagged() = runProjectTest {
-        myFixture.addResourceToProject("public/resume", "")
-        myFixture.addResourceToProject("public/blog/cat.png", "")
+        myFixture.addResource("public/resume", "")
+        myFixture.addResource("public/blog/cat.png", "")
 
         checkHighlighting(
             Platform.Js,
@@ -306,8 +306,8 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
     }
 
     fun testPagesAtTheSameRouteAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/Team.md", "# Team")
-        myFixture.addResourceToProject("markdown/blog/MyPost.md", "# My Post")
+        myFixture.addResource("markdown/Team.md", "# Team")
+        myFixture.addResource("markdown/blog/MyPost.md", "# My Post")
 
         checkHighlighting(
             Platform.Js,
@@ -332,7 +332,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
     }
 
     fun testPagesWithTheSameNameAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/Team.md", "# Team")
+        myFixture.addResource("markdown/Team.md", "# Team")
 
         checkHighlighting(
             Platform.Js,

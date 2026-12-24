@@ -95,7 +95,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownPagesAreSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
-        myFixture.addResourceToProject("markdown/About.md", "# About")
+        myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
             "/about",
@@ -258,8 +258,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPublicFilesAreSuggestedAfterPages() = runProjectTest {
-        myFixture.addResourceToProject("public/blog/banner.png", "")
-        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResource("public/blog/banner.png", "")
+        myFixture.addResource("public/resume.pdf", "")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(
             "/blog/",
@@ -271,7 +271,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPublicFilesAreNotSuggestedWhereOnlyPagesAreAllowed() = runProjectTest {
-        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResource("public/resume.pdf", "")
 
         assertThat(
             complete(
@@ -293,8 +293,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testPagesAreNotSuggestedWherePagesArentAllowed() = runProjectTest {
-        myFixture.addResourceToProject("public/blog/banner.png", "")
-        myFixture.addResourceToProject("public/resume.pdf", "")
+        myFixture.addResource("public/blog/banner.png", "")
+        myFixture.addResource("public/resume.pdf", "")
 
         assertThat(
             complete(
@@ -317,8 +317,8 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
     }
 
     fun testFilesKobwebGeneratesAreNotSuggested() = runProjectTest {
-        myFixture.addResourceToProject("public/resume.pdf", "")
-        myFixture.addResourceToProject("public/_kobweb/fonts/font.woff2", "")
+        myFixture.addResource("public/resume.pdf", "")
+        myFixture.addResource("public/_kobweb/fonts/font.woff2", "")
 
         assertThat(complete(produceNav("/re<caret>"))).isNull()
         myFixture.checkResult(produceNav("/resume.pdf<caret>"))
