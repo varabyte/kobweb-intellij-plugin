@@ -63,6 +63,41 @@ class InvalidMarkdownLinkInspectionTest : KobwebApplicationTestCase() {
         )
     }
 
+    fun testLinkThatOnlyIntelliJResolvesIsWarning() = runInspectionTest(markdownFolders = defaultMarkdownFolders) {
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """[Post](<warning descr="Kobweb can't resolve this path.">/markdown/blog/Post.md</warning>#intro)"""
+        )
+    }
+
+    fun testReplaceMarkdownLinkPathQuickFix() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        myFixture.enableInspections(InvalidMarkdownLinkInspection())
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
+        myFixture.addAndOpenResource("markdown/Index.md", "[Post](/markdown/blog/Po<caret>st.md#intro)")
+
+        myFixture.launchAction(myFixture.findSingleIntention("Replace with `/blog/Post.md`"))
+
+        myFixture.checkResult("[Post](/blog/Post.md#intro)")
+    }
+
+    fun testReplaceMarkdownLinkPathIsNotOfferedIfKobwebWouldFindAnotherFile() = runInspectionTest(
+        markdownFolders = listOf(
+            myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"),
+            myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
+        )
+    ) {
+        myFixture.addResource("markdown/blog/Post.md", "# Post")
+        myFixture.addResource("articles/blog/Post.md", "# Article")
+        // "/blog/Post.md" would lead to markdown/blog/Post.md, as Kobweb searches the Markdown folders in order
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """[Article](<warning descr="Kobweb can't resolve this path.">/articles/blog/Po<caret>st.md</warning>)"""
+        )
+
+        assertEmpty(myFixture.filterAvailableIntentions("Replace with"))
+    }
+
     fun testImagesAreLeftAlone() = runInspectionTest(
         markdownFolders = listOf(
             myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"),
