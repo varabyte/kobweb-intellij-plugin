@@ -13,6 +13,7 @@ import com.intellij.codeInsight.multiverse.codeInsightContext
 import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.progress.EmptyProgressIndicator
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
+import com.varabyte.kobweb.intellij.test.util.openFile
 import org.intellij.lang.annotations.Language
 
 /**
@@ -47,7 +48,7 @@ abstract class KobwebInlayHintsTestBase : KobwebApplicationTestCase() {
 
         val sourceText = InlayDumpUtil.removeInlays(code)
         val file = myFixture.addFileToProject(filePath, sourceText)
-        myFixture.configureFromExistingVirtualFile(file.virtualFile)
+        myFixture.openFile(file)
 
         val passInfo = InlayProviderPassInfo(provider, registration.requiredProviderId(), options)
         val pass = ActionUtil.underModalProgress(project, "") {

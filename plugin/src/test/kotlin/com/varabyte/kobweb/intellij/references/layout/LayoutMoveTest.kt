@@ -4,6 +4,7 @@ import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiDirectory
 import com.intellij.psi.util.PsiTreeUtil
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
+import com.varabyte.kobweb.intellij.test.util.openFile
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.idea.k2.refactoring.move.descriptor.K2MoveDescriptor
 import org.jetbrains.kotlin.idea.k2.refactoring.move.descriptor.K2MoveOperationDescriptor
@@ -111,7 +112,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(path),
         )
-        myFixture.configureFromExistingVirtualFile(page.virtualFile)
+        myFixture.openFile(page)
 
         moveLayout(targetPackage)
 
@@ -155,7 +156,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             import com.varabyte.kobweb.core.layout.Layout
             """.trimIndent(),
         )
-        myFixture.configureFromExistingVirtualFile(defaultLayout.virtualFile)
+        myFixture.openFile(defaultLayout)
 
         moveLayout("$TEST_GROUP.components.site")
 
@@ -176,7 +177,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
-        myFixture.configureFromExistingVirtualFile(page.virtualFile)
+        myFixture.openFile(page)
 
         moveLayoutFile("$TEST_GROUP.components.site")
 
@@ -188,7 +189,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
-        myFixture.configureFromExistingVirtualFile(page.virtualFile)
+        myFixture.openFile(page)
 
         // Move the whole `layouts` directory into the `site` package
         val layoutsDir = addLayoutFile().containingDirectory!!
@@ -220,7 +221,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
-        myFixture.configureFromExistingVirtualFile(page.virtualFile)
+        myFixture.openFile(page)
         addLayoutFile()
 
         myFixture.renameElement(JavaPsiFacade.getInstance(project).findPackage("$TEST_GROUP.components.layouts")!!, "site")
@@ -233,7 +234,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
-        myFixture.configureFromExistingVirtualFile(page.virtualFile)
+        myFixture.openFile(page)
         addLayoutFile()
 
         myFixture.renameElement(JavaPsiFacade.getInstance(project).findPackage("$TEST_GROUP.components")!!, "widgets")

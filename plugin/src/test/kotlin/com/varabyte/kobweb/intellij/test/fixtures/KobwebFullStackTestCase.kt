@@ -16,6 +16,7 @@ import com.intellij.psi.PsiManager
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.LightProjectDescriptor
 import com.intellij.testFramework.VfsTestUtil
+import com.varabyte.kobweb.intellij.test.util.openFile
 import org.jetbrains.jps.model.java.JavaSourceRootType
 import java.nio.file.Paths
 
@@ -106,7 +107,7 @@ abstract class KobwebFullStackTestCase : KobwebApplicationTestCase() {
         return when (platform) {
             Platform.Js -> myFixture.configureByText(fileName, text)
             Platform.Jvm -> addFileToProject(platform, fileName, text).also { file ->
-                myFixture.configureFromExistingVirtualFile(file.virtualFile)
+                myFixture.openFile(file)
             }
         }
     }
