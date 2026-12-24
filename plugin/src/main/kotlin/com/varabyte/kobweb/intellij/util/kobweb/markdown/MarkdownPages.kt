@@ -70,7 +70,8 @@ private fun VirtualFile.toPageDefinition(
     pagesPackage: FqName,
     psiManager: PsiManager,
 ): PageDefinition? {
-    val dirs = VfsUtilCore.getRelativePath(parent, folder)?.split('/')?.filter { it.isNotEmpty() } ?: return null
+    val relativePath = VfsUtilCore.getRelativePath(this, folder) ?: return null
+    val dirs = relativePath.split('/').dropLast(1)
     val folderNames = mutableMapOf<FqName, String>()
     val pkg = dirs.fold(markdownPackage) { parentPkg, dir ->
         // Kobweb fails the build for folder names without a single valid character
@@ -93,7 +94,7 @@ private fun VirtualFile.toPageDefinition(
         .associateWith { folderNames[it] ?: it.shortName().asString() }
     val route = PageRouteResolver(pagesPackage, packageMappings)
         .resolve(pkg, nameWithoutExtension, frontMatter?.routeOverride) ?: return null
-    return PageDefinition("$pkg.$funName", route, markdownFile)
+    return PageDefinition("$pkg.$funName", route, markdownFile, displayName = relativePath)
 }
 
 /**

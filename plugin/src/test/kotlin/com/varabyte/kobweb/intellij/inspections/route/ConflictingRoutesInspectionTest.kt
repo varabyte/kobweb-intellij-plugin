@@ -304,4 +304,50 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
             """.trimIndent()
         )
     }
+
+    fun testPagesAtTheSameRouteAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        myFixture.addResourceToProject("markdown/Team.md", "# Team")
+        myFixture.addResourceToProject("markdown/blog/MyPost.md", "# My Post")
+
+        checkHighlighting(
+            Platform.Js,
+            "Company.kt",
+            """
+            package $TEST_GROUP.pages
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+
+            @Page("/team")
+            @Composable
+            fun <error descr="This page's route (\"/team\") is also used by `Team.md`, which will fail the build.">CompanyPage</error>() {
+            }
+
+            @Page("/blog/my-post")
+            @Composable
+            fun <error descr="This page's route (\"/blog/my-post\") is also used by `blog/MyPost.md`, which will fail the build.">PostPage</error>() {
+            }
+            """.trimIndent()
+        )
+    }
+
+    fun testPagesWithTheSameNameAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        myFixture.addResourceToProject("markdown/Team.md", "# Team")
+
+        checkHighlighting(
+            Platform.Js,
+            "Team.kt",
+            """
+            package $TEST_GROUP.pages
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.core.Page
+
+            @Page
+            @Composable
+            fun <error descr="This page's route (\"/team\") is also used by `Team.md`, which will fail the build.">TeamPage</error>() {
+            }
+            """.trimIndent()
+        )
+    }
 }

@@ -1,5 +1,7 @@
 package com.varabyte.kobweb.intellij.util.kobweb.route
 
+import com.intellij.psi.PsiElement
+
 /**
  * A route that Kobweb registers something at, e.g. "/users/{user}" for a page or an API endpoint.
  *
@@ -48,10 +50,14 @@ val Route.displayValue: String
  *
  * @property fqn The fully qualified name of the declaration, e.g. "com.example.pages.blog.PostPage".
  * @property route The route the declaration is registered at.
+ * @property sourceElement Where the declaration comes from, or null if we couldn't find it (e.g. it's in a library).
+ * @property displayName A name for the declaration that we can show to users.
  */
 interface RouteDefinition {
     val fqn: String
     val route: Route
+    val sourceElement: PsiElement?
+    val displayName: String get() = fqn
 }
 
 /**

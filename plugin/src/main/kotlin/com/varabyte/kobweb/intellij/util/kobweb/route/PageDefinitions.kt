@@ -26,11 +26,14 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
  * @property route The route the page is served at, e.g. "/blog/{post}".
  * @property sourceElement Where the page is defined, i.e. its function, or the Markdown file that Kobweb generates it from.
  *   This can be null if a library advertises a page that we couldn't find a declaration for.
+ * @property displayName A name for the page that we can show to users. For pages generated from a Markdown file, this
+ *   is the file's path inside its Markdown folder, e.g. "blog/Index.md", as users never see the generated function.
  */
 class PageDefinition(
     override val fqn: String,
     override val route: PageRoute,
-    val sourceElement: PsiElement?,
+    override val sourceElement: PsiElement?,
+    override val displayName: String = fqn,
 ) : RouteDefinition
 
 private fun Module.collectPages(): List<PageDefinition> {

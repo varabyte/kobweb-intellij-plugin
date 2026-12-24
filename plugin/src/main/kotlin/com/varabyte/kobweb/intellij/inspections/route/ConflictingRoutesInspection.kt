@@ -71,8 +71,7 @@ class ConflictingRoutesInspection : LocalInspectionTool() {
                 route: Route,
                 findDefinitions: KtCallableDeclaration.() -> List<RouteDefinition>,
             ) {
-                val ownFqn = fqName?.asString() ?: return
-                val others = findDefinitions().filter { definition -> definition.fqn != ownFqn }
+                val others = findDefinitions().filter { definition -> definition.sourceElement != this }
                 reportAnyDuplicates(route, others.filter { other -> other.route == route })
                 reportAnyConflictingDynamicSegments(route, others)
                 reportAnyShadowedOptionalSegment(route, others)
@@ -92,7 +91,7 @@ class ConflictingRoutesInspection : LocalInspectionTool() {
                     UxGlobals.textBundle.message(
                         messageKey,
                         route.displayValue,
-                        others.joinToString { definition -> "`${definition.fqn}`" },
+                        others.joinToString { definition -> "`${definition.displayName}`" },
                     ),
                 )
             }
@@ -119,7 +118,7 @@ class ConflictingRoutesInspection : LocalInspectionTool() {
                             messageKey,
                             route.displayValue,
                             segment,
-                            "`${other.fqn}`",
+                            "`${other.displayName}`",
                             other.route.displayValue,
                             otherSegment,
                         ),
@@ -152,7 +151,7 @@ class ConflictingRoutesInspection : LocalInspectionTool() {
                     UxGlobals.textBundle.message(
                         messageKey,
                         route.displayValue,
-                        "`${shadowing.fqn}`",
+                        "`${shadowing.displayName}`",
                         shadowing.route.displayValue,
                     ),
                 )

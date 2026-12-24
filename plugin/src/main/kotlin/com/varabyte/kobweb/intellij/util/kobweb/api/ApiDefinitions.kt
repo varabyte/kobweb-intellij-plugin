@@ -31,13 +31,13 @@ import org.jetbrains.kotlin.psi.KtProperty
  * @param R The type of route, i.e. [ApiRoute] for `@Api` functions, or [ApiStreamRoute] for streams.
  * @property fqn The fully qualified name of the declaration, e.g. "com.example.api.users.user".
  * @property route The route the endpoint is served at, e.g. "/users/{user}" (for `/api/users/{user}`).
- * @property declaration The endpoint's declaration. This can be null if a library advertises an endpoint that we
+ * @property sourceElement The endpoint's declaration. This can be null if a library advertises an endpoint that we
  *   couldn't find a declaration for.
  */
 class ApiDefinition<R : Route>(
     override val fqn: String,
     override val route: R,
-    val declaration: KtCallableDeclaration?,
+    override val sourceElement: KtCallableDeclaration?,
 ) : RouteDefinition
 
 /**

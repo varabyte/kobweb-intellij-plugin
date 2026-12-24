@@ -67,7 +67,7 @@ class ApiPathReference(element: KtStringTemplateExpression) : PsiReferenceBase<K
                 val path = element.unescapedText.removePrefix("/")
                 definitions.streams.firstOrNull { stream -> stream.route.path == path }
             }
-        }?.declaration
+        }?.sourceElement
     }
 
     // Renaming an endpoint's declaration doesn't change its route -- it is derived from the file name! So leave the

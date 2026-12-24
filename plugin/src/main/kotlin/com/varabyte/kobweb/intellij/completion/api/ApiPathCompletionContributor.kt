@@ -77,7 +77,7 @@ private object ApiPathCompletionProvider : CompletionProvider<CompletionParamete
         val path = if (withLeadingSlash) route.value else route.value.removePrefix("/")
         // Kobweb doesn't currently allow dynamic segments in stream routes (see `findApiStreamRoute`)
         val hasDynamicSegments = kind != ApiPathTarget.Kind.STREAM && route.hasDynamicSegments
-        return LookupElementBuilder.create(declaration ?: fqn, path)
+        return LookupElementBuilder.create(sourceElement ?: fqn, path)
             .withTypeText(fqn.substringAfterLast('.'))
             .withIcon(
                 when (kind) {
