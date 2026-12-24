@@ -32,6 +32,11 @@ fun Module.findMarkdownFolders(): List<VirtualFile> {
     return findKobwebProject()?.markdown?.folders.orEmpty().mapNotNull { it.findDirectory() }
 }
 
+/** Returns the Markdown folder (see [findMarkdownFolders]) that [file] is in, at any depth. */
+fun Module.findMarkdownFolderContaining(file: VirtualFile): VirtualFile? {
+    return findMarkdownFolders().firstOrNull { VfsUtilCore.isAncestor(it, file, /* strict = */ true) }
+}
+
 /**
  * Returns the pages that Kobweb generates from the Markdown files in this module's Markdown folders (see
  * [findMarkdownFolders]).

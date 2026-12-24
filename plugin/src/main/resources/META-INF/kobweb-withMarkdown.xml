@@ -10,5 +10,10 @@
                 isEnabledByDefault="true"
                 group="URL_PATH_GROUP"
                 bundle="bundles.KobwebBundle"/>
+
+        <!-- Must come before IntelliJ's own helper, which would update links relative to the resources folder -->
+        <psi.fileReferenceHelper
+                implementation="com.varabyte.kobweb.intellij.references.markdown.MarkdownFolderReferenceHelper"
+                order="first"/>
     </extensions>
 </idea-plugin>

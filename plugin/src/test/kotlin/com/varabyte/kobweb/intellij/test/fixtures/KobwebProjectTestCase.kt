@@ -32,6 +32,7 @@ import com.varabyte.kobweb.intellij.model.isFrameworkType
 import com.varabyte.kobweb.intellij.project.KobwebProject
 import com.varabyte.kobweb.intellij.project.KobwebProject.Source.Local
 import com.varabyte.kobweb.intellij.services.project.KobwebProjectCacheService
+import com.varabyte.kobweb.intellij.test.util.openFile
 import com.varabyte.kobweb.intellij.util.kobweb.KobwebPluginState
 import com.varabyte.kobweb.intellij.util.kobweb.kobwebPluginState
 import org.jetbrains.jps.model.java.JavaResourceRootType
@@ -159,6 +160,11 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
      */
     protected fun CodeInsightTestFixture.addResourceToProject(relativePath: String, text: String): PsiFile {
         return addFileToProject("$RESOURCES_PATH/$relativePath", text)
+    }
+
+    /** Like [addResourceToProject], but also opens the file in the editor, handling any `<caret>` in it. */
+    protected fun CodeInsightTestFixture.addAndOpenResource(relativePath: String, text: String): PsiFile {
+        return addResourceToProject(relativePath, text).also { openFile(it) }
     }
 
     /** Like [addResourceToProject], but returns a folder in the module's resources, creating it if needed. */

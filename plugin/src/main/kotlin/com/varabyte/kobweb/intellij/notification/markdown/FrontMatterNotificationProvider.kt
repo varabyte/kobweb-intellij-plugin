@@ -10,14 +10,13 @@ import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiManager
 import com.intellij.ui.EditorNotificationPanel
 import com.intellij.ui.EditorNotificationProvider
 import com.intellij.ui.EditorNotifications
 import com.varabyte.kobweb.intellij.services.markdown.FrontMatterReader
-import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownFolders
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownFolderContaining
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.hasFrontMatter
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
 import java.util.function.Function
@@ -45,7 +44,7 @@ class FrontMatterNotificationProvider : EditorNotificationProvider, DumbAware {
         if (PropertiesComponent.getInstance().isTrueValue(DISMISSED_PROPERTY)) return null
 
         val module = ModuleUtilCore.findModuleForFile(file, project) ?: return null
-        if (module.findMarkdownFolders().none { VfsUtilCore.isAncestor(it, file, /* strict = */ true) }) return null
+        if (module.findMarkdownFolderContaining(file) == null) return null
         if (PsiManager.getInstance(project).findFile(file)?.hasFrontMatter() != true) return null
 
         return Function { fileEditor -> createPanel(project, fileEditor) }
