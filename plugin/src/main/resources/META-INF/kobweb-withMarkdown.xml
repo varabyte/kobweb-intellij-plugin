@@ -1,5 +1,8 @@
 <!-- Features that are only available when IntelliJ's Markdown plugin is enabled (see the optional dependency in plugin.xml) -->
 <idea-plugin>
+    <!-- Front matter is YAML, which only gets parsed when the YAML plugin is enabled too -->
+    <depends optional="true" config-file="kobweb-withMarkdownAndYaml.xml">org.jetbrains.plugins.yaml</depends>
+
     <extensions defaultExtensionNs="com.intellij">
         <codeInsight.declarativeInlayProvider
                 implementationClass="com.varabyte.kobweb.intellij.inlay.markdown.MarkdownPageRouteInlayHintsProvider"

@@ -1,0 +1,21 @@
+<html lang="en">
+<body>
+Reports front matter values that have the wrong type.
+<p>
+When setting <code>routeOverride</code>, watch out for curly braces, which YAML reads as a map and not as a dynamic
+route.
+<p>
+This warning only applies to Kobweb's keys. Other keys are your own data and can hold anything.
+<pre><code>
+---
+routeOverride: {id}                 # Not OK -- a map
+routeOverride: "{id}"               # OK
+imports: .components.widgets.*      # Not OK -- a string, not a string list
+imports:
+    - .components.widgets.*         # OK
+imports: [".components.widgets.*"]  # Also OK
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
