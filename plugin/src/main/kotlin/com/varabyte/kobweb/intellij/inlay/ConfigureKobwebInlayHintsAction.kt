@@ -1,16 +1,19 @@
 package com.varabyte.kobweb.intellij.inlay
 
 import com.intellij.codeInsight.hints.declarative.InlayHintsProvider
+import com.intellij.codeInsight.hints.declarative.InlayHintsProviderExtensionBean
 import com.intellij.codeInsight.hints.settings.showInlaySettings
+import com.intellij.lang.Language
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import org.jetbrains.kotlin.idea.KotlinLanguage
+import com.varabyte.kobweb.intellij.inlay.markdown.MarkdownPageRouteInlayHintsProvider
 
 // Providers whose hints get this action in their menu
 private val SUPPORTED_PROVIDER_IDS = setOf(
     KobwebAnnotationInlayHintsProvider.PROVIDER_ID,
     KobwebPageRouteInlayHintsProvider.PROVIDER_ID,
+    MarkdownPageRouteInlayHintsProvider.PROVIDER_ID,
 )
 
 /**
@@ -28,6 +31,9 @@ class ConfigureKobwebInlayHintsAction : AnAction() {
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val providerId = e.getData(InlayHintsProvider.PROVIDER_ID) ?: return
-        showInlaySettings(project, KotlinLanguage.INSTANCE) { model -> model.id == providerId }
+        val registration = InlayHintsProviderExtensionBean.EP.extensionList.first { it.providerId == providerId }
+        // Could be Kotlin or Markdown
+        val language = Language.findLanguageByID(registration.language) ?: return
+        showInlaySettings(project, language) { model -> model.id == providerId }
     }
 }

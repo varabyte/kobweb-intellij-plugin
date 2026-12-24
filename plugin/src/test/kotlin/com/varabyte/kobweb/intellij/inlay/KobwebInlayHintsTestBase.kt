@@ -34,7 +34,7 @@ abstract class KobwebInlayHintsTestBase : KobwebApplicationTestCase() {
     protected fun doTest(
         @Language("kotlin") code: String,
         enabledOptions: Set<String> = emptySet(),
-        fileName: String = "InlayTest.kt",
+        filePath: String = "InlayTest.kt",
     ) {
         val provider = produceInlayProvider()
 
@@ -46,7 +46,8 @@ abstract class KobwebInlayHintsTestBase : KobwebApplicationTestCase() {
         require(unknownOptions.isEmpty()) { "Unknown options for ${registration.requiredProviderId()}: $unknownOptions" }
 
         val sourceText = InlayDumpUtil.removeInlays(code)
-        myFixture.configureByText(fileName, sourceText)
+        val file = myFixture.addFileToProject(filePath, sourceText)
+        myFixture.configureFromExistingVirtualFile(file.virtualFile)
 
         val passInfo = InlayProviderPassInfo(provider, registration.requiredProviderId(), options)
         val pass = ActionUtil.underModalProgress(project, "") {

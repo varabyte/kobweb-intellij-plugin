@@ -95,6 +95,7 @@ dependencies {
             "com.intellij.java", // For the New Project wizard's Gradle wrapper generation
             "com.intellij.modules.json",
             "org.jetbrains.plugins.yaml",
+            "org.intellij.plugins.markdown",
             "org.jetbrains.idea.gradle.dsl",
             "org.toml.lang",
         )

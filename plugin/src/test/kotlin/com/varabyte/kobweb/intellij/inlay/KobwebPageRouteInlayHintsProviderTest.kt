@@ -8,7 +8,7 @@ class KobwebPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
     override fun produceInlayProvider() = KobwebPageRouteInlayHintsProvider()
 
     private fun doTest(fileName: String, @Language("kotlin") code: String) {
-        doTest(code, fileName = fileName)
+        doTest(code, filePath = fileName)
     }
 
     fun testPageShowsRouteFromPackageAndFileName() = runProjectTest {
