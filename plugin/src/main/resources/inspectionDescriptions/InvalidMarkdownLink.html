@@ -1,0 +1,25 @@
+<html lang="en">
+<body>
+Reports links to Markdown files that Kobweb can't turn into a route.
+<p>
+When converting Markdown files into pages, Kobweb automatically rewrites links to other Markdown files as links to their
+routes.
+<p>
+The build will fail, however, if:
+<ul>
+    <li>the linked Markdown file isn't a page</li>
+    <li>the linked Markdown file overrides its route with a dynamic one (e.g. <code>{id}</code>)</li>
+</ul>
+<pre><code>
+&lt;!-- markdown/users/Profile.md --&gt;
+---
+routeOverride: "{}"
+---
+
+&lt;!-- markdown/blog/Index.md --&gt;
+[Post](Post.md)            &lt;!-- OK --&gt;
+[User](/users/Profile.md)  &lt;!-- Not OK -- Profile.md's route is dynamic --&gt;
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
