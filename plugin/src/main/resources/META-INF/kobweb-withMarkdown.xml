@@ -16,7 +16,7 @@
 
         <!-- Must come before IntelliJ's own helper, which would update links relative to the resources folder -->
         <psi.fileReferenceHelper
-                implementation="com.varabyte.kobweb.intellij.references.markdown.MarkdownFolderReferenceHelper"
+                implementation="com.varabyte.kobweb.intellij.references.markdown.MarkdownLinkReferenceHelper"
                 order="first"/>
 
         <localInspection
