@@ -395,16 +395,16 @@ private fun Scope.readPresentation(attributes: MutableMap<String, KtCallExpressi
     var presentation = presentation
     // Any paint other than `None` (e.g. `CurrentColor`, a color, or a gradient) draws something
     attributes.remove("fill")?.let { call ->
-        presentation = presentation.copy(isFilled = call.singleArgument().enumEntryName() != "None")
+        presentation = presentation.copy(isFilled = call.singleArgument().enumEntryName != "None")
     }
     attributes.remove("stroke")?.let { call ->
-        presentation = presentation.copy(isStroked = call.singleArgument().enumEntryName() != "None")
+        presentation = presentation.copy(isStroked = call.singleArgument().enumEntryName != "None")
     }
     attributes.remove("strokeWidth")?.let { call ->
         presentation = presentation.copy(strokeWidth = readNumber(call.singleArgument(), variables).toFloat())
     }
     attributes.remove("fillRule")?.let { call ->
-        val fillRule = when (call.singleArgument().enumEntryName()) {
+        val fillRule = when (call.singleArgument().enumEntryName) {
             "NonZero" -> Path2D.WIND_NON_ZERO
             "EvenOdd" -> Path2D.WIND_EVEN_ODD
             else -> unsupported(call)
@@ -412,7 +412,7 @@ private fun Scope.readPresentation(attributes: MutableMap<String, KtCallExpressi
         presentation = presentation.copy(fillRule = fillRule)
     }
     attributes.remove("strokeLineCap")?.let { call ->
-        val lineCap = when (call.singleArgument().enumEntryName()) {
+        val lineCap = when (call.singleArgument().enumEntryName) {
             "Butt" -> BasicStroke.CAP_BUTT
             "Round" -> BasicStroke.CAP_ROUND
             "Square" -> BasicStroke.CAP_SQUARE
@@ -421,7 +421,7 @@ private fun Scope.readPresentation(attributes: MutableMap<String, KtCallExpressi
         presentation = presentation.copy(lineCap = lineCap)
     }
     attributes.remove("strokeLineJoin")?.let { call ->
-        val lineJoin = when (call.singleArgument().enumEntryName()) {
+        val lineJoin = when (call.singleArgument().enumEntryName) {
             "Miter" -> BasicStroke.JOIN_MITER
             "Round" -> BasicStroke.JOIN_ROUND
             "Bevel" -> BasicStroke.JOIN_BEVEL
@@ -546,8 +546,8 @@ private fun KtExpression.asCall(receiver: String): KtCallExpression = when (this
 }
 
 /** The name of the enum entry this refers to, e.g. "Round" for `SVGStrokeLineCap.Round`. */
-private fun KtExpression.enumEntryName(): String =
-    ((this as? KtDotQualifiedExpression)?.selectorExpression ?: this).text
+private val KtExpression.enumEntryName: String
+    get() = ((this as? KtDotQualifiedExpression)?.selectorExpression ?: this).text
 
 /** The expression passed to this call's only argument, which may be a trailing lambda. */
 private fun KtCallExpression.singleArgument(): KtExpression =

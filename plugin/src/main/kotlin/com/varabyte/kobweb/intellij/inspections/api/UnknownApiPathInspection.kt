@@ -63,7 +63,7 @@ class UnknownApiPathInspection : LocalInspectionTool() {
                 }
                 holder.registerProblem(
                     expression,
-                    expression.linkPathRange(),
+                    expression.linkPathRange,
                     UxGlobals.textBundle.message(
                         if (includesApiPrefix) {
                             "inspection.unknown.api.path.api.prefix.display.text"

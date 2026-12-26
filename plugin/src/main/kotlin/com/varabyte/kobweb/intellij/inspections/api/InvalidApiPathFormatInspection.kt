@@ -34,9 +34,9 @@ class InvalidApiPathFormatInspection : LocalInspectionTool() {
                 val isFullUrl = expression.isFullUrl
                 val valueRange = ElementManipulators.getValueTextRange(expression)
                 // Everything after the path, if anything, is the query parameters and fragment
-                val queryAndFragmentRange = TextRange(expression.linkPathRange().endOffset, valueRange.endOffset)
+                val queryAndFragmentRange = TextRange(expression.linkPathRange.endOffset, valueRange.endOffset)
                     .takeIf { range -> !range.isEmpty }
-                val escapesRoot = !isFullUrl && expression.linkPathEscapesRoot()
+                val escapesRoot = !isFullUrl && expression.linkPathEscapesRoot
                 // Checked before analysis, as most strings are fine whatever the target holds
                 if (!isFullUrl && !escapesRoot && queryAndFragmentRange == null) return
 
@@ -51,7 +51,7 @@ class InvalidApiPathFormatInspection : LocalInspectionTool() {
 
                         escapesRoot -> holder.registerProblem(
                             expression,
-                            expression.linkPathRange(),
+                            expression.linkPathRange,
                             UxGlobals.textBundle.message(
                                 "inspection.invalid.api.path.format.escapes.root.display.text"
                             ),

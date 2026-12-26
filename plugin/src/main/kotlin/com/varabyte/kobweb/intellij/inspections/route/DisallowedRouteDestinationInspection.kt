@@ -63,7 +63,7 @@ class DisallowedRouteDestinationInspection : LocalInspectionTool() {
                     else -> return
                 }
 
-                holder.registerProblem(expression, expression.linkPathRange(), UxGlobals.textBundle.message(messageKey))
+                holder.registerProblem(expression, expression.linkPathRange, UxGlobals.textBundle.message(messageKey))
             }
         }
     }

@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 class KotlinRouteCandidate private constructor(
     private val stringExpr: KtStringTemplateExpression,
     path: LinkPath,
-) : RouteCandidate(stringExpr, stringExpr.linkPathRange(), path) {
+) : RouteCandidate(stringExpr, stringExpr.linkPathRange, path) {
     companion object {
         /** Returns the candidate for [stringExpr], or null if its path can't hold a route (see [LinkPath.parse]). */
         fun parse(stringExpr: KtStringTemplateExpression): KotlinRouteCandidate? {

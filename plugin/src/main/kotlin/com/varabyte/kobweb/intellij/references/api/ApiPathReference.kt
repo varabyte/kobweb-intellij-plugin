@@ -36,7 +36,7 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
  */
 class ApiPathReference(element: KtStringTemplateExpression) : PsiReferenceBase<KtStringTemplateExpression>(
     element,
-    element.linkPathRange(),
+    element.linkPathRange,
     // Soft, as paths that don't lead to any endpoint aren't necessarily errors (e.g. ones served by a library we can't
     // see into)
     /* soft = */ true,

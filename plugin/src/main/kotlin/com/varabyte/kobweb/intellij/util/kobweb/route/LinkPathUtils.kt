@@ -42,18 +42,19 @@ private val KtStringTemplateExpression.linkPathParts: List<LinkPath.Part>
 fun KtStringTemplateExpression.parseLinkPath(treatRelativeAsAbsolute: Boolean = false): LinkPath? =
     LinkPath.parse(linkPathParts, treatRelativeAsAbsolute)
 
-/** Returns true if this string is a path that uses `".."` to leave its root (see [LinkPath.escapesRoot]). */
-fun KtStringTemplateExpression.linkPathEscapesRoot(): Boolean = LinkPath.escapesRoot(linkPathParts)
+/** True if this string is a path that uses `".."` to leave its root (see [LinkPath.escapesRoot]). */
+val KtStringTemplateExpression.linkPathEscapesRoot: Boolean get() = LinkPath.escapesRoot(linkPathParts)
 
 /**
- * Returns the range of the path inside this string, i.e. without any query parameters or fragment.
+ * The range of the path inside this string, i.e. without any query parameters or fragment.
  */
-fun KtStringTemplateExpression.linkPathRange(): TextRange {
-    val valueRange = ElementManipulators.getValueTextRange(this)
-    val queryOrFragmentStart = entries
-        .filterIsInstance<KtLiteralStringTemplateEntry>()
-        .firstNotNullOfOrNull { entry ->
-            entry.text.indexOfAny(charArrayOf('?', '#')).takeIf { it >= 0 }?.let { entry.startOffsetInParent + it }
-        }
-    return if (queryOrFragmentStart != null) TextRange(valueRange.startOffset, queryOrFragmentStart) else valueRange
-}
+val KtStringTemplateExpression.linkPathRange: TextRange
+    get() {
+        val valueRange = ElementManipulators.getValueTextRange(this)
+        val queryOrFragmentStart = entries
+            .filterIsInstance<KtLiteralStringTemplateEntry>()
+            .firstNotNullOfOrNull { entry ->
+                entry.text.indexOfAny(charArrayOf('?', '#')).takeIf { it >= 0 }?.let { entry.startOffsetInParent + it }
+            }
+        return if (queryOrFragmentStart != null) TextRange(valueRange.startOffset, queryOrFragmentStart) else valueRange
+    }

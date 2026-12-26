@@ -19,6 +19,6 @@ class ReplaceRedirectedRouteQuickFix(private val newPath: String) : PsiUpdateMod
 
     override fun applyFix(project: Project, element: PsiElement, updater: ModPsiUpdater) {
         val stringExpr = element as? KtStringTemplateExpression ?: return
-        ElementManipulators.handleContentChange(stringExpr, stringExpr.linkPathRange(), newPath)
+        ElementManipulators.handleContentChange(stringExpr, stringExpr.linkPathRange, newPath)
     }
 }

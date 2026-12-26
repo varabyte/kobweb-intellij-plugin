@@ -23,13 +23,14 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 /**
- * Returns the range of the layout's name inside a layout path string, i.e. the part of the path after its last period.
+ * The range of the layout's name inside a layout path string, i.e. the part of the path after its last period.
  */
-private fun KtStringTemplateExpression.layoutNameRange(): TextRange {
-    val pathRange = ElementManipulators.getValueTextRange(this)
-    val path = ElementManipulators.getValueText(this)
-    return TextRange(pathRange.startOffset + path.lastIndexOf('.') + 1, pathRange.endOffset)
-}
+private val KtStringTemplateExpression.layoutNameRange: TextRange
+    get() {
+        val pathRange = ElementManipulators.getValueTextRange(this)
+        val path = ElementManipulators.getValueText(this)
+        return TextRange(pathRange.startOffset + path.lastIndexOf('.') + 1, pathRange.endOffset)
+    }
 
 /**
  * Returns every dot-separated suffix of this path, e.g. ".a.b.C" -> [".a.b.C", "a.b.C", "b.C", "C"].
@@ -49,7 +50,7 @@ private fun String.dottedSuffixes(): List<String> {
  */
 class LayoutPathReference(element: KtStringTemplateExpression) : PsiReferenceBase<KtStringTemplateExpression>(
     element,
-    element.layoutNameRange(),
+    element.layoutNameRange,
     // Soft, as we handle reporting invalid paths ourselves
     /* soft = */ true,
 ) {

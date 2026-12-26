@@ -45,7 +45,7 @@ class RedirectedRouteInspection : LocalInspectionTool() {
                 val newPath = redirectedPath.toString()
                 holder.registerProblem(
                     expression,
-                    expression.linkPathRange(),
+                    expression.linkPathRange,
                     UxGlobals.textBundle.message("inspection.redirected.route.display.text", newPath),
                     ReplaceRedirectedRouteQuickFix(newPath),
                     *listOfNotNull(GoToRedirectQuickFix.create(path, redirects)).toTypedArray(),
