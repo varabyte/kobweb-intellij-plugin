@@ -60,7 +60,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
             fun Nav(router: Router) {
                 Link("/blog/post")
                 Link("/blog/post/")
-                Link("<warning descr="This route doesn't correspond to any known page or public resource.">/blog/pots</warning>")
+                Link("<warning descr="This route doesn't lead to any known page or public file.">/blog/pots</warning>")
                 router.navigateTo("<warning>/about</warning>?ref=nav")
             }
             """.trimIndent(),

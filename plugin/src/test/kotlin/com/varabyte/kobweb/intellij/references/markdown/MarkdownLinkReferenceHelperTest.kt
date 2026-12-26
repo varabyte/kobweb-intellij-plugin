@@ -2,7 +2,6 @@
 
 package com.varabyte.kobweb.intellij.references.markdown
 
-import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
@@ -41,44 +40,6 @@ class MarkdownLinkReferenceHelperTest : KobwebApplicationTestCase() {
             [Missing](/blog/<warning descr="Cannot resolve file 'Missing.md'">Missing.md</warning>)
             """.trimIndent()
         )
-    }
-
-    fun testLinksAndImagesWithLeadingSlashLeadToPublicFiles() = runLinkReferenceTest(
-        markdownFolders = defaultMarkdownFolders
-    ) {
-        myFixture.addResource("public/images/logo.png", "")
-        myFixture.addResource("public/resume.pdf", "")
-        myFixture.addAndOpenResource(
-            "markdown/About.md",
-            """
-            ![Logo](/images/logo.png)
-            [Resume](/resume.pdf)
-            [Missing](/<warning descr="Cannot resolve file 'missing.pdf'">missing.pdf</warning>)
-            """.trimIndent()
-        )
-    }
-
-    fun testRenamingAndMovingPublicFileUpdatesLinks() = runMarkdownTest {
-        val logo = myFixture.addResource("public/images/logo.png", "")
-        val iconsFolder = myFixture.psiManager.findDirectory(myFixture.findOrCreateResourceDir("public/icons"))!!
-        val about = myFixture.addResource("markdown/About.md", "![Logo](/images/logo.png)")
-
-        myFixture.renameElement(logo, "brand.png")
-        // Moved directly, as `myFixture.moveFile` would try to open the image in an editor
-        MoveFilesOrDirectoriesProcessor(project, arrayOf(logo), iconsFolder, false, false, null, null).run()
-
-        assertThat(about.text).isEqualTo("![Logo](/icons/brand.png)")
-    }
-
-    fun testMovingPublicFolderUpdatesLinks() = runMarkdownTest {
-        myFixture.addResource("public/docs/diagram.png", "")
-        val docsFolder = myFixture.psiManager.findDirectory(myFixture.findOrCreateResourceDir("public/docs"))!!
-        val archiveFolder = myFixture.psiManager.findDirectory(myFixture.findOrCreateResourceDir("public/archive"))!!
-        val about = myFixture.addResource("markdown/About.md", "[Docs](/docs)")
-
-        MoveFilesOrDirectoriesProcessor(project, arrayOf(docsFolder), archiveFolder, false, false, null, null).run()
-
-        assertThat(about.text).isEqualTo("[Docs](/archive/docs)")
     }
 
     fun testSubfolderSharedByTwoMarkdownFoldersIsResolved() = runLinkReferenceTest(

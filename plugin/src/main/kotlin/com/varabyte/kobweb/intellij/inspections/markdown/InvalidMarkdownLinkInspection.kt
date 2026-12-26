@@ -19,6 +19,7 @@ import com.varabyte.kobweb.intellij.quickfixes.markdown.ReplaceMarkdownLinkPathQ
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownFolderContaining
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownFolders
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.pathRange
 import com.varabyte.kobweb.intellij.util.kobweb.route.findPages
 import com.varabyte.kobweb.intellij.util.kobweb.route.hasDynamicSegments
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
@@ -45,16 +46,10 @@ class InvalidMarkdownLinkInspection : LocalInspectionTool() {
                 // Kobweb only converts links, not images
                 if (linkDestination.parentOfType<MarkdownImage>() != null) return
 
-                val rangeInElement = linkDestination.text.let { text ->
-                    if (text.startsWith('<') && text.endsWith('>')) TextRange(1, text.length - 1)
-                    else TextRange.allOf(text)
-                }
-                val destination = rangeInElement.substring(linkDestination.text)
-                // A query or fragment (e.g. "Post.md#intro") isn't part of the file path
-                val linkPath = destination.substringBefore('?').substringBefore('#')
+                val linkPathRange = linkDestination.pathRange
+                val linkPath = linkPathRange.substring(linkDestination.text)
                 if (!linkPath.endsWith(".md") || linkPath.contains("://")) return
 
-                val linkPathRange = TextRange.from(rangeInElement.startOffset, linkPath.length)
                 val target = module.findLinkedMarkdownFile(relativePath, linkPath)
                 if (target == null) {
                     reportAnyLinkOnlyIntelliJResolves(linkDestination, linkPathRange)

@@ -27,5 +27,22 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.InvalidMarkdownLinkInspection"/>
+
+        <psi.referenceContributor
+                language="Markdown"
+                implementation="com.varabyte.kobweb.intellij.references.markdown.MarkdownRouteReferenceContributor"/>
+
+        <localInspection
+                language="Markdown"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.unknown.markdown.route.display.name"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.UnknownMarkdownRouteInspection"/>
+
+        <lang.inspectionSuppressor
+                language="Markdown"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.MarkdownRouteLinkInspectionSuppressor"/>
     </extensions>
 </idea-plugin>

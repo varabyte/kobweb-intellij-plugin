@@ -1,0 +1,15 @@
+<html lang="en">
+<body>
+Reports links and images in Markdown pages that don't lead to any page or public file, which are usually typos or
+links to pages that were moved or deleted.
+<pre><code>
+&lt;!-- markdown/blog/Post.md is served at "/blog/post" --&gt;
+[Post](/blog/post)  &lt;!-- Found --&gt;
+[Post](/blog/pots)  &lt;!-- Not found --&gt;
+&lt;!-- resources/public/images/logo.png is served at "/images/logo.png" --&gt;
+![Logo](/images/logo.png)  &lt;!-- Found --&gt;
+![Logo](/imgaes/logo.png)  &lt;!-- Not found --&gt;
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
