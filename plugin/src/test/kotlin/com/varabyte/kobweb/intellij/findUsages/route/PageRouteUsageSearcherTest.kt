@@ -151,4 +151,50 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
             "Nav.kt: Link(\"[/]\")",
         )
     }
+
+    fun testMarkdownLinkUsages() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        myFixture.addResource(
+            "markdown/blog/Archive.md",
+            """
+            [Post](/blog/post)
+            [Home](/)
+            [Not a link to the post](/blog/post-2)
+            """.trimIndent()
+        )
+
+        assertThat(project.findUsages(blogPostPage)).containsExactly(
+            "Archive.md: [Post]([/blog/post])",
+            "Nav.kt: Anchor(\"[/blog/post]#comments\")",
+            "Nav.kt: Link(\"[/blog/post]\")",
+        )
+        assertThat(project.findUsages(homePage)).containsExactly(
+            "Archive.md: [Home]([/])",
+            "Nav.kt: Link(\"[/]\")",
+        )
+    }
+
+    fun testMarkdownPageUsages() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        val aboutPage = myFixture.addResource("markdown/About.md", "# About")
+        myFixture.addResource("markdown/Contact.md", "[About](/about)")
+        myFixture.addFileToProject(
+            "components/Footer.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.components
+
+            import androidx.compose.runtime.Composable
+            import com.varabyte.kobweb.silk.components.navigation.Link
+
+            @Composable
+            fun Footer() {
+                Link("/about")
+            }
+            """.trimIndent()
+        )
+
+        assertThat(project.findUsages(aboutPage)).containsExactly(
+            "Contact.md: [About]([/about])",
+            "Footer.kt: Link(\"[/about]\")",
+        )
+    }
 }

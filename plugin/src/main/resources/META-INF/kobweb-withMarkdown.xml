@@ -44,5 +44,7 @@
         <lang.inspectionSuppressor
                 language="Markdown"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.MarkdownRouteLinkInspectionSuppressor"/>
+
+        <customUsageSearcher implementation="com.varabyte.kobweb.intellij.findUsages.markdown.MarkdownPageRouteUsageSearcher"/>
     </extensions>
 </idea-plugin>

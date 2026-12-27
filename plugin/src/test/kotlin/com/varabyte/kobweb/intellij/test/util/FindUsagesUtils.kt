@@ -59,5 +59,6 @@ fun Project.findUsages(element: PsiElement): List<String> {
     return usages
         .filterIsInstance<UsageInfo2UsageAdapter>()
         .map { usage -> "${usage.file.name}: ${usage.toLineWithUsageBracketed(this)}" }
+        .distinct()
         .sorted()
 }

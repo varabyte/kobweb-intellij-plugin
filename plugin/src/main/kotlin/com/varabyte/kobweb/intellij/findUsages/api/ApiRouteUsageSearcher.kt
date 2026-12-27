@@ -8,16 +8,18 @@ import com.intellij.usageView.UsageInfo
 import com.intellij.usages.Usage
 import com.intellij.usages.UsageInfo2UsageAdapter
 import com.intellij.util.Processor
-import com.varabyte.kobweb.intellij.findUsages.route.processCandidateStrings
+import com.varabyte.kobweb.intellij.findUsages.route.processCandidateRouteElements
 import com.varabyte.kobweb.intellij.references.api.ApiPathReference
 import com.varabyte.kobweb.intellij.util.kobweb.api.findApiRoute
 import com.varabyte.kobweb.intellij.util.kobweb.api.findApiStreamRoute
 import com.varabyte.kobweb.intellij.util.kobweb.isInReadableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.route.Route
 import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtProperty
+import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
  * When finding usages of an API endpoint, include the paths that lead to it, e.g. `window.api.get("hello")` for the
@@ -39,7 +41,12 @@ class ApiRouteUsageSearcher : CustomUsageSearcher() {
             route?.let { (element as KtCallableDeclaration) to route }
         } ?: return
 
-        route.processCandidateStrings(element.project, options.searchScope) { stringExpr ->
+        element.project.processCandidateRouteElements(
+            route,
+            options.searchScope,
+            KotlinFileType.INSTANCE,
+            KtStringTemplateExpression::class.java,
+        ) { stringExpr ->
             stringExpr.references
                 .filterIsInstance<ApiPathReference>()
                 .filter { reference -> reference.isReferenceTo(endpoint) }

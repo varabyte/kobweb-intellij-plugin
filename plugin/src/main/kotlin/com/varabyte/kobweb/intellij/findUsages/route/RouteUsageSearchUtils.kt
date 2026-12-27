@@ -1,7 +1,9 @@
 package com.varabyte.kobweb.intellij.findUsages.route
 
 import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.FileTypeIndex
 import com.intellij.psi.search.GlobalSearchScope
@@ -10,12 +12,9 @@ import com.intellij.psi.search.PsiSearchHelper
 import com.intellij.psi.search.SearchScope
 import com.intellij.psi.search.UsageSearchContext
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.psi.util.parentOfType
 import com.varabyte.kobweb.intellij.util.kobweb.route.DynamicRouteSegment
 import com.varabyte.kobweb.intellij.util.kobweb.route.Route
 import com.varabyte.kobweb.intellij.util.kobweb.route.segments
-import org.jetbrains.kotlin.idea.KotlinFileType
-import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -36,47 +35,55 @@ private val Route.searchText: String?
     get() = segments.lastOrNull { segment -> segment.isNotEmpty() && DynamicRouteSegment.tryCreate(segment) == null }
 
 /**
- * Calls [process] with every string in [scope] (in Kotlin files).
+ * Calls [process] with every element of [elementClass] in [scope] (in files of [fileType]).
  */
-private fun SearchScope.forEachString(process: (KtStringTemplateExpression) -> Unit) {
+private fun <T : PsiElement> SearchScope.forEachElement(
+    fileType: FileType,
+    elementClass: Class<T>,
+    process: (T) -> Unit,
+) {
     val rootElements = when (this) {
         is LocalSearchScope -> scope.toList()
         is GlobalSearchScope -> {
             val psiManager = PsiManager.getInstance(project ?: return)
-            FileTypeIndex.getFiles(KotlinFileType.INSTANCE, this).mapNotNull { file -> psiManager.findFile(file) }
+            FileTypeIndex.getFiles(fileType, this).mapNotNull { file -> psiManager.findFile(file) }
         }
         else -> return
     }
     rootElements.forEach { root ->
-        PsiTreeUtil.collectElementsOfType(root, KtStringTemplateExpression::class.java).forEach(process)
+        PsiTreeUtil.collectElementsOfType(root, elementClass).forEach(process)
     }
 }
 
 /**
- * Calls [process] (in a read action) with every string in [scope] that might lead to this route, each at most once.
+ * Calls [process] (in a read action) with every element of [elementClass] in [scope] (in files of [fileType]) that
+ * might lead to [route], each at most once.
  *
- * This only narrows down the strings to check (see [searchText]), so [process] still needs to check whether each one
- * actually leads to this route, e.g. by resolving its reference.
+ * This only narrows down the elements to check, so [process] still needs to check whether each one actually leads to
+ * [route], e.g. by resolving its reference.
  */
-internal fun Route.processCandidateStrings(
-    project: Project,
+internal fun <T : PsiElement> Project.processCandidateRouteElements(
+    route: Route,
     scope: SearchScope,
-    process: (KtStringTemplateExpression) -> Unit
+    fileType: FileType,
+    elementClass: Class<T>,
+    process: (T) -> Unit
 ) {
     // IntelliJ searches files in parallel, and when a write action interrupts the search, it searches the interrupted
-    // files again. So only count a string as done once it's fully processed, or the retry would skip it.
-    val processedStrings = ConcurrentHashMap.newKeySet<KtStringTemplateExpression>()
-    fun processString(stringExpr: KtStringTemplateExpression) {
-        if (stringExpr in processedStrings) return
-        process(stringExpr)
-        processedStrings.add(stringExpr)
+    // files again. So only count an element as done once it's fully processed, or the retry would skip it.
+    val processedElements = ConcurrentHashMap.newKeySet<T>()
+    fun processElement(element: T) {
+        if (element in processedElements) return
+        process(element)
+        processedElements.add(element)
     }
 
-    val searchText = searchText
+    val searchText = route.searchText
     if (searchText != null) {
-        PsiSearchHelper.getInstance(project).processElementsWithWord(
+        PsiSearchHelper.getInstance(this).processElementsWithWord(
             { occurrence, _ ->
-                occurrence.parentOfType<KtStringTemplateExpression>(withSelf = true)?.let(::processString)
+                PsiTreeUtil.getParentOfType(occurrence, elementClass, /* strict = */ false)
+                    ?.let(::processElement)
                 true
             },
             scope,
@@ -85,8 +92,8 @@ internal fun Route.processCandidateStrings(
             /* caseSensitive = */ true,
         )
     } else {
-        // Without any text to look up, we have to check every string, but routes without any static segments are rare
+        // Without any text to look up, we have to check every element, but routes without any static segments are rare
         // (e.g. the home page, "/")
-        ReadAction.runBlocking<Throwable> { scope.forEachString(::processString) }
+        ReadAction.runBlocking<Throwable> { scope.forEachElement(fileType, elementClass, ::processElement) }
     }
 }
