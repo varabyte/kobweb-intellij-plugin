@@ -1,13 +1,11 @@
 package com.varabyte.kobweb.intellij.lineMarkers.icons
 
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.application.WriteIntentReadAction
 import com.intellij.openapi.command.WriteCommandAction
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.intellij.psi.PsiFile
 import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.dsl.builder.RightGap
 import com.intellij.ui.dsl.builder.Row
@@ -44,8 +42,8 @@ class SilkIconPopup(private val call: KtCallExpression, private val iconPreviews
     private val previews get() = iconPreviews.all
 
     // Captured up front, as reading PSI requires a read action, which the popup's Swing listeners don't run in
-    private val file = ReadAction.computeBlocking<PsiFile, RuntimeException> { call.containingFile }
-    private val project = ReadAction.computeBlocking<Project, RuntimeException> { call.project }
+    private val file = runReadActionBlocking { call.containingFile }
+    private val project = runReadActionBlocking { call.project }
 
     fun show(point: RelativePoint) {
         val defaultPreview = previews.first()

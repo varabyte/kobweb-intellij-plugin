@@ -2,7 +2,7 @@ package com.varabyte.kobweb.intellij.findUsages.worker
 
 import com.intellij.find.findUsages.CustomUsageSearcher
 import com.intellij.find.findUsages.FindUsagesOptions
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.psi.PsiElement
 import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.usageView.UsageInfo
@@ -30,11 +30,12 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
  */
 class WorkerFactoryUsageSearcher : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val workerClass = ReadAction.computeBlocking<PsiElement?, Throwable> {
-            if (!element.isInReadableKobwebProject(KobwebProjectTypes.WorkerOnly)) return@computeBlocking null
-            val factoryClass = (element as? KtClassOrObject)?.asWorkerFactoryClass() ?: return@computeBlocking null
+        val workerClass = runReadActionBlocking {
+            if (!element.isInReadableKobwebProject(KobwebProjectTypes.WorkerOnly)) return@runReadActionBlocking null
+            val factoryClass = (element as? KtClassOrObject)?.asWorkerFactoryClass()
+                ?: return@runReadActionBlocking null
             val fqcnOverride = element.findKobwebProject()?.worker?.fqcn
-            val workerClassId = factoryClass.computeWorkerClassId(fqcnOverride) ?: return@computeBlocking null
+            val workerClassId = factoryClass.computeWorkerClassId(fqcnOverride) ?: return@runReadActionBlocking null
             analyze(factoryClass.ktClass) { factoryClass.findSynthesizedWorkerClass(workerClassId) }
         } ?: return
 

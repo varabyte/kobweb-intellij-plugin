@@ -2,7 +2,7 @@ package com.varabyte.kobweb.intellij.findUsages.route
 
 import com.intellij.find.findUsages.CustomUsageSearcher
 import com.intellij.find.findUsages.FindUsagesOptions
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.psi.PsiElement
 import com.intellij.usageView.UsageInfo
@@ -11,7 +11,6 @@ import com.intellij.usages.UsageInfo2UsageAdapter
 import com.intellij.util.Processor
 import com.varabyte.kobweb.intellij.references.route.RouteReference
 import com.varabyte.kobweb.intellij.util.kobweb.isInReadableKobwebProject
-import com.varabyte.kobweb.intellij.util.kobweb.route.PageDefinition
 import com.varabyte.kobweb.intellij.util.kobweb.route.findPages
 
 /**
@@ -30,8 +29,8 @@ abstract class PageRouteUsageSearcher<T : PsiElement>(
     private val elementClass: Class<T>,
 ) : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val page = ReadAction.computeBlocking<PageDefinition?, Throwable> {
-            if (!element.isInReadableKobwebProject()) return@computeBlocking null
+        val page = runReadActionBlocking {
+            if (!element.isInReadableKobwebProject()) return@runReadActionBlocking null
             element.findPages().firstOrNull { page -> page.sourceElement == element }
         } ?: return
 

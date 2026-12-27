@@ -1,6 +1,6 @@
 package com.varabyte.kobweb.intellij.findUsages.route
 
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
@@ -94,6 +94,6 @@ internal fun <T : PsiElement> Project.processCandidateRouteElements(
     } else {
         // Without any text to look up, we have to check every element, but routes without any static segments are rare
         // (e.g. the home page, "/")
-        ReadAction.runBlocking<Throwable> { scope.forEachElement(fileType, elementClass, ::processElement) }
+        runReadActionBlocking { scope.forEachElement(fileType, elementClass, ::processElement) }
     }
 }

@@ -1,6 +1,6 @@
 package com.varabyte.kobweb.intellij.services.templates
 
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
@@ -74,7 +74,7 @@ class ModuleTemplateVersionsService(private val coroutineScope: CoroutineScope) 
 
         /** The `[versions]` table of a version catalog, e.g. `"kobweb"` to `"0.25.1"`. */
         internal fun readVersions(project: Project, catalogText: String): Map<String, String> =
-            ReadAction.computeBlocking<Map<String, String>, Throwable> {
+            runReadActionBlocking {
                 val file = PsiFileFactory.getInstance(project)
                     .createFileFromText("libs.versions.toml", TomlLanguage, catalogText) as TomlFile
                 val versionsTable = file.childrenOfType<TomlTable>().firstOrNull { it.header.key?.text == "versions" }

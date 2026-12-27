@@ -1,7 +1,7 @@
 package com.varabyte.kobweb.intellij.schema.markdown
 
 import com.intellij.json.JsonFileType
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -29,8 +29,8 @@ class FrontMatterSchemaProviderFactory : JsonSchemaProviderFactory, DumbAware {
         listOf(FrontMatterSchemaProvider(project))
 
     private class FrontMatterSchemaProvider(private val project: Project) : JsonSchemaFileProvider {
-        override fun isAvailable(file: VirtualFile): Boolean = ReadAction.computeBlocking<Boolean, Throwable> {
-            if (!file.isValid) return@computeBlocking false
+        override fun isAvailable(file: VirtualFile): Boolean = runReadActionBlocking {
+            if (!file.isValid) return@runReadActionBlocking false
             val yamlFile = PsiManager.getInstance(project).findFile(file) as? YAMLFile
             yamlFile?.isWritableKobwebFrontMatter() == true
         }

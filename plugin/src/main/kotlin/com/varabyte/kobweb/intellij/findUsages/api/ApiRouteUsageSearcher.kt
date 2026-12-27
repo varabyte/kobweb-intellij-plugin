@@ -2,7 +2,7 @@ package com.varabyte.kobweb.intellij.findUsages.api
 
 import com.intellij.find.findUsages.CustomUsageSearcher
 import com.intellij.find.findUsages.FindUsagesOptions
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.psi.PsiElement
 import com.intellij.usageView.UsageInfo
 import com.intellij.usages.Usage
@@ -13,7 +13,6 @@ import com.varabyte.kobweb.intellij.references.api.ApiPathReference
 import com.varabyte.kobweb.intellij.util.kobweb.api.findApiRoute
 import com.varabyte.kobweb.intellij.util.kobweb.api.findApiStreamRoute
 import com.varabyte.kobweb.intellij.util.kobweb.isInReadableKobwebProject
-import com.varabyte.kobweb.intellij.util.kobweb.route.Route
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
@@ -31,8 +30,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
  */
 class ApiRouteUsageSearcher : CustomUsageSearcher() {
     override fun processElementUsages(element: PsiElement, processor: Processor<in Usage>, options: FindUsagesOptions) {
-        val (endpoint, route) = ReadAction.computeBlocking<Pair<KtCallableDeclaration, Route>?, Throwable> {
-            if (!element.isInReadableKobwebProject()) return@computeBlocking null
+        val (endpoint, route) = runReadActionBlocking {
+            if (!element.isInReadableKobwebProject()) return@runReadActionBlocking null
             val route = when (element) {
                 is KtNamedFunction -> element.findApiRoute()
                 is KtProperty -> analyze(element) { element.findApiStreamRoute() }
