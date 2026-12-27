@@ -16,6 +16,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.route.Route
 import com.varabyte.kobweb.intellij.util.kobweb.route.segments
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Text to search for when finding strings that lead to this route, e.g. "post" for "/blog/post".
@@ -62,9 +63,13 @@ internal fun Route.processCandidateStrings(
     scope: SearchScope,
     process: (KtStringTemplateExpression) -> Unit
 ) {
-    val visitedStrings = mutableSetOf<KtStringTemplateExpression>()
+    // IntelliJ searches files in parallel, and when a write action interrupts the search, it searches the interrupted
+    // files again. So only count a string as done once it's fully processed, or the retry would skip it.
+    val processedStrings = ConcurrentHashMap.newKeySet<KtStringTemplateExpression>()
     fun processString(stringExpr: KtStringTemplateExpression) {
-        if (visitedStrings.add(stringExpr)) process(stringExpr)
+        if (stringExpr in processedStrings) return
+        process(stringExpr)
+        processedStrings.add(stringExpr)
     }
 
     val searchText = searchText

@@ -3,16 +3,17 @@ package com.varabyte.kobweb.intellij.test.util
 import com.intellij.find.FindManager
 import com.intellij.find.findUsages.FindUsagesManager
 import com.intellij.find.impl.FindManagerImpl
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.progress.EmptyProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
+import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.usages.Usage
 import com.intellij.usages.UsageInfo2UsageAdapter
-import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
-import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /** Returns the (trimmed) line of code this usage appears on, with the usage itself wrapped in brackets. */
 private fun UsageInfo2UsageAdapter.toLineWithUsageBracketed(project: Project): String {
@@ -34,7 +35,6 @@ private fun UsageInfo2UsageAdapter.toLineWithUsageBracketed(project: Project): S
  *   file name. For example: `"Usage.kt: val worker = [CalculatePiWorker] { ... }"`. This mirrors what the Find Usages
  *   window shows.
  */
-@OptIn(KaAllowAnalysisOnEdt::class)
 fun Project.findUsages(element: PsiElement): List<String> {
     val findUsagesManager = (FindManager.getInstance(this) as FindManagerImpl).findUsagesManager
     val handler = findUsagesManager.getFindUsagesHandler(element, false)!!
@@ -45,14 +45,17 @@ fun Project.findUsages(element: PsiElement): List<String> {
         handler.getFindUsagesOptions(null),
     )
 
-    val usages = mutableListOf<Usage>()
-    allowAnalysisOnEdt {
-        // Usage searches expect to run with a progress indicator, as they do in the IDE
+    // Search in the background with a progress indicator, as the Find Usages action does. This also lets write actions on
+    // the EDT interrupt the search, which IntelliJ then retries, so searchers have to handle that like in the real IDE.
+    val usages = ConcurrentLinkedQueue<Usage>()
+    val search = ApplicationManager.getApplication().executeOnPooledThread {
         ProgressManager.getInstance().runProcess(
             { searcher.generate { usage -> usages.add(usage); true } },
             EmptyProgressIndicator(),
         )
     }
+    // Handles EDT events while waiting, so write actions can still interrupt the search
+    PlatformTestUtil.waitForFuture(search)
     return usages
         .filterIsInstance<UsageInfo2UsageAdapter>()
         .map { usage -> "${usage.file.name}: ${usage.toLineWithUsageBracketed(this)}" }
