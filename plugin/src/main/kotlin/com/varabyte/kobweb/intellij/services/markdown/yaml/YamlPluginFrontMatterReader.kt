@@ -4,6 +4,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFileFactory
 import com.varabyte.kobweb.intellij.services.markdown.FrontMatterReader
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.FrontMatter
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.FrontMatterKey
 import org.jetbrains.yaml.YAMLFileType
 import org.jetbrains.yaml.YAMLUtil
 import org.jetbrains.yaml.psi.YAMLFile
@@ -17,7 +18,8 @@ internal class YamlPluginFrontMatterReader : FrontMatterReader {
         val yamlFile = PsiFileFactory.getInstance(project)
             .createFileFromText("front-matter.yaml", YAMLFileType.YML, yaml) as YAMLFile
 
-        fun read(key: String) = (YAMLUtil.getQualifiedKeyInFile(yamlFile, key)?.value as? YAMLScalar)?.textValue
-        return FrontMatter(routeOverride = read("routeOverride"), funName = read("funName"))
+        fun read(key: FrontMatterKey) =
+            (YAMLUtil.getQualifiedKeyInFile(yamlFile, key.text)?.value as? YAMLScalar)?.textValue
+        return FrontMatter(routeOverride = read(FrontMatterKey.ROUTE_OVERRIDE), funName = read(FrontMatterKey.FUN_NAME))
     }
 }

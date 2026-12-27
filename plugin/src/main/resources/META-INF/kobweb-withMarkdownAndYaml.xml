@@ -9,5 +9,15 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.WrongFrontMatterTypeInspection"/>
+        <completion.contributor
+                language="yaml"
+                implementationClass="com.varabyte.kobweb.intellij.completion.markdown.yaml.FrontMatterKeyCompletionContributor"/>
+    </extensions>
+    <!-- The YAML plugin depends on the JSON plugin, so it's always available here -->
+    <extensions defaultExtensionNs="JavaScript.JsonSchema">
+        <!-- First, so our empty schema beats the Markdown plugin's generic one -->
+        <ProviderFactory
+                order="first"
+                implementation="com.varabyte.kobweb.intellij.schema.markdown.FrontMatterSchemaProviderFactory"/>
     </extensions>
 </idea-plugin>
