@@ -6,9 +6,11 @@ import com.intellij.codeInsight.completion.InsertionContext
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.ElementManipulator
 import com.intellij.psi.ElementManipulators
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiReferenceBase
 import com.varabyte.kobweb.intellij.util.kobweb.PackageShortcuts
 import com.varabyte.kobweb.intellij.util.kobweb.layout.LayoutDefinition
@@ -19,13 +21,13 @@ import org.jetbrains.kotlin.asJava.unwrapped
 import org.jetbrains.kotlin.idea.KotlinIcons
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtNamedFunction
-import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
+import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 
 /**
- * The range of the layout's name inside a layout path string, i.e. the part of the path after its last period.
+ * The range of the layout's name inside a layout path, i.e. the part of the path after its last period.
  */
-private val KtStringTemplateExpression.layoutNameRange: TextRange
+private val PsiElement.layoutNameRange: TextRange
     get() {
         val pathRange = ElementManipulators.getValueTextRange(this)
         val path = ElementManipulators.getValueText(this)
@@ -40,27 +42,52 @@ private fun String.dottedSuffixes(): List<String> {
 }
 
 /**
- * A reference from the path inside a `@Layout("...")` annotation to the layout function it points at.
+ * A reference from a layout path to the layout function it points at.
  *
  * For example, `@Layout(".components.layouts.PageLayout")` points at `fun PageLayout` in the
- * `com.example.components.layouts` package (assuming the project's group is "com.example").
+ * `com.example.components.layouts` package (assuming the project's group is "com.example"). Also,
+ * `layout: .components.layouts.PageLayout` in Markdown front matter.
+ *
+ * The path must be [element]'s whole value, as we read and edit it through its [ElementManipulator].
  *
  * Note that the reference itself only covers the layout's name (e.g. `PageLayout`), as that's the only part a rename
  * changes. (Notably, renaming in place edits exactly the range of each reference.) Use [path] for the whole path.
  */
-class LayoutPathReference(element: KtStringTemplateExpression) : PsiReferenceBase<KtStringTemplateExpression>(
+class LayoutPathReference(element: PsiElement) : PsiReferenceBase<PsiElement>(
     element,
     element.layoutNameRange,
     // Soft, as we handle reporting invalid paths ourselves
     /* soft = */ true,
 ) {
+    companion object {
+        /**
+         * Returns the layout path reference that [element] is part of, e.g. for the leaf under the caret.
+         */
+        fun findAt(element: PsiElement): LayoutPathReference? {
+            return element.parentsWithSelf
+                .takeWhile { it !is PsiFile }
+                .filter { ElementManipulators.getManipulator(it) != null }
+                .firstNotNullOfOrNull { it.references.filterIsInstance<LayoutPathReference>().firstOrNull() }
+        }
+    }
+
+    init {
+        // A missing manipulator usually means the reference was put on the wrong element, e.g. a token inside a string
+        // literal instead of the literal itself. Pass the element that holds the whole path, or register an
+        // ElementManipulator for its class.
+        require(ElementManipulators.getManipulator(element) != null) {
+            "The element passed into LayoutPathReference (a ${element.javaClass.name}) does not have an " +
+                "ElementManipulator, meaning the caller probably passed in the wrong element."
+        }
+    }
+
     /**
      * The whole path, e.g. ".components.layouts.PageLayout".
      */
     val path: String get() = ElementManipulators.getValueText(element)
 
     /**
-     * The range of the whole path within [element] (i.e. without its quotes).
+     * The range of the whole path within [element] (e.g. without its quotes).
      *
      * This is in contrast to [rangeInElement], which only covers the layout's name.
      */
@@ -123,7 +150,7 @@ class LayoutPathReference(element: KtStringTemplateExpression) : PsiReferenceBas
 }
 
 /**
- * Makes a completed path replace the whole string, rather than just the part after its last period.
+ * Makes a completed path replace the whole path, rather than just the part after its last period.
  *
  * Completion only replaces the reference's range, which is just the layout's name, so anything typed before it (e.g.
  * the ".components." in ".components.PageLa") would otherwise stay in front of the inserted path.
@@ -131,10 +158,9 @@ class LayoutPathReference(element: KtStringTemplateExpression) : PsiReferenceBas
 private object ReplaceWholePathInsertHandler : InsertHandler<LookupElement> {
     override fun handleInsert(context: InsertionContext, item: LookupElement) {
         PsiDocumentManager.getInstance(context.project).commitDocument(context.document)
-        val stringExpr = context.file.findElementAt(context.startOffset)
-            ?.getStrictParentOfType<KtStringTemplateExpression>()
-            ?: return
-        val pathStart = stringExpr.textRange.startOffset + ElementManipulators.getValueTextRange(stringExpr).startOffset
+        val leaf = context.file.findElementAt(context.startOffset) ?: return
+        val reference = LayoutPathReference.findAt(leaf) ?: return
+        val pathStart = reference.element.textRange.startOffset + reference.pathRange.startOffset
         if (pathStart < context.startOffset) context.document.deleteString(pathStart, context.startOffset)
     }
 }

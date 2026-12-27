@@ -1,0 +1,16 @@
+<html lang="en">
+<body>
+Reports a front matter <code>layout</code> that Kobweb will reject when building your site.
+<p>
+A layout path must point at a function annotated with <code>@Layout</code>. Paths that start with a period are relative
+to your project's group. An empty value opts the page out of its default layout.
+<pre><code>
+---
+layout: .components.layouts.PageLayout     # OK
+layout: ""                                 # OK
+layout: .components.layouts.MissingLayout  # Not OK -- no such layout
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>

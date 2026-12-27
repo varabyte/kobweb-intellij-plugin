@@ -1,3 +1,5 @@
+@file:Suppress("SameParameterValue", "FunctionName")
+
 package com.varabyte.kobweb.intellij.references.layout
 
 import com.intellij.psi.JavaPsiFacade
@@ -60,10 +62,10 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
     }
 
     /**
-     * Moves the `PageLayout` function into a file in [packageName], using Kotlin's Move refactoring (e.g. F6).
+     * Moves the layout function in [layoutFile] into a file in [packageName], using Kotlin's Move refactoring (e.g. F6).
      */
-    private fun moveLayout(packageName: String) {
-        val layout = PsiTreeUtil.findChildOfType(addLayoutFile(), KtNamedFunction::class.java)!!
+    private fun moveLayout(layoutFile: KtFile, packageName: String) {
+        val layout = PsiTreeUtil.findChildOfType(layoutFile, KtNamedFunction::class.java)!!
         val descriptor = K2MoveOperationDescriptor.Declarations(
             project,
             listOf(layout),
@@ -81,11 +83,10 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
     }
 
     /**
-     * Moves the file containing the `PageLayout` function into [packageName], using Kotlin's Move refactoring for
-     * files (e.g. dragging the file into another package).
+     * Moves [layoutFile] into [packageName], using Kotlin's Move refactoring for files (e.g. dragging the file into
+     * another package).
      */
-    private fun moveLayoutFile(packageName: String) {
-        val layoutFile = addLayoutFile()
+    private fun moveLayoutFile(layoutFile: KtFile, packageName: String) {
         val descriptor = K2MoveOperationDescriptor.Files(
             project,
             listOf(
@@ -108,13 +109,14 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
      * Checks that moving the layout into [targetPackage] updates a page's `@Layout` path from [path] to [expectedPath].
      */
     private fun doTest(path: String, targetPackage: String, expectedPath: String) {
+        val layoutFile = addLayoutFile()
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(path),
         )
         myFixture.openFile(page)
 
-        moveLayout(targetPackage)
+        moveLayout(layoutFile, targetPackage)
 
         myFixture.checkResult(producePageUsingLayout(expectedPath))
     }
@@ -145,6 +147,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
     }
 
     fun testMovingLayoutUpdatesDefaultLayoutPath() = runProjectTest {
+        val layoutFile = addLayoutFile()
         val defaultLayout = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/DefaultLayout.kt",
             // language=kotlin
@@ -158,7 +161,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
         myFixture.openFile(defaultLayout)
 
-        moveLayout("$TEST_GROUP.components.site")
+        moveLayout(layoutFile, "$TEST_GROUP.components.site")
 
         myFixture.checkResult(
             // language=kotlin
@@ -172,19 +175,45 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
+    fun testMovingLayoutUpdatesFrontMatterPath() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        val layoutFile = addLayoutFile()
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            layout: .components.layouts.PageLayout
+            ---
+            # Index
+            """.trimIndent()
+        )
+
+        moveLayout(layoutFile, "$TEST_GROUP.components.site")
+
+        myFixture.checkResult(
+            """
+            ---
+            layout: .components.site.PageLayout
+            ---
+            # Index
+            """.trimIndent()
+        )
+    }
+
     fun testMovingLayoutFileUpdatesPath() = runProjectTest {
+        val layoutFile = addLayoutFile()
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
         myFixture.openFile(page)
 
-        moveLayoutFile("$TEST_GROUP.components.site")
+        moveLayoutFile(layoutFile, "$TEST_GROUP.components.site")
 
         myFixture.checkResult(producePageUsingLayout(".components.site.PageLayout"))
     }
 
     fun testMovingLayoutDirectoryUpdatesPath() = runProjectTest {
+        val layoutFile = addLayoutFile()
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
@@ -192,7 +221,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         myFixture.openFile(page)
 
         // Move the whole `layouts` directory into the `site` package
-        val layoutsDir = addLayoutFile().containingDirectory!!
+        val layoutsDir = layoutFile.containingDirectory!!
         val descriptor = K2MoveOperationDescriptor.Files(
             project,
             listOf(
@@ -217,12 +246,12 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
     }
 
     fun testRenamingLayoutPackageUpdatesPath() = runProjectTest {
+        addLayoutFile()
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
         myFixture.openFile(page)
-        addLayoutFile()
 
         myFixture.renameElement(JavaPsiFacade.getInstance(project).findPackage("$TEST_GROUP.components.layouts")!!, "site")
 
@@ -230,12 +259,12 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
     }
 
     fun testRenamingParentPackageUpdatesPath() = runProjectTest {
+        addLayoutFile()
         val page = myFixture.addFileToProject(
             "${TEST_GROUP.replace('.', '/')}/pages/HomePage.kt",
             producePageUsingLayout(".components.layouts.PageLayout"),
         )
         myFixture.openFile(page)
-        addLayoutFile()
 
         myFixture.renameElement(JavaPsiFacade.getInstance(project).findPackage("$TEST_GROUP.components")!!, "widgets")
 

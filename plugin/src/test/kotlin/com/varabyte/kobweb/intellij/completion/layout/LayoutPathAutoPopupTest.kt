@@ -81,6 +81,29 @@ class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
         )
     }
 
+    fun testTypingInFrontMatterLayoutShowsPopup() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        addLayout("BlogLayout")
+        addLayout("BlogPostLayout")
+        runInEdtAndWait {
+            myFixture.addAndOpenResource(
+                "markdown/Index.md",
+                """
+                ---
+                layout: <caret>
+                ---
+                # Index
+                """.trimIndent()
+            )
+        }
+
+        tester.typeWithPauses(".co")
+
+        assertThat(lookupStrings!!).containsExactly(
+            ".components.layouts.BlogLayout",
+            ".components.layouts.BlogPostLayout",
+        )
+    }
+
     fun testTypingInOtherStringsDoesNotShowPopup() = runProjectTest {
         addLayout("BlogLayout")
         configure(

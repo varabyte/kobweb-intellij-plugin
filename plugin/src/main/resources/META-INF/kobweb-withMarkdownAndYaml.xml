@@ -9,6 +9,17 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.WrongFrontMatterTypeInspection"/>
+        <localInspection
+                language="yaml"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.invalid.front.matter.layout.display.name"
+                enabledByDefault="true"
+                level="ERROR"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.InvalidFrontMatterLayoutInspection"/>
+        <psi.referenceContributor
+                language="yaml"
+                implementation="com.varabyte.kobweb.intellij.references.markdown.yaml.FrontMatterLayoutReferenceContributor"/>
         <completion.contributor
                 language="yaml"
                 implementationClass="com.varabyte.kobweb.intellij.completion.markdown.yaml.FrontMatterKeyCompletionContributor"/>
