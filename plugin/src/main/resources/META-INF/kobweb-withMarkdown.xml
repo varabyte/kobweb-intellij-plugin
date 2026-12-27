@@ -41,6 +41,15 @@
                 level="WARNING"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.UnknownMarkdownRouteInspection"/>
 
+        <localInspection
+                language="Markdown"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.disallowed.markdown.route.destination.display.name"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.DisallowedMarkdownRouteDestinationInspection"/>
+
         <lang.inspectionSuppressor
                 language="Markdown"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.MarkdownRouteLinkInspectionSuppressor"/>

@@ -1,0 +1,12 @@
+<html lang="en">
+<body>
+Reports links in Markdown pages that lead somewhere they aren't allowed to, such as a page in an image link.
+<pre><code>
+&lt;!-- markdown/About.md is served at "/about" --&gt;
+&lt;!-- resources/public/images/logo.png is served at "/images/logo.png" --&gt;
+![Logo](/images/logo.png)  &lt;!-- OK --&gt;
+![About](/about)           &lt;!-- Not OK, should not be an image --&gt;
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
