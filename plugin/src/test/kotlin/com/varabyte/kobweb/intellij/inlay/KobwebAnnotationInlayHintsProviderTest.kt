@@ -8,7 +8,7 @@ import com.varabyte.kobweb.intellij.test.util.choicesByName
 import com.varabyte.kobweb.intellij.test.util.performAndExecute
 import com.varabyte.kobweb.intellij.util.kobweb.layout.LayoutPathChooser
 import com.varabyte.kobweb.intellij.util.kobweb.layout.addNoLayoutAnnotation
-import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayout
+import com.varabyte.kobweb.intellij.util.kobweb.layout.findApplicableDefaultLayout
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 import org.intellij.lang.annotations.Language
@@ -230,7 +230,7 @@ class KobwebAnnotationInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         WriteCommandAction.runWriteCommandAction(project) { page.addNoLayoutAnnotation() }
 
         myFixture.checkResult(expected)
-        assertNull(page.findDefaultLayout())
+        assertNull(page.findApplicableDefaultLayout())
     }
 
     fun testOptingOutAddsNoLayoutAfterPage() = runProjectTest {

@@ -8,7 +8,7 @@ import com.intellij.modcommand.Presentation
 import com.intellij.modcommand.PsiUpdateModCommandAction
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.layout.addNoLayoutAnnotation
-import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayout
+import com.varabyte.kobweb.intellij.util.kobweb.layout.findApplicableDefaultLayout
 import com.varabyte.kobweb.intellij.util.psi.isInBody
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
 import org.jetbrains.kotlin.psi.KtNamedFunction
@@ -24,7 +24,7 @@ class OptOutOfDefaultLayoutIntention : PsiUpdateModCommandAction<KtNamedFunction
     override fun getPresentation(context: ActionContext, element: KtNamedFunction): Presentation? {
         if (!element.isInWritableKobwebProject()) return null
         if (element.isInBody(context.offset())) return null
-        if (element.findDefaultLayout() == null) return null
+        if (element.findApplicableDefaultLayout() == null) return null
         return Presentation.of(familyName)
     }
 

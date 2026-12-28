@@ -39,7 +39,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.layout.LayoutPathChooser
 import com.varabyte.kobweb.intellij.util.kobweb.layout.PAGE_FQN
 import com.varabyte.kobweb.intellij.util.kobweb.layout.addNoLayoutAnnotation
 import com.varabyte.kobweb.intellij.util.kobweb.layout.displayPath
-import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayout
+import com.varabyte.kobweb.intellij.util.kobweb.layout.findApplicableDefaultLayout
 import com.varabyte.kobweb.intellij.util.psi.isAnnotationOfType
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
@@ -101,7 +101,7 @@ class KobwebAnnotationInlayHintsProvider : InlayHintsProvider {
             override fun collectFromElement(element: PsiElement, sink: InlayTreeSink) {
                 val page = element as? KtNamedFunction ?: return
                 sink.whenOptionEnabled(DEFAULT_LAYOUT_OPTION) {
-                    val defaultLayout = page.findDefaultLayout() ?: return@whenOptionEnabled
+                    val defaultLayout = page.findApplicableDefaultLayout() ?: return@whenOptionEnabled
                     val pageAnnotation = page.annotationEntries.first { it.isAnnotationOfType(PAGE_FQN) }
                     val pagePayload = PsiPointerInlayActionPayload(SmartPointerManager.createPointer(page))
 

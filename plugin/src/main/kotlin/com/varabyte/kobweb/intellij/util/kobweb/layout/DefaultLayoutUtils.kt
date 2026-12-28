@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.idea.stubindex.KotlinAnnotationsIndex
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.isSubpackageOf
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
 
@@ -113,20 +114,12 @@ private fun Module.findDefaultLayouts(): List<DefaultLayout> {
 }
 
 /**
- * Returns the default layout set for this page's package, whether or not the page actually uses it, or null if there
- * isn't one.
+ * Returns the default layout that pages in [pagePackage] would use (if no explicit layout was declared).
  *
- * A page's default layout is the one set in the closest package containing it. Note that a page doesn't use it if it
- * specifies its own layout (with `@Layout`) or opts out of one (with `@NoLayout`); see [findDefaultLayout] for that.
- *
- * This always returns null for functions that aren't pages.
+ * That's the default layout set in the closest package containing [pagePackage].
  */
-fun KtNamedFunction.findPackageDefaultLayout(): DefaultLayout? {
-    if (!isTopLevel) return null
-    if (annotationEntries.none { it.isAnnotationOfType(PAGE_FQN) }) return null
-
-    val pagePackage = containingKtFile.packageFqName
-    return (module ?: return null).findDefaultLayouts()
+fun Module.findDefaultLayoutForPackage(pagePackage: FqName): DefaultLayout? {
+    return findDefaultLayouts()
         // Note: Kobweb itself checks this with a plain string prefix match, so a default layout set in "pages.blog"
         // would also apply to "pages.blogging". We match whole package segments instead, which is surely the intent.
         .filter { defaultLayout -> pagePackage.isSubpackageOf(defaultLayout.pagesPackage) }
@@ -143,19 +136,28 @@ fun KtNamedFunction.findPackageDefaultLayout(): DefaultLayout? {
 }
 
 /**
+ * @see Module.findDefaultLayoutForPackage
+ */
+fun KtFile.findDefaultLayout(): DefaultLayout? = module?.findDefaultLayoutForPackage(packageFqName)
+
+/**
  * Returns the default layout that this page uses, or null if it doesn't use one.
  *
- * A page uses the default layout set in the closest package containing it (see [findPackageDefaultLayout]), unless it
- * specifies its own layout (with `@Layout`) or opts out of one (with `@NoLayout`).
+ * A page uses its package's default layout (see [KtFile.findDefaultLayout]), unless it specifies its own layout (with
+ * `@Layout`) or opts out of one (with `@NoLayout`).
  *
  * This always returns null for functions that aren't pages.
  */
-fun KtNamedFunction.findDefaultLayout(): DefaultLayout? {
-    if (annotationEntries.any { it.isAnnotationOfType(LAYOUT_FQN) || it.isAnnotationOfType(NO_LAYOUT_FQN) }) {
-        return null
-    }
-    return findPackageDefaultLayout()
+fun KtNamedFunction.findApplicableDefaultLayout(): DefaultLayout? {
+    if (!isPage() || hasExplicitLayout()) return null
+    return containingKtFile.findDefaultLayout()
 }
+
+private fun KtNamedFunction.isPage() = isTopLevel && annotationEntries.any { it.isAnnotationOfType(PAGE_FQN) }
+
+/** True if this function sets its own layout with `@Layout`, or opts out of one with `@NoLayout`. */
+private fun KtNamedFunction.hasExplicitLayout() =
+    annotationEntries.any { it.isAnnotationOfType(LAYOUT_FQN) || it.isAnnotationOfType(NO_LAYOUT_FQN) }
 
 /**
  * A short, human-readable path for the file that sets this default layout, for showing to users (e.g. in tooltips and

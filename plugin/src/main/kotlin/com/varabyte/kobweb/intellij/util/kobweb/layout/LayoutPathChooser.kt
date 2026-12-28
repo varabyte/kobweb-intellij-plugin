@@ -60,7 +60,7 @@ class LayoutPathChooser(element: PsiElement) {
         // A layout can't be its own parent
         val annotatedFunction = target.getStrictParentOfType<KtNamedFunction>()
         // Choosing the default layout a page already uses wouldn't change anything
-        val defaultLayoutFqn = (target as? KtNamedFunction)?.findDefaultLayout()?.layout?.fqn
+        val defaultLayoutFqn = (target as? KtNamedFunction)?.findApplicableDefaultLayout()?.layout?.fqn
 
         choices = target.findLayouts()
             .filter { layout -> layout.function == null || layout.function != annotatedFunction }
@@ -97,8 +97,9 @@ class LayoutPathChooser(element: PsiElement) {
             .map { layout -> shortcuts.relativize(FqName(layout.fqn)) }
 
         if (paths.isEmpty()) return ModCommand.nop()
-        // Only offered for pages that opted out of their default layout with `@NoLayout` (see `choices`)
-        val packageDefaultPath = (target as? KtNamedFunction)?.findPackageDefaultLayout()
+        // We can't use `target.findApplicableDefaultLayout` because we know it is `@NoLayout`, so that method will
+        // always return null
+        val packageDefaultPath = (target as? KtNamedFunction)?.containingKtFile?.findDefaultLayout()
             ?.let { shortcuts.relativize(FqName(it.layout.fqn)) }
         return ModCommand.chooseAction(
             UxGlobals.textBundle.message("popups.layout.chooser.title"),

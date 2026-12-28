@@ -9,7 +9,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.layout.LAYOUT_FQN
 import com.varabyte.kobweb.intellij.util.kobweb.layout.LayoutPathChooser
 import com.varabyte.kobweb.intellij.util.kobweb.layout.PAGE_FQN
-import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayout
+import com.varabyte.kobweb.intellij.util.kobweb.layout.findApplicableDefaultLayout
 import com.varabyte.kobweb.intellij.util.kobweb.layout.layoutPathExpression
 import com.varabyte.kobweb.intellij.util.psi.isAnnotationOfType
 import com.varabyte.kobweb.intellij.util.psi.isInBody
@@ -73,7 +73,7 @@ class ChangeLayoutIntention : PsiBasedModCommandAction<KtElement>(KtElement::cla
         if (!element.isInWritableKobwebProject()) return null
         val hasLayout = element !is KtNamedFunction
             || element.annotationEntries.any { it.isAnnotationOfType(LAYOUT_FQN) }
-            || element.findDefaultLayout() != null
+            || element.findApplicableDefaultLayout() != null
         if (hasLayout) return Presentation.of(familyName)
         return Presentation.of(UxGlobals.textBundle.message("intentions.change_layout.choose.text"))
     }
