@@ -14,15 +14,27 @@ class RouteValueProblem(val kind: Kind, val range: TextRange) {
      */
     val isError get() = kind != Kind.MULTIPLE_SEGMENTS
 
+    /** Additional constraints to be aware of when reporting problems. */
+    enum class Constraint {
+        /** The route being checked is expected only to have a single segment. */
+        SINGLE_SEGMENT,
+
+        /** The route being checked is guaranteed to be followed by additional segments later. */
+        MID_ROUTE,
+    }
+
     enum class Kind {
         /**
-         * An inferred (e.g. "{}"), catch-all (e.g. "{...rest}"), or optional (e.g. "{id?}") dynamic segment somewhere
-         * other than the end of a route, which Kobweb doesn't allow.
-         *
-         * Package mappings are never at the end of a route, so they can never use catch-all or optional segments
-         * (although their last segment can be inferred).
+         * An inferred dynamic segment (e.g. "{}") that isn't the last segment of the value. Its name is inferred from
+         * what the value replaces, so only one segment can take it.
          */
-        MISPLACED_DYNAMIC_SEGMENT,
+        MISPLACED_INFERRED_SEGMENT,
+
+        /**
+         * A catch-all (e.g. "{...rest}") or optional (e.g. "{id?}") dynamic segment that more segments would follow,
+         * which Kobweb doesn't allow, as they can only be at the very end of a route.
+         */
+        MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT,
 
         /**
          * A dynamic segment whose name has characters that can't be part of one, e.g. "{rest...}" or "{a b}". (Names can
@@ -49,37 +61,80 @@ class RouteValueProblem(val kind: Kind, val range: TextRange) {
         INVALID_CHARACTER,
 
         /**
-         * A package mapping with a slash in it, e.g. "a/b", which adds more than one segment to routes instead of
-         * replacing the package's one.
+         * A value with a slash in it, e.g. "a/b", when it's expected to be a single segment (see
+         * [Constraint.SINGLE_SEGMENT]).
          */
         MULTIPLE_SEGMENTS,
     }
 
     companion object {
-        /**
-         * Returns the problems with a `@Page` annotation's route override, e.g. "/blog/{}".
-         */
-        fun findInRouteOverride(routeOverride: String): List<RouteValueProblem> {
-            return findIn(routeOverride) { segment, isLast ->
-                // Only the last segment can be inferred, a catch-all, or optional (and if the override ends with a
-                // slash, its last segment is the empty string after it, as the page's slug comes next)
-                !isLast && (segment.isInferred || segment.isCatchAll || segment.isOptional)
-            }
-        }
+        /** The constraints on a `@file:PackageMapping` annotation's value, e.g. "{}". */
+        val PACKAGE_MAPPING_CONSTRAINTS = setOf(Constraint.SINGLE_SEGMENT, Constraint.MID_ROUTE)
 
         /**
-         * Returns the problems with a `@file:PackageMapping` annotation's value, e.g. "{}".
+         * Returns the problems with [value], given the [constraints] on where it sits in routes.
          *
          * Kobweb ignores a package mapping with any problem that's an error (see [RouteValueProblem.isError]).
          */
-        fun findInPackageMapping(packageMapping: String): List<RouteValueProblem> {
-            val multipleSegments = RouteValueProblem(Kind.MULTIPLE_SEGMENTS, TextRange.allOf(packageMapping))
-                .takeIf { '/' in packageMapping }
-            return listOfNotNull(multipleSegments) + findIn(packageMapping) { segment, isLast ->
-                // A package is never at the end of a route, so no segment of its mapping can be a catch-all or
-                // optional. Only the last can be inferred, as otherwise several would be named after the package.
-                segment.isCatchAll || segment.isOptional || (segment.isInferred && !isLast)
+        fun findIn(value: String, constraints: Set<Constraint> = emptySet()): List<RouteValueProblem> {
+            // A blank route override just means no override, and a blank package mapping is a problem with the whole
+            // value rather than any segment of it (which the caller reports)
+            if (value.isBlank()) return emptyList()
+
+            val problems = mutableListOf<RouteValueProblem>()
+            if (Constraint.SINGLE_SEGMENT in constraints && '/' in value) {
+                problems.add(RouteValueProblem(Kind.MULTIPLE_SEGMENTS, TextRange.allOf(value)))
             }
+
+            val segments = value.split('/')
+            var start = 0
+            segments.forEachIndexed { i, segment ->
+                val range = TextRange.from(start, segment.length)
+                // If the value ends with a slash, its last segment is the empty string after it (which is where a
+                // page's slug goes, for example)
+                val isLast = i == segments.lastIndex
+                val dynamicSegment = DynamicRouteSegment.tryCreate(segment)
+                when {
+                    segment.isEmpty() -> {
+                        // Empty first and last segments just mean the value starts or ends with a slash
+                        if (i != 0 && !isLast) {
+                            // Highlight the slashes around the empty segment
+                            problems.add(RouteValueProblem(Kind.EMPTY_SEGMENT, TextRange(start - 1, start + 1)))
+                        }
+                    }
+
+                    dynamicSegment != null -> {
+                        // The name has had any "..." and "?" removed already, so this also catches mistakes like
+                        // "{rest...}" and "{.....rest}". (Names never appear in the URL, so they aren't limited to
+                        // ASCII.)
+                        if (!dynamicSegment.name.all { it.isLetterOrDigit() || it == '-' || it == '_' }) {
+                            problems.add(RouteValueProblem(Kind.MALFORMED_DYNAMIC_SEGMENT, range))
+                        } else if (
+                            (dynamicSegment.isCatchAll || dynamicSegment.isOptional) &&
+                            (!isLast || Constraint.MID_ROUTE in constraints)
+                        ) {
+                            problems.add(RouteValueProblem(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT, range))
+                        } else if (dynamicSegment.isInferred && !isLast) {
+                            problems.add(RouteValueProblem(Kind.MISPLACED_INFERRED_SEGMENT, range))
+                        }
+                    }
+
+                    segment.replace("%2e", ".", ignoreCase = true) in listOf(".", "..") ->
+                        problems.add(RouteValueProblem(Kind.DOT_SEGMENT, range))
+
+                    else -> {
+                        // Stray braces and other invalid characters are separate mistakes, so both are reported
+                        if (segment.contains('{') || segment.contains('}')) {
+                            problems.add(RouteValueProblem(Kind.STRAY_CURLY_BRACES, range))
+                        }
+                        if (findInvalidCharacters(segment).isNotEmpty()) {
+                            problems.add(RouteValueProblem(Kind.INVALID_CHARACTER, range))
+                        }
+                    }
+                }
+                start += segment.length + 1
+            }
+            return problems
         }
 
         /**
@@ -103,58 +158,5 @@ class RouteValueProblem(val kind: Kind, val range: TextRange) {
 
         private fun Char.isValidInUrlPath() = this in '!'..'~' && this !in "\"#<>?`{}\\"
         private fun String.isValidInUrlPath() = length == 1 && this[0].isValidInUrlPath()
-
-        private fun findIn(
-            value: String,
-            isMisplaced: (segment: DynamicRouteSegment, isLast: Boolean) -> Boolean,
-        ): List<RouteValueProblem> {
-            // A blank route override just means no override, and a blank package mapping is a problem with the whole
-            // value rather than any segment of it (which the caller reports)
-            if (value.isBlank()) return emptyList()
-
-            val problems = mutableListOf<RouteValueProblem>()
-            val segments = value.split('/')
-            var start = 0
-            segments.forEachIndexed { i, segment ->
-                val range = TextRange.from(start, segment.length)
-                val isLast = i == segments.lastIndex
-                val dynamicSegment = DynamicRouteSegment.tryCreate(segment)
-                when {
-                    segment.isEmpty() -> {
-                        // Empty first and last segments just mean the value starts or ends with a slash
-                        if (i != 0 && !isLast) {
-                            // Highlight the slashes around the empty segment
-                            problems.add(RouteValueProblem(Kind.EMPTY_SEGMENT, TextRange(start - 1, start + 1)))
-                        }
-                    }
-
-                    dynamicSegment != null -> {
-                        // The name has had any "..." and "?" removed already, so this also catches mistakes like
-                        // "{rest...}" and "{.....rest}". (Names never appear in the URL, so they aren't limited to
-                        // ASCII.)
-                        if (!dynamicSegment.name.all { it.isLetterOrDigit() || it == '-' || it == '_' }) {
-                            problems.add(RouteValueProblem(Kind.MALFORMED_DYNAMIC_SEGMENT, range))
-                        } else if (isMisplaced(dynamicSegment, isLast)) {
-                            problems.add(RouteValueProblem(Kind.MISPLACED_DYNAMIC_SEGMENT, range))
-                        }
-                    }
-
-                    segment.replace("%2e", ".", ignoreCase = true) in listOf(".", "..") ->
-                        problems.add(RouteValueProblem(Kind.DOT_SEGMENT, range))
-
-                    else -> {
-                        // Stray braces and other invalid characters are separate mistakes, so both are reported
-                        if (segment.contains('{') || segment.contains('}')) {
-                            problems.add(RouteValueProblem(Kind.STRAY_CURLY_BRACES, range))
-                        }
-                        if (findInvalidCharacters(segment).isNotEmpty()) {
-                            problems.add(RouteValueProblem(Kind.INVALID_CHARACTER, range))
-                        }
-                    }
-                }
-                start += segment.length + 1
-            }
-            return problems
-        }
     }
 }

@@ -144,7 +144,9 @@ internal fun Module.collectPackageMappings(rootPackage: FqName, kind: RouteKind)
             // Kobweb ignores invalid package mappings (which are reported as errors)
             val mapping = entry.routeValue
                 ?.takeIf { mapping -> mapping.isNotBlank() }
-                ?.takeIf { mapping -> RouteValueProblem.findInPackageMapping(mapping).none { it.isError } }
+                ?.takeIf { mapping ->
+                    RouteValueProblem.findIn(mapping, RouteValueProblem.PACKAGE_MAPPING_CONSTRAINTS).none { it.isError }
+                }
                 ?: return@mapNotNull null
             pkg to mapping
         }

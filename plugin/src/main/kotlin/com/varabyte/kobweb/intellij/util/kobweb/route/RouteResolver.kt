@@ -41,7 +41,7 @@ class RouteResolver(val rootPackage: FqName, private val packageMappings: Map<Fq
         if (!isAbsolute && !pkg.isSubpackageOf(rootPackage)) return null
 
         // Kobweb skips declarations whose override has any problem, e.g. "a//b" or "/a/{}/c/{b}"
-        if (routeOverride != null && RouteValueProblem.findInRouteOverride(routeOverride).isNotEmpty()) return null
+        if (routeOverride != null && RouteValueProblem.findIn(routeOverride).isNotEmpty()) return null
 
         val fileSlug = slugFor(fileName)
         val routeWithoutSlug = if (routeOverride?.startsWith('/') == true) {

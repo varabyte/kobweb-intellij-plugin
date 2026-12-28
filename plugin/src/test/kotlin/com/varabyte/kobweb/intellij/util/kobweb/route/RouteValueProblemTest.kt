@@ -8,10 +8,11 @@ import org.junit.Test
 class RouteValueProblemTest {
     // Problems as (kind, highlighted text) pairs, which are easier to read than ranges
     private fun inRouteOverride(value: String) =
-        RouteValueProblem.findInRouteOverride(value).map { it.kind to it.range.substring(value) }
+        RouteValueProblem.findIn(value).map { it.kind to it.range.substring(value) }
 
     private fun inPackageMapping(value: String) =
-        RouteValueProblem.findInPackageMapping(value).map { it.kind to it.range.substring(value) }
+        RouteValueProblem.findIn(value, RouteValueProblem.PACKAGE_MAPPING_CONSTRAINTS)
+            .map { it.kind to it.range.substring(value) }
 
     @Test
     fun validRouteOverridesHaveNoProblems() {
@@ -30,11 +31,13 @@ class RouteValueProblemTest {
 
     @Test
     fun onlyTheLastSegmentOfARouteOverrideCanBeInferredCatchAllOrOptional() {
-        assertThat(inRouteOverride("/users/{}/posts")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{}")
-        assertThat(inRouteOverride("a/{...rest}/b")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{...rest}")
-        assertThat(inRouteOverride("a/{id?}/b")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{id?}")
+        assertThat(inRouteOverride("/users/{}/posts")).containsExactly(Kind.MISPLACED_INFERRED_SEGMENT to "{}")
+        assertThat(inRouteOverride("a/{...rest}/b"))
+            .containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...rest}")
+        assertThat(inRouteOverride("a/{id?}/b")).containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{id?}")
         // With a trailing slash, the page's slug comes last
-        assertThat(inRouteOverride("{...rest}/")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{...rest}")
+        assertThat(inRouteOverride("{...rest}/"))
+            .containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...rest}")
         // Named, required segments are fine anywhere
         assertThat(inRouteOverride("/users/{user}/posts/{}")).isEmpty()
     }
@@ -106,7 +109,7 @@ class RouteValueProblemTest {
     fun eachSegmentIsCheckedSeparately() {
         assertThat(inRouteOverride("/{users/{}/posts?all")).containsExactly(
             Kind.STRAY_CURLY_BRACES to "{users",
-            Kind.MISPLACED_DYNAMIC_SEGMENT to "{}",
+            Kind.MISPLACED_INFERRED_SEGMENT to "{}",
             Kind.INVALID_CHARACTER to "posts?all",
         )
         assertThat(inRouteOverride("a//{b/c?d/e f/{a.b}")).containsExactly(
@@ -132,9 +135,10 @@ class RouteValueProblemTest {
         // A blank mapping removes the package's segment from routes, which is fine
         assertThat(inPackageMapping("")).isEmpty()
 
-        assertThat(inPackageMapping("{...}")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{...}")
-        assertThat(inPackageMapping("{...rest}")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{...rest}")
-        assertThat(inPackageMapping("{id?}")).containsExactly(Kind.MISPLACED_DYNAMIC_SEGMENT to "{id?}")
+        assertThat(inPackageMapping("{...}")).containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...}")
+        assertThat(inPackageMapping("{...rest}"))
+            .containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...rest}")
+        assertThat(inPackageMapping("{id?}")).containsExactly(Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{id?}")
     }
 
     @Test
@@ -142,20 +146,20 @@ class RouteValueProblemTest {
         // From Kobweb's `PackageMappingProcessingTest`
         assertThat(inPackageMapping("a/{...rest}")).containsExactly(
             Kind.MULTIPLE_SEGMENTS to "a/{...rest}",
-            Kind.MISPLACED_DYNAMIC_SEGMENT to "{...rest}",
+            Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...rest}",
         )
         assertThat(inPackageMapping("{...a}/b")).containsExactly(
             Kind.MULTIPLE_SEGMENTS to "{...a}/b",
-            Kind.MISPLACED_DYNAMIC_SEGMENT to "{...a}",
+            Kind.MISPLACED_CATCH_ALL_OR_OPTIONAL_SEGMENT to "{...a}",
         )
         // Only the last segment can be inferred
         assertThat(inPackageMapping("{}/{}")).containsExactly(
             Kind.MULTIPLE_SEGMENTS to "{}/{}",
-            Kind.MISPLACED_DYNAMIC_SEGMENT to "{}",
+            Kind.MISPLACED_INFERRED_SEGMENT to "{}",
         )
         assertThat(inPackageMapping("{}/b")).containsExactly(
             Kind.MULTIPLE_SEGMENTS to "{}/b",
-            Kind.MISPLACED_DYNAMIC_SEGMENT to "{}",
+            Kind.MISPLACED_INFERRED_SEGMENT to "{}",
         )
     }
 
@@ -167,7 +171,8 @@ class RouteValueProblemTest {
 
     @Test
     fun packageMappingsOnlyWarnAboutSlashes() {
-        fun errorsInPackageMapping(value: String) = RouteValueProblem.findInPackageMapping(value).map { it.isError }
+        fun errorsInPackageMapping(value: String) =
+            RouteValueProblem.findIn(value, RouteValueProblem.PACKAGE_MAPPING_CONSTRAINTS).map { it.isError }
 
         assertThat(errorsInPackageMapping("a/b")).containsExactly(false)
         assertThat(errorsInPackageMapping("a/{...rest}")).containsExactly(false, true).inOrder()

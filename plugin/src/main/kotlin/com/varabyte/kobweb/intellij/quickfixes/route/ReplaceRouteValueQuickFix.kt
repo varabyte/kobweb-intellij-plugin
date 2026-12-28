@@ -7,11 +7,13 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.ElementManipulators
 import com.intellij.psi.PsiElement
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
-import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
- * Replace a value that Kobweb builds routes from (i.e. a `@Page` route override or a `@file:PackageMapping`) with a
- * corrected or simpler one.
+ * Replace a value that Kobweb builds routes from (i.e. a route override or a package mapping) with a corrected or
+ * simpler one.
+ *
+ * Register this on the element that holds the whole value, as the value is replaced through the element's
+ * [com.intellij.psi.ElementManipulator].
  *
  * @param priority Where this fix is listed among others, e.g. LOW for a less likely fix offered alongside a better guess.
  */
@@ -24,7 +26,6 @@ class ReplaceRouteValueQuickFix(
     override fun getPriority() = priority
 
     override fun applyFix(project: Project, element: PsiElement, updater: ModPsiUpdater) {
-        val routeValueExpr = element as? KtStringTemplateExpression ?: return
-        ElementManipulators.handleContentChange(routeValueExpr, newValue)
+        ElementManipulators.handleContentChange(element, newValue)
     }
 }

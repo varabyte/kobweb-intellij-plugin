@@ -81,7 +81,7 @@ class RedundantRouteInspection : LocalInspectionTool() {
                 val routeOverrideExpr = declaration.findRouteAnnotation(kind)?.routeValueExpression ?: return
                 val routeOverride = routeOverrideExpr.unescapedText
                 // Invalid overrides are reported separately, so don't pile on
-                if (RouteValueProblem.findInRouteOverride(routeOverride).isNotEmpty()) return
+                if (RouteValueProblem.findIn(routeOverride).isNotEmpty()) return
 
                 val simplification = RouteValueSimplification.forRouteOverride(
                     declaration.routeFileName,
@@ -115,7 +115,8 @@ class RedundantRouteInspection : LocalInspectionTool() {
                 val packageMappingExpr = annotationEntry.routeValueExpression ?: return
                 val packageMapping = packageMappingExpr.unescapedText
                 // Invalid package mappings are reported separately, so don't pile on
-                if (RouteValueProblem.findInPackageMapping(packageMapping).isNotEmpty()) return
+                val problems = RouteValueProblem.findIn(packageMapping, RouteValueProblem.PACKAGE_MAPPING_CONSTRAINTS)
+                if (problems.isNotEmpty()) return
 
                 val file = annotationEntry.containingKtFile
                 val pkg = file.packageFqName

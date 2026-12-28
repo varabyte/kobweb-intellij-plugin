@@ -57,7 +57,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
             import com.varabyte.kobweb.api.ApiContext
             import com.varabyte.kobweb.api.stream.ApiStream
 
-            @Api("<error descr="Inferred (`{}`), catch-all (`{...}`), and optional (`{?}`) dynamic segments are only allowed at the end of a route.">{}</error>/posts")
+            @Api("<error descr="Only the last segment can be an inferred dynamic segment (`{}`).">{}</error>/posts")
             suspend fun userPosts(ctx: ApiContext) {
             }
 
@@ -139,7 +139,7 @@ class InvalidRouteInspectionApiTest : KobwebFullStackTestCase() {
         checkHighlighting(
             "api/users/PackageMapping.kt",
             """
-            @file:PackageMapping("<error descr="Package mappings can't use catch-all (`{...}`) or optional (`{?}`) dynamic segments, as a package is never at the end of a route.">{...rest}</error>")
+            @file:PackageMapping("<error descr="Catch-all (`{...}`) and optional (`{?}`) dynamic segments are only allowed at the very end of a route, but more segments will follow this one.">{...rest}</error>")
 
             package $TEST_GROUP.api.users
 

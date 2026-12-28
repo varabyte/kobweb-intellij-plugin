@@ -53,7 +53,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
             import androidx.compose.runtime.Composable
             import com.varabyte.kobweb.core.Page
 
-            @Page("<error descr="Inferred (`{}`), catch-all (`{...}`), and optional (`{?}`) dynamic segments are only allowed at the end of a route.">{}</error>/posts")
+            @Page("<error descr="Only the last segment can be an inferred dynamic segment (`{}`).">{}</error>/posts")
             @Composable
             fun UserPostsPage() {
             }
@@ -501,7 +501,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         doTest(
             fileName = "PackageMapping.kt",
             """
-            @file:PackageMapping("<error descr="Package mappings can't use catch-all (`{...}`) or optional (`{?}`) dynamic segments, as a package is never at the end of a route.">{...rest}</error>")
+            @file:PackageMapping("<error descr="Catch-all (`{...}`) and optional (`{?}`) dynamic segments are only allowed at the very end of a route, but more segments will follow this one.">{...rest}</error>")
 
             package $TEST_GROUP.pages.users
 
@@ -513,7 +513,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         doTest(
             fileName = "PackageMapping.kt",
             """
-            @file:PackageMapping("<warning descr="Package mappings are expected to be a single route segment, without slashes.">a/<error descr="Package mappings can't use catch-all (`{...}`) or optional (`{?}`) dynamic segments, as a package is never at the end of a route.">{...rest}</error></warning>")
+            @file:PackageMapping("<warning descr="Package mappings are expected to be a single route segment, without slashes.">a/<error descr="Catch-all (`{...}`) and optional (`{?}`) dynamic segments are only allowed at the very end of a route, but more segments will follow this one.">{...rest}</error></warning>")
 
             package $TEST_GROUP.pages.users
 
@@ -526,7 +526,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
         doTest(
             fileName = "PackageMapping.kt",
             """
-            @file:PackageMapping("<warning><error descr="Only the last segment of a package mapping can be an inferred dynamic segment (`{}`). Please name the others explicitly.">{}</error>/{}</warning>")
+            @file:PackageMapping("<warning><error descr="Only the last segment can be an inferred dynamic segment (`{}`).">{}</error>/{}</warning>")
 
             package $TEST_GROUP.pages.users
 
