@@ -101,9 +101,12 @@ data class WorkerBlock(
  * @property folders All folders that Kobweb looks for Markdown files in. Besides the default one in the project's
  *   resources, these include any that users add themselves, as well as ones that only exist after a build because their
  *   files are generated.
+ * @property defaultLayout The path of the layout that pages generated from Markdown files use unless their front matter
+ *   sets one, or null if the build script doesn't set it. An empty path means no layout.
  */
 data class MarkdownBlock(
     val folders: List<MarkdownFolder> = emptyList(),
+    val defaultLayout: String? = null,
 ) : Serializable
 
 /**

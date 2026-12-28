@@ -91,8 +91,11 @@ private fun Project.createWorkerBlock(): WorkerBlock? {
  * Kobweb's Markdown plugin (which is what adds that block).
  */
 private fun Project.createMarkdownBlock(): MarkdownBlock? {
-    if (kobwebBlock?.extensions?.findByName("markdown") == null) return null
-    return MarkdownBlock(folders = findMarkdownFolders())
+    val markdownBlock = kobwebBlock?.extensions?.findByName("markdown") ?: return null
+    return MarkdownBlock(
+        folders = findMarkdownFolders(),
+        defaultLayout = markdownBlock.getPropertyValue("getDefaultLayout"),
+    )
 }
 
 /**

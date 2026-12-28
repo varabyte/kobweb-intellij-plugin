@@ -1,0 +1,22 @@
+<html lang="en">
+<body>
+Reports a front matter <code>layout</code> that points at the layout the page would have used anyway.
+<p>
+A default layout comes from <code>markdown.defaultLayout</code> from your build script if it's set, and otherwise the
+closest<code>@file:Layout</code> annotation on a page package.
+<pre><code>
+// build.gradle.kts
+kobweb {
+    markdown {
+        defaultLayout.set(".components.layouts.BlogLayout")
+    }
+}
+
+// FirstPost.md
+---
+layout: .components.layouts.BlogLayout  # Redundant
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>

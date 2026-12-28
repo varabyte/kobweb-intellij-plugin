@@ -17,6 +17,14 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.InvalidFrontMatterLayoutInspection"/>
+        <localInspection
+                language="yaml"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.redundant.front.matter.layout.display.name"
+                enabledByDefault="true"
+                level="WEAK WARNING"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.RedundantFrontMatterLayoutInspection"/>
         <psi.referenceContributor
                 language="yaml"
                 implementation="com.varabyte.kobweb.intellij.references.markdown.yaml.FrontMatterLayoutReferenceContributor"/>

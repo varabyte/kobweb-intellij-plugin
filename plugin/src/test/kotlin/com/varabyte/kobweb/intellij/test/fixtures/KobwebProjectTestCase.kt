@@ -208,8 +208,8 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
     /**
      * Creates a Kobweb project with the given settings, and then runs [test] inside it.
      *
-     * @param markdownFolders The folders that Kobweb looks for Markdown files in, or null if the project doesn't apply
-     *   Kobweb's Markdown plugin.
+     * @param markdown The settings of the project's `markdown` block, or null if the project doesn't apply Kobweb's
+     *   Markdown plugin.
      * @param worker The settings of the project's `worker` block. Must be null for all other types of projects.
      */
     protected fun runProjectTest(
@@ -217,7 +217,7 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
         apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
         publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
-        markdownFolders: List<MarkdownFolder>? = null,
+        markdown: MarkdownBlock? = null,
         worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
         test: () -> Unit,
     ) {
@@ -230,12 +230,25 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
                 pagesPackage,
                 apiPackage,
                 publicPath,
-                markdownFolders?.let(::MarkdownBlock),
+                markdown,
                 worker,
             )
         )
         test()
     }
+
+    // TODO: Migrate callers to the `markdown` parameter of the main `runProjectTest`, then delete this
+    protected fun runProjectTest(
+        group: String? = TEST_GROUP,
+        pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
+        apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
+        publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
+        markdownFolders: List<MarkdownFolder>?,
+        worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
+        test: () -> Unit,
+    ) = runProjectTest(
+        group, pagesPackage, apiPackage, publicPath, markdownFolders?.let { MarkdownBlock(it) }, worker, test
+    )
 
     private fun createKobwebProject(kobwebProject: KobwebProject) {
         check(_kobwebProject == null) { "A test can only have one Kobweb project" }
