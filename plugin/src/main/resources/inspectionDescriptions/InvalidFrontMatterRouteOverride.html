@@ -1,0 +1,16 @@
+<html lang="en">
+<body>
+Reports an invalid <code>routeOverride</code> value in Markdown front matter.
+<pre><code>
+---
+routeOverride: "{}"            # OK
+routeOverride: "{}/posts"      # Not OK -- inferred segment isn't at the end
+routeOverride: "{post"         # Not OK -- malformed dynamic segment
+routeOverride: "about us"      # Not OK -- space (use "about-us" or "about%20us" instead)
+routeOverride: "/api/posts"    # Not OK -- "api" is reserved
+routeOverride: "{id}/{id}"     # Not OK -- only one of the "id" values can be read
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>

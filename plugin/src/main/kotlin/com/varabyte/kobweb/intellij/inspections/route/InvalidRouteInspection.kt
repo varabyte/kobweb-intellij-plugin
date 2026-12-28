@@ -11,7 +11,6 @@ import com.varabyte.kobweb.intellij.util.kobweb.api.resolveApiRoute
 import com.varabyte.kobweb.intellij.util.kobweb.api.resolveApiStreamRoute
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebDisplayPath
-import com.varabyte.kobweb.intellij.util.kobweb.route.DynamicRouteSegment
 import com.varabyte.kobweb.intellij.util.kobweb.route.RouteKind
 import com.varabyte.kobweb.intellij.util.kobweb.route.RouteValueProblem
 import com.varabyte.kobweb.intellij.util.kobweb.route.displayValue
@@ -21,6 +20,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.route.findRoute
 import com.varabyte.kobweb.intellij.util.kobweb.route.findRouteAnnotation
 import com.varabyte.kobweb.intellij.util.kobweb.route.hasDynamicSegments
 import com.varabyte.kobweb.intellij.util.kobweb.route.packageMappingFqn
+import com.varabyte.kobweb.intellij.util.kobweb.route.repeatedDynamicNames
 import com.varabyte.kobweb.intellij.util.kobweb.route.routeValueExpression
 import com.varabyte.kobweb.intellij.util.kobweb.route.segments
 import com.varabyte.kobweb.intellij.util.psi.ElementValue
@@ -140,10 +140,7 @@ class InvalidRouteInspection : LocalInspectionTool() {
                 // Dynamic values are read by name, so only one of each repeated name's values can be read. This is
                 // easiest to hit by inferring the same name twice, e.g. `@Page("{}")` in "User.kt" under a package
                 // "user" that's mapped to "{}"
-                val repeatedNames = route.segments
-                    .mapNotNull { segment -> DynamicRouteSegment.tryCreate(segment)?.name }
-                    .groupingBy { it }.eachCount()
-                    .filterValues { count -> count > 1 }.keys
+                val repeatedNames = route.repeatedDynamicNames
                 if (repeatedNames.isNotEmpty()) {
                     val messageKey = when (kind) {
                         RouteKind.PAGE -> "inspection.invalid.route.repeated.dynamic.names.display.text"

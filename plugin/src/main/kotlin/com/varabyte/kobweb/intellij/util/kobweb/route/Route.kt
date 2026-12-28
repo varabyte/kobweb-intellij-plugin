@@ -72,6 +72,17 @@ val Route.hasDynamicSegments: Boolean
     get() = segments.any { segment -> DynamicRouteSegment.tryCreate(segment) != null }
 
 /**
+ * The names of dynamic segments that appear more than once in this route, e.g. "id" for "/{id}/posts/{id}".
+ *
+ * In a valid route, this will always be empty, but it's useful for reporting routes that aren't valid.
+ */
+val Route.repeatedDynamicNames: Set<String>
+    get() = segments
+        .mapNotNull { segment -> DynamicRouteSegment.tryCreate(segment)?.name }
+        .groupingBy { it }.eachCount()
+        .filterValues { count -> count > 1 }.keys
+
+/**
  * Returns the item whose route Kobweb's router would pick, if more than one of them matches the same path: the one with
  * static segments in the earliest positions, e.g. "/posts/new" rather than "/posts/{post}" for "/posts/new".
  *
