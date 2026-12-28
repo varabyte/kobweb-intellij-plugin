@@ -43,8 +43,8 @@ class InvalidMarkdownLinkInspectionTest : KobwebApplicationTestCase() {
         myFixture.addAndOpenResource(
             "markdown/Index.md",
             """
-            [Card](<error descr="This Markdown file isn't a page (its package isn't under the pages package), so it has no route to link to, which will fail the build.">/Card.md</error>#top)
-            [Card](<<error descr="This Markdown file isn't a page (its package isn't under the pages package), so it has no route to link to, which will fail the build.">Card.md</error>>)
+            [Card](<error descr="This Markdown file isn't a page (its package isn't under the pages package), so it has no route to link to.">/Card.md</error>#top)
+            [Card](<<error descr="This Markdown file isn't a page (its package isn't under the pages package), so it has no route to link to.">Card.md</error>>)
             """.trimIndent()
         )
     }
@@ -60,7 +60,7 @@ class InvalidMarkdownLinkInspectionTest : KobwebApplicationTestCase() {
         )
         myFixture.addAndOpenResource(
             "markdown/Index.md",
-            """[Profile](<error descr="This Markdown file's route (\"/users/{id}\") is dynamic, so there's no single URL to link to, which will fail the build.">users/Profile.md</error>)"""
+            """[Profile](<error descr="This Markdown file's route (\"/users/{id}\") is dynamic, so there's no single URL to link to.">users/Profile.md</error>)"""
         )
     }
 

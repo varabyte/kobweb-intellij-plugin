@@ -19,7 +19,7 @@ class ConflictingFrontMatterRouteOverrideInspectionTest : KobwebApplicationTestC
             "markdown/blog/Post.md",
             """
             ---
-            routeOverride: <error descr="This page's route (\"/about\") is also used by `About.md`, which will fail the build.">/about</error>
+            routeOverride: <error descr="This page's route (\"/about\") is also used by `About.md`.">/about</error>
             ---
             # Post
             """.trimIndent()
@@ -46,7 +46,7 @@ class ConflictingFrontMatterRouteOverrideInspectionTest : KobwebApplicationTestC
             "markdown/blog/Post.md",
             """
             ---
-            routeOverride: <error descr="This page's route (\"/about\") is also used by `$TEST_GROUP.pages.AboutPage`, which will fail the build.">/about</error>
+            routeOverride: <error descr="This page's route (\"/about\") is also used by `$TEST_GROUP.pages.AboutPage`.">/about</error>
             ---
             # Post
             """.trimIndent()

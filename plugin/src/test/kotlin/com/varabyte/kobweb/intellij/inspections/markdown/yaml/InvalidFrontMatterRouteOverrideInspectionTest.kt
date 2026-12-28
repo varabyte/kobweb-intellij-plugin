@@ -93,7 +93,7 @@ class InvalidFrontMatterRouteOverrideInspectionTest : KobwebApplicationTestCase(
             "markdown/users/Posts.md",
             """
             ---
-            routeOverride: <error descr="This page's route (\"/api/posts\") starts with \"api\", which Kobweb reserves for API routes, so it will fail the build. Please choose another route.">/api/posts</error>
+            routeOverride: <error descr="This page's route (\"/api/posts\") starts with \"api\", which Kobweb reserves for API routes. Please choose another route.">/api/posts</error>
             ---
             # Posts
             """.trimIndent()

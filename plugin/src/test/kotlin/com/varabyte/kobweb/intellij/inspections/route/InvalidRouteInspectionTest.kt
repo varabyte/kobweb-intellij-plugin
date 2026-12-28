@@ -447,7 +447,7 @@ class InvalidRouteInspectionTest : KobwebInspectionTestBase() {
             import androidx.compose.runtime.Composable
             import com.varabyte.kobweb.core.Page
 
-            @Page(<error descr="This page's route (\"/api/status\") starts with \"api\", which Kobweb reserves for API routes, so it will fail the build. Please choose another route.">"/api/status"</error>)
+            @Page(<error descr="This page's route (\"/api/status\") starts with \"api\", which Kobweb reserves for API routes. Please choose another route.">"/api/status"</error>)
             @Composable
             fun StatusPage() {
             }

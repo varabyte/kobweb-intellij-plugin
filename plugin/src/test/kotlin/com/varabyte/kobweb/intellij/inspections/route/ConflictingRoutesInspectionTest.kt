@@ -78,7 +78,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
 
             @Page("/about")
             @Composable
-            fun <error descr="This page's route (\"/about\") is also used by `$TEST_GROUP.pages.AboutPage`, which will fail the build.">CompanyPage</error>() {
+            fun <error descr="This page's route (\"/about\") is also used by `$TEST_GROUP.pages.AboutPage`.">CompanyPage</error>() {
             }
 
             @Page("/team")
@@ -100,7 +100,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
             import com.varabyte.kobweb.api.ApiContext
 
             @Api("hello")
-            suspend fun <error descr="This API endpoint's route (\"/api/hello\") is also used by `$TEST_GROUP.api.hello`, which will fail the build.">greeting</error>(ctx: ApiContext) {
+            suspend fun <error descr="This API endpoint's route (\"/api/hello\") is also used by `$TEST_GROUP.api.hello`.">greeting</error>(ctx: ApiContext) {
             }
 
             @Api("goodbye")
@@ -126,7 +126,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
             import com.varabyte.kobweb.api.stream.ApiStream
 
             @Api("chat")
-            val <error descr="This API stream's route (\"chat\") is also used by `$TEST_GROUP.api.chat`, which will fail the build.">talk</error> = ApiStream { ctx -> }
+            val <error descr="This API stream's route (\"chat\") is also used by `$TEST_GROUP.api.chat`.">talk</error> = ApiStream { ctx -> }
 
             val talk2 = ApiStream { ctx -> }
             """.trimIndent()
@@ -323,12 +323,12 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
 
             @Page("/team")
             @Composable
-            fun <error descr="This page's route (\"/team\") is also used by `Team.md`, which will fail the build.">CompanyPage</error>() {
+            fun <error descr="This page's route (\"/team\") is also used by `Team.md`.">CompanyPage</error>() {
             }
 
             @Page("/blog/my-post")
             @Composable
-            fun <error descr="This page's route (\"/blog/my-post\") is also used by `blog/MyPost.md`, which will fail the build.">PostPage</error>() {
+            fun <error descr="This page's route (\"/blog/my-post\") is also used by `blog/MyPost.md`.">PostPage</error>() {
             }
             """.trimIndent()
         )
@@ -350,7 +350,7 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
 
             @Page
             @Composable
-            fun <error descr="This page's route (\"/team\") is also used by `Team.md`, which will fail the build.">TeamPage</error>() {
+            fun <error descr="This page's route (\"/team\") is also used by `Team.md`.">TeamPage</error>() {
             }
             """.trimIndent()
         )
