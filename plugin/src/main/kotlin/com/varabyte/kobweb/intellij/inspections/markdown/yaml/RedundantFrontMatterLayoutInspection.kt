@@ -6,12 +6,13 @@ import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.lang.injection.InjectedLanguageManager
 import com.intellij.openapi.module.ModuleUtilCore
 import com.intellij.psi.PsiElementVisitor
-import com.varabyte.kobweb.intellij.quickfixes.markdown.yaml.RemoveRedundantFrontMatterLayoutQuickFix
+import com.varabyte.kobweb.intellij.quickfixes.markdown.yaml.RemoveRedundantFrontMatterKeyQuickFix
 import com.varabyte.kobweb.intellij.references.layout.LayoutPathReference
 import com.varabyte.kobweb.intellij.util.kobweb.PackageShortcuts
 import com.varabyte.kobweb.intellij.util.kobweb.layout.displayPath
 import com.varabyte.kobweb.intellij.util.kobweb.layout.findDefaultLayoutForPackage
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.FrontMatterKey
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.isWritableKobwebFrontMatter
 import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.route.findPages
@@ -60,7 +61,7 @@ class RedundantFrontMatterLayoutInspection : LocalInspectionTool() {
                     keyValue,
                     message,
                     ProblemHighlightType.LIKE_UNUSED_SYMBOL,
-                    RemoveRedundantFrontMatterLayoutQuickFix(),
+                    RemoveRedundantFrontMatterKeyQuickFix(FrontMatterKey.LAYOUT),
                 )
             }
         }

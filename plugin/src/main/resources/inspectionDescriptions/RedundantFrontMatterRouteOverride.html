@@ -1,0 +1,15 @@
+<html lang="en">
+<body>
+Reports a front matter <code>routeOverride</code> that doesn't change the route Kobweb would generate anyway, or that
+could be written more simply.
+<pre><code>
+# markdown/blog/Post.md
+---
+routeOverride: post         # Redundant, as the route is "/blog/post" either way
+routeOverride: /blog/post   # Redundant
+routeOverride: "{post}"     # Can be simplified to "{}"
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
