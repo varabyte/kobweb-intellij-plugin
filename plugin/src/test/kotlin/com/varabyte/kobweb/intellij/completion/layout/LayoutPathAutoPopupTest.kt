@@ -3,6 +3,7 @@ package com.varabyte.kobweb.intellij.completion.layout
 import com.intellij.testFramework.fixtures.CompletionAutoPopupTester
 import com.intellij.testFramework.runInEdtAndWait
 import com.intellij.util.ThrowableRunnable
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -81,7 +82,7 @@ class LayoutPathAutoPopupTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testTypingInFrontMatterLayoutShowsPopup() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testTypingInFrontMatterLayoutShowsPopup() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("BlogLayout")
         addLayout("BlogPostLayout")
         runInEdtAndWait {

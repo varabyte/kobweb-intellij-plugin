@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.inspections.route
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebFullStackTestCase
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
@@ -305,7 +306,9 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPagesAtTheSameRouteAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testPagesAtTheSameRouteAsAMarkdownPageAreFlagged() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
         myFixture.addResource("markdown/Team.md", "# Team")
         myFixture.addResource("markdown/blog/MyPost.md", "# My Post")
 
@@ -331,7 +334,9 @@ class ConflictingRoutesInspectionTest : KobwebFullStackTestCase() {
         )
     }
 
-    fun testPagesWithTheSameNameAsAMarkdownPageAreFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testPagesWithTheSameNameAsAMarkdownPageAreFlagged() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
         myFixture.addResource("markdown/Team.md", "# Team")
 
         checkHighlighting(

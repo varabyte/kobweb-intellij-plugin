@@ -6,6 +6,7 @@ import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.util.parentOfType
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -223,7 +224,7 @@ class RouteReferenceTest : KobwebApplicationTestCase() {
     }
 
     @OptIn(KaAllowAnalysisOnEdt::class)
-    fun testLinkLeadsToMarkdownPage() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testLinkLeadsToMarkdownPage() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val aboutFile = myFixture.addResource("markdown/About.md", "# About")
 
         myFixture.configureByText(

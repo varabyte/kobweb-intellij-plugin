@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.references.markdown
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
@@ -9,12 +10,13 @@ import com.varabyte.truthish.assertions.*
 import org.intellij.plugins.markdown.lang.references.paths.MarkdownUnresolvedFileReferenceInspection
 
 class MarkdownLinkReferenceHelperTest : KobwebApplicationTestCase() {
-    private fun runMarkdownTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) { test() }
+    private fun runMarkdownTest(test: () -> Unit) =
+        runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) { test() }
 
     // Tests are expected to open a Markdown file with the Markdown plugin's unresolved file warnings embedded in it,
     // which this method then checks
     private fun runLinkReferenceTest(markdownFolders: List<MarkdownFolder>, test: () -> Unit) =
-        runProjectTest(markdownFolders = markdownFolders) {
+        runProjectTest(markdown = MarkdownBlock(markdownFolders)) {
             myFixture.enableInspections(MarkdownUnresolvedFileReferenceInspection())
             test()
             myFixture.checkHighlighting()

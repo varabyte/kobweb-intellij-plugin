@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.completion.markdown.yaml
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.FrontMatterKey
 import com.varabyte.truthish.*
@@ -30,7 +31,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         return myFixture.completeBasic()?.map { it.lookupString }
     }
 
-    fun testKnownKeysAreSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testKnownKeysAreSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -44,7 +45,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsExactly(SUGGESTED_KEYS)
     }
 
-    fun testLegacyKeysAreNotSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testLegacyKeysAreNotSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -58,7 +59,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions!!).containsNoneIn(LEGACY_KEYS)
     }
 
-    fun testKeysAlreadySetAreNotSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testKeysAlreadySetAreNotSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -79,7 +80,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions).containsNoneIn(existingKeys)
     }
 
-    fun testSingleMatchIsInsertedWithColon() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testSingleMatchIsInsertedWithColon() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         assertThat(
             complete(
                 "markdown/Index.md",
@@ -102,7 +103,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testExistingColonIsKept() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testExistingColonIsKept() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         assertThat(
             complete(
                 "markdown/Index.md",
@@ -123,7 +124,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testNestedKeysAreNotSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testNestedKeysAreNotSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -138,7 +139,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions.orEmpty()).containsNoneIn(SUGGESTED_KEYS)
     }
 
-    fun testValuesAreNotSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testValuesAreNotSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -151,7 +152,7 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions.orEmpty()).containsNoneIn(SUGGESTED_KEYS)
     }
 
-    fun testYamlCodeFencesAreNotCompleted() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testYamlCodeFencesAreNotCompleted() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val suggestions = complete(
             "markdown/Index.md",
             """
@@ -166,7 +167,9 @@ class FrontMatterKeyCompletionTest : KobwebApplicationTestCase() {
         assertThat(suggestions.orEmpty()).containsNoneIn(SUGGESTED_KEYS)
     }
 
-    fun testFilesOutsideMarkdownFoldersAreNotCompleted() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testFilesOutsideMarkdownFoldersAreNotCompleted() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
         val suggestions = complete(
             "other/Index.md",
             """

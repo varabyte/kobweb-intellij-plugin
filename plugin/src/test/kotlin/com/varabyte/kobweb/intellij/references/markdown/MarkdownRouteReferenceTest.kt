@@ -5,12 +5,14 @@ package com.varabyte.kobweb.intellij.references.markdown
 import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFilesOrDirectoriesProcessor
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class MarkdownRouteReferenceTest : KobwebApplicationTestCase() {
-    private fun runMarkdownTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) { test() }
+    private fun runMarkdownTest(test: () -> Unit) =
+        runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) { test() }
 
     // Ctrl+Clicks the caret, then returns the name of the file that's open afterwards. This runs the real action, as
     // the Markdown plugin's own (unresolved) file references share the link with ours, and lower-level APIs that only

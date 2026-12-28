@@ -1,5 +1,6 @@
 package com.varabyte.kobweb.intellij.findUsages.route
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.findUsages
 import com.varabyte.truthish.*
@@ -152,7 +153,7 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMarkdownLinkUsages() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testMarkdownLinkUsages() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         myFixture.addResource(
             "markdown/blog/Archive.md",
             """
@@ -173,7 +174,7 @@ class PageRouteUsageSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMarkdownPageUsages() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testMarkdownPageUsages() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val aboutPage = myFixture.addResource("markdown/About.md", "# About")
         myFixture.addResource("markdown/Contact.md", "[About](/about)")
         myFixture.addFileToProject(

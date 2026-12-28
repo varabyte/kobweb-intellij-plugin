@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.inspections.markdown.yaml
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 
 class InvalidFrontMatterLayoutInspectionTest : KobwebApplicationTestCase() {
@@ -26,7 +27,7 @@ class InvalidFrontMatterLayoutInspectionTest : KobwebApplicationTestCase() {
     }
 
     private fun runHighlightingTest(group: String? = TEST_GROUP, test: () -> Unit) =
-        runProjectTest(group = group, markdownFolders = defaultMarkdownFolders) {
+        runProjectTest(group = group, markdown = MarkdownBlock(defaultMarkdownFolders)) {
             myFixture.enableInspections(InvalidFrontMatterLayoutInspection())
             test()
             myFixture.checkHighlighting()

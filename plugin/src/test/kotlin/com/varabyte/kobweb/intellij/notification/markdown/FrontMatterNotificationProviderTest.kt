@@ -13,13 +13,15 @@ import com.intellij.ui.EditorNotificationPanel
 import com.intellij.ui.EditorNotificationProvider
 import com.intellij.ui.HyperlinkLabel
 import com.intellij.util.ui.UIUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.services.markdown.FrontMatterReader
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class FrontMatterNotificationProviderTest : KobwebApplicationTestCase() {
-    private fun runMarkdownTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) { test() }
+    private fun runMarkdownTest(test: () -> Unit) =
+        runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) { test() }
 
     override fun tearDown() {
         try {

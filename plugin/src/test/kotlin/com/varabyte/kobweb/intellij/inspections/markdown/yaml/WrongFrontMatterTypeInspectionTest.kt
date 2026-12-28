@@ -2,10 +2,11 @@
 
 package com.varabyte.kobweb.intellij.inspections.markdown.yaml
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 
 class WrongFrontMatterTypeInspectionTest : KobwebApplicationTestCase() {
-    private fun runInspectionTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    private fun runInspectionTest(test: () -> Unit) = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         myFixture.enableInspections(WrongFrontMatterTypeInspection())
         test()
     }

@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.inspections.markdown
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 
@@ -9,7 +10,7 @@ class InvalidMarkdownLinkInspectionTest : KobwebApplicationTestCase() {
     // Tests are expected to add Markdown resources that link to each other, with inspection messages embedded in them
     // that should get surfaced by highlighting checks. Those checks will be run by this method.
     private fun runInspectionTest(markdownFolders: List<MarkdownFolder>, test: () -> Unit) =
-        runProjectTest(markdownFolders = markdownFolders) {
+        runProjectTest(markdown = MarkdownBlock(markdownFolders)) {
             myFixture.enableInspections(InvalidMarkdownLinkInspection())
             test()
             myFixture.checkHighlighting()
@@ -71,7 +72,7 @@ class InvalidMarkdownLinkInspectionTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testReplaceMarkdownLinkPathQuickFix() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testReplaceMarkdownLinkPathQuickFix() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         myFixture.enableInspections(InvalidMarkdownLinkInspection())
         myFixture.addResource("markdown/blog/Post.md", "# Post")
         myFixture.addAndOpenResource("markdown/Index.md", "[Post](/markdown/blog/Po<caret>st.md#intro)")

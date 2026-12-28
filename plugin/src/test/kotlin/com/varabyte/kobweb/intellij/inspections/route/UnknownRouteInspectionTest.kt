@@ -6,6 +6,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.PsiTestUtil
 import com.varabyte.kobweb.intellij.inspections.KobwebInspectionTestBase
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.util.kobweb.KOBWEB_METADATA_MODULE
 
 class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
@@ -312,7 +313,7 @@ class UnknownRouteInspectionTest : KobwebInspectionTestBase() {
         )
     }
 
-    fun testRoutesToMarkdownPagesAreNotFlagged() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testRoutesToMarkdownPagesAreNotFlagged() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         myFixture.addResource("markdown/about.md", "# About")
 
         doTest(

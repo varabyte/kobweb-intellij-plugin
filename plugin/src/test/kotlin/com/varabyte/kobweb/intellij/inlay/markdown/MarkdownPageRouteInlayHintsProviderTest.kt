@@ -4,6 +4,7 @@ package com.varabyte.kobweb.intellij.inlay.markdown
 
 import com.intellij.testFramework.EditorTestUtil
 import com.varabyte.kobweb.intellij.inlay.KobwebInlayHintsTestBase
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
@@ -12,7 +13,7 @@ class MarkdownPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
 
     /** Checks the hints in a Markdown file, and then runs [extraChecks] with that file still open in the editor. */
     private fun runMarkdownTest(filePath: String, text: String, extraChecks: () -> Unit = {}) {
-        runProjectTest(markdownFolders = defaultMarkdownFolders) {
+        runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
             doTest(text, filePath = filePath)
             extraChecks()
         }
@@ -68,7 +69,7 @@ class MarkdownPageRouteInlayHintsProviderTest : KobwebInlayHintsTestBase() {
         "# Ideas"
     )
 
-    fun testNoHintWithoutKobwebsMarkdownPlugin() = runProjectTest(markdownFolders = null) {
+    fun testNoHintWithoutKobwebsMarkdownPlugin() = runProjectTest(markdown = null) {
         doTest("# About", filePath = "resources/markdown/About.md")
     }
 }

@@ -5,6 +5,7 @@ package com.varabyte.kobweb.intellij.references.layout
 import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiDirectory
 import com.intellij.psi.util.PsiTreeUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.openFile
 import org.intellij.lang.annotations.Language
@@ -175,7 +176,7 @@ class LayoutMoveTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMovingLayoutUpdatesFrontMatterPath() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testMovingLayoutUpdatesFrontMatterPath() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val layoutFile = addLayoutFile()
         myFixture.addAndOpenResource(
             "markdown/Index.md",

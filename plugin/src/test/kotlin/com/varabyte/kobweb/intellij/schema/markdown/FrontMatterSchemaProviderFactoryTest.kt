@@ -2,13 +2,14 @@
 
 package com.varabyte.kobweb.intellij.schema.markdown
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class FrontMatterSchemaProviderFactoryTest : KobwebApplicationTestCase() {
     fun testGenericFrontMatterKeysAreNotSuggestedInKobwebMarkdown() = runProjectTest(
-        markdownFolders = defaultMarkdownFolders
+        markdown = MarkdownBlock(defaultMarkdownFolders)
     ) {
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -23,7 +24,7 @@ class FrontMatterSchemaProviderFactoryTest : KobwebApplicationTestCase() {
     }
 
     fun testGenericFrontMatterKeysAreSuggestedInOtherMarkdown() = runProjectTest(
-        markdownFolders = defaultMarkdownFolders
+        markdown = MarkdownBlock(defaultMarkdownFolders)
     ) {
         myFixture.addAndOpenResource(
             "other/Index.md",

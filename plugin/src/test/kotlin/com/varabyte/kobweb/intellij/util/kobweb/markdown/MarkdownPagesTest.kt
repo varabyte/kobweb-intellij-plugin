@@ -9,6 +9,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.testFramework.PsiTestUtil
 import com.intellij.testFramework.VfsTestUtil
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.util.kobweb.route.findPages
@@ -16,7 +17,8 @@ import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 
 class MarkdownPagesTest : KobwebApplicationTestCase() {
-    private fun runMarkdownTest(test: () -> Unit) = runProjectTest(markdownFolders = defaultMarkdownFolders) { test() }
+    private fun runMarkdownTest(test: () -> Unit) =
+        runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) { test() }
 
     /** Returns each page's route, followed by the name of the Markdown file it comes from (if any), e.g. "/about About.md". */
     private fun CodeInsightTestFixture.findPages(): List<String> {
@@ -67,14 +69,14 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testMarkdownFilesAreNotPagesWithoutTheMarkdownPlugin() = runProjectTest(markdownFolders = null) {
+    fun testMarkdownFilesAreNotPagesWithoutTheMarkdownPlugin() = runProjectTest(markdown = null) {
         myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(myFixture.findPages()).isEmpty()
     }
 
     fun testMarkdownFilesOutsideOfMarkdownFoldersAreNotPages() = runProjectTest(
-        markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("docs", targetPackage = ".pages"))
+        markdown = MarkdownBlock(listOf(myFixture.findOrCreateMarkdownFolder("docs", targetPackage = ".pages")))
     ) {
         myFixture.addResource("docs/About.md", "# About")
         myFixture.addResource("markdown/Old.md", "# Old")
@@ -83,7 +85,9 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testTargetPackageUnderThePagesPackageExtendsTheRoute() = runProjectTest(
-        markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages.articles"))
+        markdown = MarkdownBlock(
+            listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages.articles"))
+        )
     ) {
         myFixture.addResource("markdown/About.md", "# About")
 
@@ -91,7 +95,9 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testMarkdownFilesOutsideThePagesPackageAreNotPages() = runProjectTest(
-        markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".components.widgets"))
+        markdown = MarkdownBlock(
+            listOf(myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".components.widgets"))
+        )
     ) {
         myFixture.addResource("markdown/Banner.md", "# Banner")
 
@@ -99,7 +105,7 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testFoldersInsideTheTargetPackageCanLeadToThePagesPackage() = runProjectTest(
-        markdownFolders = listOf(myFixture.findOrCreateMarkdownFolder("markdown-src", targetPackage = "."))
+        markdown = MarkdownBlock(listOf(myFixture.findOrCreateMarkdownFolder("markdown-src", targetPackage = ".")))
     ) {
         myFixture.addResource("markdown-src/pages/blog/MyPost.md", "# My Post")
         myFixture.addResource("markdown-src/components/Banner.md", "# Banner")
@@ -108,9 +114,11 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testEachMarkdownFolderUsesItsOwnTargetPackage() = runProjectTest(
-        markdownFolders = listOf(
-            myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"),
-            myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
+        markdown = MarkdownBlock(
+            listOf(
+                myFixture.findOrCreateMarkdownFolder("markdown", targetPackage = ".pages"),
+                myFixture.findOrCreateMarkdownFolder("articles", targetPackage = ".pages.articles"),
+            )
         )
     ) {
         myFixture.addResource("markdown/About.md", "# About")
@@ -123,8 +131,10 @@ class MarkdownPagesTest : KobwebApplicationTestCase() {
     }
 
     fun testGeneratedMarkdownFilesInExcludedFoldersArePages() = runProjectTest(
-        markdownFolders = listOf(
-            MarkdownFolder("${myFixture.tempDirFixture.findOrCreateDir("build").url}/generated/markdown", ".pages")
+        markdown = MarkdownBlock(
+            listOf(
+                MarkdownFolder("${myFixture.tempDirFixture.findOrCreateDir("build").url}/generated/markdown", ".pages")
+            )
         )
     ) {
         val buildDir = myFixture.tempDirFixture.findOrCreateDir("build")

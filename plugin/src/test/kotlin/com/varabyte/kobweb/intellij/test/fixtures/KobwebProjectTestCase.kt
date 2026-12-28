@@ -237,19 +237,6 @@ abstract class KobwebProjectTestCase(private val projectType: KobwebProjectType)
         test()
     }
 
-    // TODO: Migrate callers to the `markdown` parameter of the main `runProjectTest`, then delete this
-    protected fun runProjectTest(
-        group: String? = TEST_GROUP,
-        pagesPackage: String = KobwebModel.DEFAULT_PAGES_PACKAGE,
-        apiPackage: String = KobwebModel.DEFAULT_API_PACKAGE,
-        publicPath: String = KobwebModel.DEFAULT_PUBLIC_PATH,
-        markdownFolders: List<MarkdownFolder>?,
-        worker: WorkerBlock? = if (projectType == KobwebProjectType.Worker) WorkerBlock() else null,
-        test: () -> Unit,
-    ) = runProjectTest(
-        group, pagesPackage, apiPackage, publicPath, markdownFolders?.let { MarkdownBlock(it) }, worker, test
-    )
-
     private fun createKobwebProject(kobwebProject: KobwebProject) {
         check(_kobwebProject == null) { "A test can only have one Kobweb project" }
         if (kobwebProject.worker != null && projectType != KobwebProjectType.Worker) {

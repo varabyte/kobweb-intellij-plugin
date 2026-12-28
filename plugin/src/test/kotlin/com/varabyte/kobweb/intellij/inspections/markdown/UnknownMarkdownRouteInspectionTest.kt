@@ -2,6 +2,7 @@
 
 package com.varabyte.kobweb.intellij.inspections.markdown
 
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import org.intellij.plugins.markdown.lang.references.paths.MarkdownUnresolvedFileReferenceInspection
@@ -10,7 +11,7 @@ class UnknownMarkdownRouteInspectionTest : KobwebApplicationTestCase() {
     // Tests are expected to open a Markdown file with inspection messages embedded in it, which this method then checks.
     // The Markdown plugin's unresolved file inspection is enabled too, to check which of its warnings get suppressed.
     private fun runInspectionTest(markdownFolders: List<MarkdownFolder>, test: () -> Unit) =
-        runProjectTest(markdownFolders = markdownFolders) {
+        runProjectTest(markdown = MarkdownBlock(markdownFolders)) {
             myFixture.enableInspections(UnknownMarkdownRouteInspection(), MarkdownUnresolvedFileReferenceInspection())
             test()
             myFixture.checkHighlighting()

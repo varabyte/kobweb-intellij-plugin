@@ -3,6 +3,7 @@
 package com.varabyte.kobweb.intellij.completion.route
 
 import com.intellij.codeInsight.template.impl.TemplateManagerImpl
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -94,7 +95,7 @@ class RouteCompletionTest : KobwebApplicationTestCase() {
         ).inOrder()
     }
 
-    fun testMarkdownPagesAreSuggested() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testMarkdownPagesAreSuggested() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         myFixture.addResource("markdown/About.md", "# About")
 
         assertThat(complete(produceNav("<caret>"))!!).containsExactly(

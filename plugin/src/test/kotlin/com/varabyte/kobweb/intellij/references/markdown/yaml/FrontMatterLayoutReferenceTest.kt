@@ -4,6 +4,7 @@ package com.varabyte.kobweb.intellij.references.markdown.yaml
 
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationAction
 import com.intellij.psi.util.PsiTreeUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
@@ -38,7 +39,9 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
             .map { target -> (target as? KtNamedFunction)?.name }
     }
 
-    fun testCompletingLayoutNameInsertsRelativePath() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testCompletingLayoutNameInsertsRelativePath() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -62,7 +65,9 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testCompletingPartiallyTypedPathReplacesWholePath() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testCompletingPartiallyTypedPathReplacesWholePath() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -86,7 +91,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testCompletionListsAllLayouts() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testCompletionListsAllLayouts() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         addLayout("$TEST_GROUP.components.layouts", "BlogLayout")
         addLayout("org.other.layouts", "OtherLayout")
@@ -109,7 +114,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testNoCompletionForOtherKeys() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testNoCompletionForOtherKeys() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -126,7 +131,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         assertThat(myFixture.lookupElementStrings.orEmpty()).isEmpty()
     }
 
-    fun testNoCompletionOutsideMarkdownFolders() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testNoCompletionOutsideMarkdownFolders() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "other/Index.md",
@@ -143,7 +148,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         assertThat(myFixture.lookupElementStrings.orEmpty()).isEmpty()
     }
 
-    fun testUnquotedPathLeadsToLayout() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testUnquotedPathLeadsToLayout() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -158,7 +163,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         assertThat(navigationTargetsAtCaret()).containsExactly("PageLayout")
     }
 
-    fun testQuotedPathLeadsToLayout() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testQuotedPathLeadsToLayout() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -173,7 +178,7 @@ class FrontMatterLayoutReferenceTest : KobwebApplicationTestCase() {
         assertThat(navigationTargetsAtCaret()).containsExactly("PageLayout")
     }
 
-    fun testRenamingLayoutUpdatesPath() = runProjectTest(markdownFolders = defaultMarkdownFolders) {
+    fun testRenamingLayoutUpdatesPath() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val layoutFile = addLayout("$TEST_GROUP.components.layouts", "PageLayout")
         myFixture.addAndOpenResource(
             "markdown/Index.md",
