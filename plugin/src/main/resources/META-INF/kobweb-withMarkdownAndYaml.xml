@@ -41,6 +41,14 @@
                 enabledByDefault="true"
                 level="WEAK WARNING"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.RedundantFrontMatterRouteOverrideInspection"/>
+        <localInspection
+                language="yaml"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.conflicting.front.matter.route.override.display.name"
+                enabledByDefault="true"
+                level="ERROR"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.ConflictingFrontMatterRouteOverrideInspection"/>
         <psi.referenceContributor
                 language="yaml"
                 implementation="com.varabyte.kobweb.intellij.references.markdown.yaml.FrontMatterLayoutReferenceContributor"/>
