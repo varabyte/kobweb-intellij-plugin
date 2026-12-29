@@ -1,0 +1,16 @@
+<html lang="en">
+<body>
+Reports front matter <code>imports</code> that don't point at a valid path.
+<pre><code>
+---
+imports:
+  - .components.widgets.Button         # OK
+  - .components.widgets.*              # OK
+  - .components.widgets.Button as Btn  # OK
+  - com.example.sitelib.widgets.Button # OK
+  - .components.widgets.MissingButton  # Not OK -- no such declaration
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>

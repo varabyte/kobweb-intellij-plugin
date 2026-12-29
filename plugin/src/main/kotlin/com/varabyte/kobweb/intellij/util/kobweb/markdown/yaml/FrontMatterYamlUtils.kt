@@ -1,6 +1,7 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml
 
 import com.intellij.lang.injection.InjectedLanguageManager
+import com.intellij.openapi.module.Module
 import com.intellij.openapi.module.ModuleUtilCore
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownText
@@ -21,3 +22,15 @@ fun YAMLFile.isWritableKobwebFrontMatter(): Boolean {
     // Only files in Markdown folders get converted
     return module.findMarkdownFolderContaining(markdownFile.virtualFile ?: return false) != null
 }
+
+/**
+ * The module of the Markdown file that this YAML is the front matter of.
+ *
+ * If this was called on some random yaml file inside the project, this would return null.
+ */
+val YAMLFile.markdownModule: Module?
+    get() {
+        val host = InjectedLanguageManager.getInstance(project).getInjectionHost(this) ?: return null
+        // Completion works on a copy of the file, which has no virtual file of its own
+        return ModuleUtilCore.findModuleForPsiElement(host.containingFile.originalFile)
+    }
