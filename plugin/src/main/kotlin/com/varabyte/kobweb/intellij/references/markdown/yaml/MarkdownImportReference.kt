@@ -16,6 +16,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownImport
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.markdownModule
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
+import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
@@ -39,7 +40,7 @@ class MarkdownImportReference(
     private val segmentIndex: Int,
 ) : PsiPolyVariantReferenceBase<PsiElement>(
     element,
-    import.segmentRanges[segmentIndex].shiftRight(ElementManipulators.getValueTextRange(element).startOffset),
+    import.path.segmentRanges[segmentIndex].shiftRight(ElementManipulators.getValueTextRange(element).startOffset),
     // Soft, as we handle reporting unresolved imports ourselves
     /* soft = */ true,
 ) {

@@ -9,6 +9,7 @@ import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.isWritableKobwebFrontMatter
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.markdownModule
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
+import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.idea.base.projectStructure.toKaSourceModuleForProduction
@@ -52,7 +53,7 @@ class InvalidFrontMatterImportInspection : LocalInspectionTool() {
                 } ?: return
                 holder.registerProblem(
                     scalar,
-                    import.segmentRanges[unresolvedIndex].shiftRight(valueRange.startOffset),
+                    import.path.segmentRanges[unresolvedIndex].shiftRight(valueRange.startOffset),
                     UxGlobals.textBundle.message(
                         "inspection.invalid.front.matter.import.unresolved.display.text",
                         path.segments[unresolvedIndex],

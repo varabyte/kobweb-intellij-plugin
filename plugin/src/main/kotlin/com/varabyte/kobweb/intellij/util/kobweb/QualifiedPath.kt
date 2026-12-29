@@ -1,5 +1,6 @@
 package com.varabyte.kobweb.intellij.util.kobweb
 
+import com.intellij.openapi.util.TextRange
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
@@ -20,9 +21,23 @@ import org.jetbrains.kotlin.name.Name
  * @property segments The dot-separated parts of this path. A segment can be empty, e.g. for `.components..Button`.
  */
 class QualifiedPath(val segments: List<String>, val isRelative: Boolean) {
+    companion object {
+        /** Parses a path like `.components.widgets.Button`, where a leading period makes it relative. */
+        fun parse(text: String) = QualifiedPath(text.removePrefix(".").split('.'), isRelative = text.startsWith('.'))
+    }
+
     /** Returns a path made of the first [n] segments of this one. */
     fun take(n: Int) = QualifiedPath(segments.take(n), isRelative)
 }
+
+/** The range of each segment within the text that [QualifiedPath.parse] would parse this path from. */
+val QualifiedPath.segmentRanges: List<TextRange>
+    get() {
+        var segmentStart = if (isRelative) 1 else 0
+        return segments.map { segment ->
+            TextRange.from(segmentStart, segment.length).also { segmentStart += segment.length + 1 }
+        }
+    }
 
 /**
  * Returns the packages and declarations that this path points at.

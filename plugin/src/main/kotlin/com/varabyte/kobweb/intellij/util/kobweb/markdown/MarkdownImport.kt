@@ -1,6 +1,5 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
-import com.intellij.openapi.util.TextRange
 import com.varabyte.kobweb.intellij.util.kobweb.QualifiedPath
 
 /**
@@ -33,26 +32,12 @@ class MarkdownImport(val text: String) {
      *
      * For a wildcard import (e.g. `.components.widgets.*`), this is what the `*` is inside of.
      */
-    val path: QualifiedPath
-
-    /** The range of each of [path]'s segments within [text]. */
-    val segmentRanges: List<TextRange>
-
-    init {
+    val path: QualifiedPath = run {
         val qualifiedName = if (isWildcard) pathText.removeSuffix("*").removeSuffix(".") else pathText
-        val isRelative = qualifiedName.startsWith('.') || (isWildcard && qualifiedName.isEmpty())
-
-        val start = if (qualifiedName.startsWith('.')) 1 else 0
-        val segments = if (start == qualifiedName.length && isWildcard) {
-            emptyList()
+        if (isWildcard && qualifiedName.isEmpty()) {
+            QualifiedPath(emptyList(), isRelative = true)
         } else {
-            qualifiedName.substring(start).split('.')
-        }
-        path = QualifiedPath(segments, isRelative)
-
-        var segmentStart = start
-        segmentRanges = segments.map { segment ->
-            TextRange.from(segmentStart, segment.length).also { segmentStart += segment.length + 1 }
+            QualifiedPath.parse(qualifiedName)
         }
     }
 }

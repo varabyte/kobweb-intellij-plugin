@@ -11,6 +11,7 @@ import com.intellij.util.ProcessingContext
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.FrontMatterKey
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownImport
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.isWritableKobwebFrontMatter
+import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
 import org.jetbrains.yaml.psi.YAMLDocument
 import org.jetbrains.yaml.psi.YAMLFile
 import org.jetbrains.yaml.psi.YAMLKeyValue
@@ -36,7 +37,7 @@ class FrontMatterImportReferenceContributor : PsiReferenceContributor() {
                     if (!yamlFile.isWritableKobwebFrontMatter()) return PsiReference.EMPTY_ARRAY
 
                     val import = MarkdownImport(ElementManipulators.getValueText(element))
-                    return import.segmentRanges.indices
+                    return import.path.segmentRanges.indices
                         .map { segmentIndex -> MarkdownImportReference(element, import, segmentIndex) }
                         .toTypedArray()
                 }
