@@ -103,10 +103,21 @@ data class WorkerBlock(
  *   files are generated.
  * @property defaultLayout The path of the layout that pages generated from Markdown files use unless their front matter
  *   sets one, or null if the build script doesn't set it. An empty path means no layout.
+ * @property features Which Markdown syntax extensions Kobweb supports.
  */
 data class MarkdownBlock(
     val folders: List<MarkdownFolder> = emptyList(),
     val defaultLayout: String? = null,
+    val features: MarkdownFeatures = MarkdownFeatures(),
+) : Serializable
+
+/**
+ * A subset of the `kobweb.markdown.features` block from the upstream Kobweb Markdown Gradle plugin.
+ *
+ * @property kobwebCall Whether Markdown text can call composable functions, e.g. `{{{ .components.widgets.Button }}}`.
+ */
+data class MarkdownFeatures(
+    val kobwebCall: Boolean = true,
 ) : Serializable
 
 /**

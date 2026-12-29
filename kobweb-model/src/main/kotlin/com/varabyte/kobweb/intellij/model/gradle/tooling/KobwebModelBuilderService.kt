@@ -3,6 +3,7 @@ package com.varabyte.kobweb.intellij.model.gradle.tooling
 import com.varabyte.kobweb.intellij.model.KobwebModel
 import com.varabyte.kobweb.intellij.model.KobwebProjectType
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
+import com.varabyte.kobweb.intellij.model.MarkdownFeatures
 import com.varabyte.kobweb.intellij.model.MarkdownFolder
 import com.varabyte.kobweb.intellij.model.WorkerBlock
 import org.gradle.api.Project
@@ -95,6 +96,19 @@ private fun Project.createMarkdownBlock(): MarkdownBlock? {
     return MarkdownBlock(
         folders = findMarkdownFolders(),
         defaultLayout = markdownBlock.getPropertyValue("getDefaultLayout"),
+        features = (markdownBlock as? ExtensionAware)?.extensions?.findByName("features")?.toMarkdownFeatures()
+            ?: MarkdownFeatures(),
+    )
+}
+
+/**
+ * Read the values of a `kobweb { markdown { features { ... } } }` block, falling back to Kobweb's defaults for any we
+ * can't read.
+ */
+private fun Any.toMarkdownFeatures(): MarkdownFeatures {
+    val defaults = MarkdownFeatures()
+    return MarkdownFeatures(
+        kobwebCall = getPropertyValue("getKobwebCall") ?: defaults.kobwebCall,
     )
 }
 

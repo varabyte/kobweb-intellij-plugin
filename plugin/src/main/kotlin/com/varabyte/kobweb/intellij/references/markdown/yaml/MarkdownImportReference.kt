@@ -3,7 +3,6 @@ package com.varabyte.kobweb.intellij.references.markdown.yaml
 import com.intellij.codeInsight.completion.CompletionUtil
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.psi.ElementManipulators
-import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiNamedElement
@@ -56,7 +55,7 @@ class MarkdownImportReference(
     private fun doMultiResolve(): Array<ResolveResult> {
         val group = element.kobwebGroup
         val targets = element.analyzeFrontMatterModule {
-            import.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.toPsi() }
+            import.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.psi }
         }.orEmpty()
         return PsiElementResolveResult.createResults(targets)
     }
@@ -70,7 +69,7 @@ class MarkdownImportReference(
             // An import brings in everything with its name (e.g. all overloads of a function), so list each name once
             val candidates = import.path.take(segmentIndex).findImportableMembers(group)
             candidates.distinctBy { it.importName }.map { candidate ->
-                val target = candidate.toPsi()
+                val target = candidate.psi
                 val name = candidate.importName
                 if (target is PsiNamedElement && target.name == name) {
                     LookupElementBuilder.createWithIcon(target)
@@ -97,9 +96,3 @@ private val KaSymbol.importName: String
         is KaNamedSymbol -> name.asString()
         else -> ""
     }
-
-context(kaSession: KaSession)
-private fun KaSymbol.toPsi(): PsiElement? {
-    if (this !is KaPackageSymbol) return psi
-    return psi ?: JavaPsiFacade.getInstance(kaSession.useSiteModule.project).findPackage(fqName.asString())
-}

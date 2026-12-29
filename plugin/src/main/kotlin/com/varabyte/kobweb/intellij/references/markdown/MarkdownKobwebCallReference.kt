@@ -1,0 +1,66 @@
+package com.varabyte.kobweb.intellij.references.markdown
+
+import com.intellij.openapi.module.ModuleUtilCore
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiElementResolveResult
+import com.intellij.psi.PsiPolyVariantReferenceBase
+import com.intellij.psi.ResolveResult
+import com.intellij.psi.impl.source.resolve.ResolveCache
+import com.intellij.psi.util.parentOfType
+import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.segmentRanges
+import com.varabyte.kobweb.intellij.util.kobweb.resolve
+import org.intellij.plugins.markdown.lang.psi.impl.MarkdownParagraph
+import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.idea.base.projectStructure.toKaSourceModuleForProduction
+
+/**
+ * A reference from one segment of a Kobweb call's name to the packages or declarations it points at.
+ *
+ * Like in a Kotlin import directive, each segment gets its own reference. For example, in `.components.widgets.Button`,
+ * `widgets` points at a package and `Button` at a function (or at each of its overloads).
+ */
+class MarkdownKobwebCallReference(
+    paragraph: MarkdownParagraph,
+    val occurrence: MarkdownKobwebCallOccurrence,
+    private val segmentIndex: Int,
+) : PsiPolyVariantReferenceBase<MarkdownParagraph>(
+    paragraph,
+    occurrence.segmentRanges[segmentIndex],
+    // Soft, as we handle reporting unresolved calls ourselves
+    /* soft = */ true,
+) {
+    companion object {
+        /** Returns the reference at [offset] in the file, if [element] is part of a Kobweb call there. */
+        fun findAt(element: PsiElement, offset: Int): MarkdownKobwebCallReference? {
+            val paragraph = element.parentOfType<MarkdownParagraph>(withSelf = true) ?: return null
+            val offsetInParagraph = offset - paragraph.textRange.startOffset
+            for (occurrence in paragraph.findKobwebCallOccurrences()) {
+                val segmentIndex = occurrence.segmentRanges.indexOfFirst { it.containsOffset(offsetInParagraph) }
+                if (segmentIndex >= 0) return MarkdownKobwebCallReference(paragraph, occurrence, segmentIndex)
+            }
+            return null
+        }
+    }
+
+    override fun multiResolve(incompleteCode: Boolean): Array<ResolveResult> {
+        return ResolveCache.getInstance(element.project).resolveWithCaching(
+            this,
+            { reference, _ -> reference.doMultiResolve() },
+            /* needToPreventRecursion = */ false,
+            incompleteCode,
+        )
+    }
+
+    private fun doMultiResolve(): Array<ResolveResult> {
+        val group = element.kobwebGroup
+        val module = ModuleUtilCore.findModuleForPsiElement(element)?.toKaSourceModuleForProduction()
+            ?: return ResolveResult.EMPTY_ARRAY
+        val targets = analyze(module) {
+            occurrence.call.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.psi }
+        }
+        return PsiElementResolveResult.createResults(targets)
+    }
+}
