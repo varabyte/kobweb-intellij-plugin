@@ -6,7 +6,9 @@ import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.impl.source.resolve.ResolveCache
+import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.parentOfType
+import com.intellij.util.IncorrectOperationException
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
@@ -62,5 +64,18 @@ class MarkdownKobwebCallReference(
             occurrence.call.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.psi }
         }
         return PsiElementResolveResult.createResults(targets)
+    }
+
+    // Markdown paragraphs have no element manipulator, so edit the leaf holding this segment directly.
+    //
+    // A segment is a plain identifier, so it normally sits inside a single leaf.
+    override fun handleElementRename(newElementName: String): PsiElement {
+        val range = rangeInElement.shiftRight(element.textRange.startOffset)
+        val leaf = element.containingFile.findElementAt(range.startOffset) as? LeafPsiElement
+        if (leaf == null || !leaf.textRange.contains(range)) {
+            throw IncorrectOperationException("Can't rename a Kobweb call split across Markdown elements")
+        }
+        leaf.replaceWithText(range.shiftLeft(leaf.textRange.startOffset).replace(leaf.text, newElementName))
+        return element
     }
 }

@@ -1,0 +1,112 @@
+@file:Suppress("FunctionName")
+
+package com.varabyte.kobweb.intellij.findUsages.markdown
+
+import com.intellij.psi.JavaPsiFacade
+import com.intellij.psi.util.PsiTreeUtil
+import com.varabyte.kobweb.intellij.model.MarkdownBlock
+import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
+import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
+import org.intellij.plugins.markdown.lang.MarkdownFileType
+import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
+import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
+import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
+import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtNamedFunction
+
+@OptIn(KaAllowAnalysisOnEdt::class)
+class MarkdownKobwebCallReferencesSearcherTest : KobwebApplicationTestCase() {
+    private fun addWidgets(): KtFile {
+        return myFixture.addFileToProject(
+            "${TEST_GROUP.replace('.', '/')}/components/widgets/Widgets.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.components.widgets
+
+            fun Button() {}
+            """.trimIndent()
+        ) as KtFile
+    }
+
+    private fun KtFile.findFunction(name: String): KtNamedFunction {
+        return PsiTreeUtil.findChildrenOfType(this, KtNamedFunction::class.java).single { it.name == name }
+    }
+
+    fun testFindUsagesIncludesMarkdownCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        val widgets = addWidgets()
+        myFixture.addResource(
+            "markdown/Index.md",
+            $$"""
+            {{{ .components.widgets.Button }}}
+
+            Press ${.components.widgets.Button} to continue.
+            """.trimIndent()
+        )
+
+        // Resolving runs Kotlin analysis, which IntelliJ normally does off the UI thread
+        val usages = allowAnalysisOnEdt { myFixture.findUsages(widgets.findFunction("Button")) }
+
+        assertThat(usages.filter { it.file?.fileType == MarkdownFileType.INSTANCE }.size).isEqualTo(2)
+    }
+
+    fun testRenamingFunctionUpdatesCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        val widgets = addWidgets()
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""
+            {{{ .components.widgets.Button("Hi") }}}
+
+            Press ${.components.widgets.Button} to continue.
+            """.trimIndent()
+        )
+
+        allowAnalysisOnEdt { myFixture.renameElement(widgets.findFunction("Button"), "Btn") }
+
+        myFixture.checkResult(
+            $$"""
+            {{{ .components.widgets.Btn("Hi") }}}
+
+            Press ${.components.widgets.Btn} to continue.
+            """.trimIndent()
+        )
+    }
+
+    fun testRenamingPackageUpdatesCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ .components.widgets.Button }}}")
+
+        allowAnalysisOnEdt {
+            myFixture.renameElement(
+                JavaPsiFacade.getInstance(project).findPackage("$TEST_GROUP.components.widgets")!!,
+                "controls",
+            )
+        }
+
+        myFixture.checkResult("{{{ .components.controls.Button }}}")
+    }
+
+    fun testFunctionsOnlyCalledFromMarkdownAreNotUnused() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders)
+    ) {
+        myFixture.enableInspections(UnusedSymbolInspection())
+        myFixture.addResource("markdown/Index.md", "{{{ .components.widgets.Button }}}")
+        myFixture.configureByText(
+            "Widgets.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.components.widgets
+
+            fun Button() {}
+
+            fun Unused() {}
+            """.trimIndent()
+        )
+
+        val unusedNames = allowAnalysisOnEdt { myFixture.doHighlighting() }
+            .filter { it.description?.contains("never used") == true }
+            .map { it.text }
+
+        assertThat(unusedNames).containsExactly("Unused")
+    }
+}
