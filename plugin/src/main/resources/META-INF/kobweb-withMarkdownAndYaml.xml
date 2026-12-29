@@ -65,6 +65,14 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.InvalidFrontMatterImportInspection"/>
+        <localInspection
+                language="yaml"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.invalid.front.matter.fun.name.display.name"
+                enabledByDefault="true"
+                level="ERROR"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.yaml.InvalidFrontMatterFunNameInspection"/>
         <psi.referenceContributor
                 language="yaml"
                 implementation="com.varabyte.kobweb.intellij.references.markdown.yaml.FrontMatterLayoutReferenceContributor"/>

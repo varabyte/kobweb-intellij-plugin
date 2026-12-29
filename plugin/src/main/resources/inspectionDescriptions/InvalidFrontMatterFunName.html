@@ -1,0 +1,13 @@
+<html lang="en">
+<body>
+Reports a front matter <code>funName</code> that can't be used as the name of the page function Kobweb generates.
+<pre><code>
+---
+funName: BlogPostPage  # OK
+funName: blog-post     # Error
+funName: object        # Error, a Kotlin keyword
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
