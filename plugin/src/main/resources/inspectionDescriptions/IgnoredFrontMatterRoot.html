@@ -1,0 +1,14 @@
+<html lang="en">
+<body>
+Reports when a front matter declares a <code>root</code> property when a page layout already applies to it (either
+through an explicitly declared <code>layout</code> property or from <code>markdown.defaultLayout</code> in your build
+script).
+<pre><code>
+---
+root: .components.sections.PageRoot  # Ignored
+layout: .components.layouts.PageLayout
+---
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>
