@@ -9,6 +9,7 @@ import com.intellij.psi.impl.source.resolve.ResolveCache
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.parentOfType
 import com.intellij.util.IncorrectOperationException
+import com.varabyte.kobweb.intellij.util.kobweb.createMemberLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
@@ -64,6 +65,15 @@ class MarkdownKobwebCallReference(
             occurrence.call.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.psi }
         }
         return PsiElementResolveResult.createResults(targets)
+    }
+
+    override fun getVariants(): Array<Any> {
+        val group = element.kobwebGroup
+        val module = ModuleUtilCore.findModuleForPsiElement(element)?.toKaSourceModuleForProduction()
+            ?: return emptyArray()
+        return analyze(module) {
+            occurrence.call.path.take(segmentIndex).createMemberLookupElements(group)
+        }.toTypedArray()
     }
 
     // Markdown paragraphs have no element manipulator, so edit the leaf holding this segment directly.

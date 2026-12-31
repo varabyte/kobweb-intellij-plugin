@@ -1,6 +1,9 @@
 package com.varabyte.kobweb.intellij.util.kobweb
 
+import com.intellij.codeInsight.lookup.LookupElement
+import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiNamedElement
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
@@ -9,6 +12,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
+import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
@@ -70,9 +74,36 @@ fun QualifiedPath.resolve(group: FqName?): List<KaSymbol> = with(kaSession) {
  * This method must be called inside an `analyze` block.
  */
 context(_: KaSession)
-fun QualifiedPath.findImportableMembers(group: FqName?): List<KaSymbol> {
+private fun QualifiedPath.findImportableMembers(group: FqName?): List<KaSymbol> {
     return resolve(group).flatMap { it.findImportableMembers() }
 }
+
+/**
+ * Returns a completion entry for each name that an import can use inside what this path points at.
+ *
+ * Declarations that share a name, like overloads of a function, get a single entry.
+ *
+ * This method must be called inside an `analyze` block.
+ */
+context(_: KaSession)
+fun QualifiedPath.createMemberLookupElements(group: FqName?): List<LookupElement> {
+    return findImportableMembers(group).distinctBy { it.importName }.map { candidate ->
+        val target = candidate.psi
+        val name = candidate.importName
+        if (target is PsiNamedElement && target.name == name) {
+            LookupElementBuilder.createWithIcon(target)
+        } else {
+            LookupElementBuilder.create(name)
+        }
+    }
+}
+
+private val KaSymbol.importName: String
+    get() = when (this) {
+        is KaPackageSymbol -> fqName.shortName().asString()
+        is KaNamedSymbol -> name.asString()
+        else -> ""
+    }
 
 /**
  * Returns what an import can name inside this package or class (e.g. subpackages, classes, and top-level functions of

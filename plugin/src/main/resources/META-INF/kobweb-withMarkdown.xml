@@ -58,6 +58,9 @@
                 implementation="com.varabyte.kobweb.intellij.references.markdown.MarkdownKobwebCallGotoDeclarationHandler"/>
         <referencesSearch
                 implementation="com.varabyte.kobweb.intellij.findUsages.markdown.MarkdownKobwebCallReferencesSearcher"/>
+        <completion.contributor
+                language="Markdown"
+                implementationClass="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallCompletionContributor"/>
 
         <customUsageSearcher implementation="com.varabyte.kobweb.intellij.findUsages.markdown.MarkdownPageRouteUsageSearcher"/>
     </extensions>

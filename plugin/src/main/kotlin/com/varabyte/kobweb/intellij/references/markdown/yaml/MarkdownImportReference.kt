@@ -1,16 +1,14 @@
 package com.varabyte.kobweb.intellij.references.markdown.yaml
 
 import com.intellij.codeInsight.completion.CompletionUtil
-import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.psi.ElementManipulators
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
-import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.impl.source.resolve.ResolveCache
 import com.varabyte.kobweb.intellij.util.kobweb.QualifiedPath
-import com.varabyte.kobweb.intellij.util.kobweb.findImportableMembers
+import com.varabyte.kobweb.intellij.util.kobweb.createMemberLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownImport
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.yaml.markdownModule
@@ -18,9 +16,6 @@ import com.varabyte.kobweb.intellij.util.kobweb.resolve
 import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.idea.base.projectStructure.toKaSourceModuleForProduction
 import org.jetbrains.yaml.psi.YAMLFile
 
@@ -66,17 +61,7 @@ class MarkdownImportReference(
         val originalElement = CompletionUtil.getOriginalOrSelf(element)
         val group = originalElement.kobwebGroup
         return originalElement.analyzeFrontMatterModule {
-            // An import brings in everything with its name (e.g. all overloads of a function), so list each name once
-            val candidates = import.path.take(segmentIndex).findImportableMembers(group)
-            candidates.distinctBy { it.importName }.map { candidate ->
-                val target = candidate.psi
-                val name = candidate.importName
-                if (target is PsiNamedElement && target.name == name) {
-                    LookupElementBuilder.createWithIcon(target)
-                } else {
-                    LookupElementBuilder.create(name)
-                }
-            }
+            import.path.take(segmentIndex).createMemberLookupElements(group)
         }.orEmpty().toTypedArray()
     }
 }
@@ -89,10 +74,3 @@ private fun <R> PsiElement.analyzeFrontMatterModule(block: KaSession.() -> R): R
     val module = (containingFile as? YAMLFile)?.markdownModule?.toKaSourceModuleForProduction() ?: return null
     return analyze(module, block)
 }
-
-private val KaSymbol.importName: String
-    get() = when (this) {
-        is KaPackageSymbol -> fqName.shortName().asString()
-        is KaNamedSymbol -> name.asString()
-        else -> ""
-    }
