@@ -61,6 +61,14 @@
         <completion.contributor
                 language="Markdown"
                 implementationClass="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallCompletionContributor"/>
+        <localInspection
+                language="Markdown"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.invalid.markdown.kobweb.call.display.name"
+                enabledByDefault="true"
+                level="ERROR"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.InvalidMarkdownKobwebCallInspection"/>
 
         <customUsageSearcher implementation="com.varabyte.kobweb.intellij.findUsages.markdown.MarkdownPageRouteUsageSearcher"/>
     </extensions>
