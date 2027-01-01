@@ -62,6 +62,9 @@
                 language="Markdown"
                 implementationClass="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallCompletionContributor"/>
         <typedHandler implementation="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallTypedHandler"/>
+        <codeInsight.parameterInfo
+                language="Markdown"
+                implementationClass="com.varabyte.kobweb.intellij.parameterInfo.markdown.MarkdownKobwebCallParameterInfoHandler"/>
         <localInspection
                 language="Markdown"
                 bundle="bundles.KobwebBundle"
