@@ -96,6 +96,7 @@ private fun Project.createMarkdownBlock(): MarkdownBlock? {
     return MarkdownBlock(
         folders = findMarkdownFolders(),
         defaultLayout = markdownBlock.getPropertyValue("getDefaultLayout"),
+        imports = markdownBlock.getPropertyValue<List<String>>("getImports").orEmpty(),
         features = (markdownBlock as? ExtensionAware)?.extensions?.findByName("features")?.toMarkdownFeatures()
             ?: MarkdownFeatures(),
     )

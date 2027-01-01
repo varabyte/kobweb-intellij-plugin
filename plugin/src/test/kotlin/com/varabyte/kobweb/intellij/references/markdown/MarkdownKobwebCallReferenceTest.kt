@@ -119,6 +119,87 @@ class MarkdownKobwebCallReferenceTest : KobwebApplicationTestCase() {
         assertThat(navigationTargetsAtCaret()).isEmpty()
     }
 
+    fun testShortNameLeadsThroughFrontMatterImport() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        addWidgets()
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            imports:
+              - .components.widgets.Button
+            ---
+            {{{ But<caret>ton }}}
+            """.trimIndent()
+        )
+
+        assertThat(navigationTargetsAtCaret()).containsExactly("Button", "Button")
+    }
+
+    fun testAliasLeadsToImportedFunction() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        addWidgets()
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            imports:
+              - .components.widgets.Button as Btn
+            ---
+            {{{ Bt<caret>n }}}
+            """.trimIndent()
+        )
+
+        assertThat(navigationTargetsAtCaret()).containsExactly("Button", "Button")
+    }
+
+    fun testShortNameLeadsThroughBuildScriptWildcardImport() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", $$"Press ${But<caret>ton} to continue.")
+
+        assertThat(navigationTargetsAtCaret()).containsExactly("Button", "Button")
+    }
+
+    fun testWildcardImportDoesNotBringInSubpackages() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.*")),
+    ) {
+        addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ wid<caret>gets.Button }}}")
+
+        assertThat(navigationTargetsAtCaret()).isEmpty()
+    }
+
+    fun testExplicitImportWinsOverWildcardImport() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        addWidgets()
+        myFixture.addFileToProject(
+            "OtherWidgets.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.components.other
+
+            import androidx.compose.runtime.Composable
+
+            @Composable
+            fun Button(onClick: () -> Unit) {}
+            """.trimIndent()
+        )
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            imports:
+              - .components.other.Button
+            ---
+            {{{ But<caret>ton }}}
+            """.trimIndent()
+        )
+
+        // The other package has a single overload, unlike `widgets`
+        assertThat(navigationTargetsAtCaret()).containsExactly("Button")
+    }
+
     fun testFilesOutsideOfMarkdownFoldersAreIgnored() = runProjectTest(
         markdown = MarkdownBlock(defaultMarkdownFolders)
     ) {

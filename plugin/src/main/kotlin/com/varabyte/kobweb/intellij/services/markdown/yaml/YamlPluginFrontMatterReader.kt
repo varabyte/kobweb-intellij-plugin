@@ -9,6 +9,7 @@ import org.jetbrains.yaml.YAMLFileType
 import org.jetbrains.yaml.YAMLUtil
 import org.jetbrains.yaml.psi.YAMLFile
 import org.jetbrains.yaml.psi.YAMLScalar
+import org.jetbrains.yaml.psi.YAMLSequence
 
 /**
  * Reads front matter using IntelliJ's YAML plugin.
@@ -18,8 +19,14 @@ internal class YamlPluginFrontMatterReader : FrontMatterReader {
         val yamlFile = PsiFileFactory.getInstance(project)
             .createFileFromText("front-matter.yaml", YAMLFileType.YML, yaml) as YAMLFile
 
-        fun read(key: FrontMatterKey) =
-            (YAMLUtil.getQualifiedKeyInFile(yamlFile, key.text)?.value as? YAMLScalar)?.textValue
-        return FrontMatter(routeOverride = read(FrontMatterKey.ROUTE_OVERRIDE), funName = read(FrontMatterKey.FUN_NAME))
+        fun findValue(key: FrontMatterKey) = YAMLUtil.getQualifiedKeyInFile(yamlFile, key.text)?.value
+        fun findString(key: FrontMatterKey) = (findValue(key) as? YAMLScalar)?.textValue
+        fun findStrings(key: FrontMatterKey) =
+            (findValue(key) as? YAMLSequence)?.items.orEmpty().mapNotNull { (it.value as? YAMLScalar)?.textValue }
+        return FrontMatter(
+            routeOverride = findString(FrontMatterKey.ROUTE_OVERRIDE),
+            funName = findString(FrontMatterKey.FUN_NAME),
+            imports = findStrings(FrontMatterKey.IMPORTS),
+        )
     }
 }

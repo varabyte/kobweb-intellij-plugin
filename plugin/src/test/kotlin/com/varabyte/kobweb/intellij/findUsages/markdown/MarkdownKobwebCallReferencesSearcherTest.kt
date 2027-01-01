@@ -72,6 +72,43 @@ class MarkdownKobwebCallReferencesSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
+    fun testRenamingFunctionUpdatesShortNames() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        val widgets = addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ Button }}}")
+
+        allowAnalysisOnEdt { myFixture.renameElement(widgets.findFunction("Button"), "Btn") }
+
+        myFixture.checkResult("{{{ Btn }}}")
+    }
+
+    fun testRenamingFunctionKeepsAlias() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        val widgets = addWidgets()
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            imports:
+              - .components.widgets.Button as Push
+            ---
+            {{{ Push }}}
+            """.trimIndent()
+        )
+
+        allowAnalysisOnEdt { myFixture.renameElement(widgets.findFunction("Button"), "Btn") }
+
+        myFixture.checkResult(
+            """
+            ---
+            imports:
+              - .components.widgets.Btn as Push
+            ---
+            {{{ Push }}}
+            """.trimIndent()
+        )
+    }
+
     fun testRenamingPackageUpdatesCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addWidgets()
         myFixture.addAndOpenResource("markdown/Index.md", "{{{ .components.widgets.Button }}}")

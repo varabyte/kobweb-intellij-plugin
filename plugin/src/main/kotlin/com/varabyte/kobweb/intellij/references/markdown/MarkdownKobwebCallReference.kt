@@ -13,6 +13,8 @@ import com.varabyte.kobweb.intellij.util.kobweb.createMemberLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownImports
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.qualifyWith
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.segmentRanges
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
 import org.intellij.plugins.markdown.lang.psi.impl.MarkdownParagraph
@@ -61,8 +63,9 @@ class MarkdownKobwebCallReference(
         val group = element.kobwebGroup
         val module = ModuleUtilCore.findModuleForPsiElement(element)?.toKaSourceModuleForProduction()
             ?: return ResolveResult.EMPTY_ARRAY
+        val imports = element.containingFile.findMarkdownImports()
         val targets = analyze(module) {
-            occurrence.call.path.take(segmentIndex + 1).resolve(group).mapNotNull { it.psi }
+            occurrence.call.path.take(segmentIndex + 1).qualifyWith(imports, group)?.resolve(group).orEmpty().mapNotNull { it.psi }
         }
         return PsiElementResolveResult.createResults(targets)
     }
@@ -71,8 +74,9 @@ class MarkdownKobwebCallReference(
         val group = element.kobwebGroup
         val module = ModuleUtilCore.findModuleForPsiElement(element)?.toKaSourceModuleForProduction()
             ?: return emptyArray()
+        val imports = element.containingFile.findMarkdownImports()
         return analyze(module) {
-            occurrence.call.path.take(segmentIndex).createMemberLookupElements(group)
+            occurrence.call.path.take(segmentIndex).qualifyWith(imports, group)?.createMemberLookupElements(group).orEmpty()
         }.toTypedArray()
     }
 

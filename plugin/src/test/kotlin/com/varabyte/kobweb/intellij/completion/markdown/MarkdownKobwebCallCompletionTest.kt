@@ -66,6 +66,30 @@ class MarkdownKobwebCallCompletionTest : KobwebApplicationTestCase() {
         assertThat(myFixture.lookupElementStrings!!).containsExactly("Badge", "Button")
     }
 
+    fun testCompletingAfterShortName() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Icons")),
+    ) {
+        myFixture.addFileToProject(
+            "Icons.kt",
+            // language=kotlin
+            """
+            package $TEST_GROUP.components.widgets
+
+            import androidx.compose.runtime.Composable
+
+            object Icons {
+                @Composable
+                fun Home() {}
+            }
+            """.trimIndent()
+        )
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ Icons.Ho<caret> }}}")
+
+        myFixture.completeBasic()
+
+        myFixture.checkResult("{{{ Icons.Home<caret> }}}")
+    }
+
     fun testCompletingInlineCall() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addWidgets()
         myFixture.addAndOpenResource("markdown/Index.md", $$"Press ${.components.widgets.Bu<caret>} to continue.")

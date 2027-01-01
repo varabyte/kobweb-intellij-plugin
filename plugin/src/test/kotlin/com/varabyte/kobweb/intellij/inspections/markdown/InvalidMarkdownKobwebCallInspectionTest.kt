@@ -77,9 +77,41 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
         )
     }
 
-    // TODO: Once short names resolve through the page's imports, flag short names that don't
-    fun testShortNamesAreIgnored() = runHighlightingTest {
-        myFixture.addAndOpenResource("markdown/Index.md", "{{{ Folders }}}")
+    fun testShortNamesResolveThroughImports() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Card")),
+    ) {
+        myFixture.enableInspections(InvalidMarkdownKobwebCallInspection())
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            ---
+            imports:
+              - .components.widgets.Button as Btn
+            ---
+            {{{ Btn("Hi") }}}
+
+            {{{ Card
+
+            Some *content*
+
+            }}}
+            """.trimIndent()
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun testUnknownShortNameIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ <error descr="Unresolved reference `Folders`.">Folders</error> }}}""",
+        )
+    }
+
+    fun testUnknownFirstSegmentIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ <error descr="Unresolved reference `cmo`.">cmo</error>.example.Button }}}""",
+        )
     }
 
     fun testRelativeCallIsIgnoredWithoutGroup() = runHighlightingTest(group = null) {

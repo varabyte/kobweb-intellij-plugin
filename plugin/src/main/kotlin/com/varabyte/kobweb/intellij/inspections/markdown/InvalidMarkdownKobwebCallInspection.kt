@@ -8,6 +8,8 @@ import com.intellij.psi.PsiElementVisitor
 import com.varabyte.kobweb.intellij.util.kobweb.isInWritableKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownImports
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.qualifyWith
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.segmentRanges
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
 import com.varabyte.kobweb.intellij.util.ux.UxGlobals
@@ -23,6 +25,7 @@ class InvalidMarkdownKobwebCallInspection : LocalInspectionTool() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
         if (!holder.file.isInWritableKobwebProject()) return PsiElementVisitor.EMPTY_VISITOR
         val group = holder.file.kobwebGroup
+        val imports = holder.file.findMarkdownImports()
 
         return object : MarkdownElementVisitor() {
             override fun visitParagraph(paragraph: MarkdownParagraph) {
@@ -51,10 +54,9 @@ class InvalidMarkdownKobwebCallInspection : LocalInspectionTool() {
                     }
 
                     val unresolvedIndex = analyze(kaModule) {
-                        // TODO: Resolve short names (e.g. `Button`) through the page's imports. Until then, skip names
-                        //  whose first segment isn't a top-level package, as they may come from an import.
-                        if (!path.isRelative && path.take(1).resolve(group).isEmpty()) return@analyze null
-                        path.segments.indices.firstOrNull { path.take(it + 1).resolve(group).isEmpty() }
+                        fun qualifiedPrefix(size: Int) = path.take(size).qualifyWith(imports, group)
+                        if (qualifiedPrefix(path.segments.size) == null) return@analyze null
+                        path.segments.indices.firstOrNull { qualifiedPrefix(it + 1)?.resolve(group).isNullOrEmpty() }
                     } ?: continue
                     holder.registerProblem(
                         paragraph,

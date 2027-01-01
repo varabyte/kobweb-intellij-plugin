@@ -46,8 +46,9 @@ value class MarkdownText(val value: String) {
  *
  * @property routeOverride Changes the page's route, exactly like the value passed into a `@Page` annotation.
  * @property funName The name of the generated page function, replacing the default one.
+ * @property imports Imports that Kobweb adds to the generated page, e.g. ".components.widgets.*".
  */
-class FrontMatter(val routeOverride: String?, val funName: String?)
+class FrontMatter(val routeOverride: String?, val funName: String?, val imports: List<String>)
 
 /**
  * Returns true if this Markdown file has front matter, even if we can't read it (see [FrontMatterReader]).

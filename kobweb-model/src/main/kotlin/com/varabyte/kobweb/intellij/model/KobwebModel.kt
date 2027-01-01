@@ -103,11 +103,14 @@ data class WorkerBlock(
  *   files are generated.
  * @property defaultLayout The path of the layout that pages generated from Markdown files use unless their front matter
  *   sets one, or null if the build script doesn't set it. An empty path means no layout.
+ * @property imports Imports that Kobweb adds to every page generated from Markdown, on top of any in the page's front
+ *   matter, e.g. ".components.widgets.*".
  * @property features Which Markdown syntax extensions Kobweb supports.
  */
 data class MarkdownBlock(
     val folders: List<MarkdownFolder> = emptyList(),
     val defaultLayout: String? = null,
+    val imports: List<String> = emptyList(),
     val features: MarkdownFeatures = MarkdownFeatures(),
 ) : Serializable
 

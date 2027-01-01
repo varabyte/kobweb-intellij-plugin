@@ -1,6 +1,12 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
+import com.intellij.psi.PsiFile
 import com.varabyte.kobweb.intellij.util.kobweb.QualifiedPath
+import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
+import com.varabyte.kobweb.intellij.util.kobweb.resolve
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
+import org.jetbrains.kotlin.name.FqName
 
 /**
  * An entry of Kobweb's Markdown `imports`, which Kobweb adds to the page it generates as an import directive.
@@ -41,3 +47,57 @@ class MarkdownImport(val text: String) {
         }
     }
 }
+
+/**
+ * Returns the imports that Kobweb adds to the page it generates from this Markdown file, from both the build script and
+ * the file's front matter.
+ */
+fun PsiFile.findMarkdownImports(): List<MarkdownImport> {
+    val buildScriptImports = findKobwebProject()?.markdown?.imports.orEmpty()
+    val frontMatterImports = readFrontMatter()?.imports.orEmpty()
+    return (buildScriptImports + frontMatterImports).map(::MarkdownImport)
+}
+
+/**
+ * Returns the fully qualified path that this name points at in a page generated with the given [imports], or null if
+ * [group] is null and the path can't be made absolute.
+ *
+ * In other words, for the returned path, [QualifiedPath.isRelative] is guaranteed to be false if not null.
+ *
+ * The receiving qualified path can be a short name. For example, with the group `com.example` and...
+ * - with the import `.components.widgets.Button as Btn`, an input qualified path `Btn` becomes
+ *   `com.example.components.widgets.Button`.
+ * - with the import `.components.widgets.*`, an input qualified path `Icons.Home` becomes
+ *   `com.example.components.widgets.Icons.Home` (assuming such a nested class exists there).
+ * - the name `.components.widgets.Button` becomes `com.example.components.widgets.Button`.
+ *
+ * This method must be called inside an `analyze` block.
+ */
+context(_: KaSession)
+fun QualifiedPath.qualifyWith(imports: List<MarkdownImport>, group: FqName?): QualifiedPath? {
+    // A relative name starts at the group, so it can't be a short name
+    if (isRelative) return withGroup(group)
+    val firstSegment = segments.firstOrNull() ?: return this
+
+    val explicitImport = imports.firstOrNull { import ->
+        !import.isWildcard && (import.alias ?: import.path.segments.lastOrNull()) == firstSegment
+    }
+    if (explicitImport != null) return explicitImport.path.withGroup(group)?.plus(segments.drop(1))
+
+    for (import in imports.filter { it.isWildcard }) {
+        val importPath = import.path.withGroup(group) ?: continue
+        // Like in Kotlin, a wildcard import doesn't bring in subpackages
+        val matches = importPath.plus(listOf(firstSegment)).resolve(group)
+        if (matches.any { it !is KaPackageSymbol }) return importPath.plus(segments)
+    }
+    return this
+}
+
+/** Returns this path with [group] filled in if it's relative, or null if it's relative and there's no group. */
+private fun QualifiedPath.withGroup(group: FqName?): QualifiedPath? {
+    if (!isRelative) return this
+    if (group == null) return null
+    return QualifiedPath(group.pathSegments().map { it.asString() } + segments, isRelative = false)
+}
+
+private fun QualifiedPath.plus(moreSegments: List<String>) = QualifiedPath(segments + moreSegments, isRelative)
