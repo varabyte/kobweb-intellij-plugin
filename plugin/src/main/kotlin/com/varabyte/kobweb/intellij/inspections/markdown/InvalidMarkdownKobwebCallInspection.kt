@@ -36,6 +36,15 @@ class InvalidMarkdownKobwebCallInspection : LocalInspectionTool() {
 
                 for (occurrence in occurrences) {
                     val path = occurrence.call.path
+                    if (!path.isRelative && path.segments == listOf("")) {
+                        // Empty blocks won't break the code but there's no reason to write one
+                        holder.registerProblem(
+                            paragraph,
+                            occurrence.openingRange,
+                            UxGlobals.textBundle.message("inspection.invalid.markdown.kobweb.call.empty.display.text"),
+                        )
+                        continue
+                    }
                     // Without the project's group, we can't resolve relative names (see InvalidLayoutPathInspection)
                     if (path.isRelative && group == null) continue
 

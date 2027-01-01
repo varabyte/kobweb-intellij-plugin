@@ -68,4 +68,13 @@ class MarkdownKobwebCallParserTest {
         assertThat(occurrence.segmentRanges.map { it.substring(text) })
             .containsExactly("components", "Button").inOrder()
     }
+
+    @Test
+    fun emptyNameGoesAfterOpening() {
+        assertThat(findOccurrencesIn("{{{  }}}").map { it.pathOffset }).containsExactly(4)
+        assertThat(findOccurrencesIn("{{{ ").map { it.pathOffset }).containsExactly(4)
+        assertThat(findOccurrencesIn("{{{").map { it.pathOffset }).containsExactly(3)
+        assertThat(findOccurrencesIn($$"Press ${}").map { it.pathOffset }).containsExactly(8)
+        assertThat(findOccurrencesIn("Text {{{ ")).isEmpty()
+    }
 }

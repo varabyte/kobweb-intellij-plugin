@@ -83,18 +83,43 @@ private fun QualifiedPath.findImportableMembers(group: FqName?): List<KaSymbol> 
  *
  * Declarations that share a name, like overloads of a function, get a single entry.
  *
+ * @param include Which members to suggest, e.g. to leave out subpackages.
+ *
  * This method must be called inside an `analyze` block.
  */
 context(_: KaSession)
-fun QualifiedPath.createMemberLookupElements(group: FqName?): List<LookupElement> {
-    return findImportableMembers(group).distinctBy { it.importName }.map { candidate ->
-        val target = candidate.psi
-        val name = candidate.importName
-        if (target is PsiNamedElement && target.name == name) {
-            LookupElementBuilder.createWithIcon(target)
-        } else {
-            LookupElementBuilder.create(name)
-        }
+fun QualifiedPath.createMemberLookupElements(
+    group: FqName?,
+    include: (KaSymbol) -> Boolean = { true },
+): List<LookupElement> {
+    return findImportableMembers(group)
+        .filter(include)
+        .distinctBy { it.importName }
+        .map { it.createLookupElement(it.importName) }
+}
+
+/**
+ * Returns a completion entry that inserts [name] for what this path points at, or null if it points at nothing that
+ * [include] accepts.
+ *
+ * This method must be called inside an `analyze` block.
+ */
+context(_: KaSession)
+fun QualifiedPath.createLookupElement(
+    group: FqName?,
+    name: String,
+    include: (KaSymbol) -> Boolean = { true },
+): LookupElement? {
+    return resolve(group).firstOrNull(include)?.createLookupElement(name)
+}
+
+private fun KaSymbol.createLookupElement(name: String): LookupElement {
+    val target = psi
+    return when {
+        target is PsiNamedElement && target.name == name -> LookupElementBuilder.createWithIcon(target)
+        // E.g. an import alias, which still deserves the icon of what it stands for
+        target != null -> LookupElementBuilder.create(target, name).withIcon(target.getIcon(0))
+        else -> LookupElementBuilder.create(name)
     }
 }
 

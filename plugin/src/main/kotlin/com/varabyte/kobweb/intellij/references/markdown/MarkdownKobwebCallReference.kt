@@ -9,9 +9,11 @@ import com.intellij.psi.impl.source.resolve.ResolveCache
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.util.parentOfType
 import com.intellij.util.IncorrectOperationException
+import com.varabyte.kobweb.intellij.util.compose.COMPOSABLE_CLASS_ID
 import com.varabyte.kobweb.intellij.util.kobweb.createMemberLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.layout.kobwebGroup
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
+import com.varabyte.kobweb.intellij.util.kobweb.markdown.createShortNameLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findMarkdownImports
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.qualifyWith
@@ -19,6 +21,10 @@ import com.varabyte.kobweb.intellij.util.kobweb.markdown.segmentRanges
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
 import org.intellij.plugins.markdown.lang.psi.impl.MarkdownParagraph
 import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.idea.base.projectStructure.toKaSourceModuleForProduction
 
 /**
@@ -75,8 +81,20 @@ class MarkdownKobwebCallReference(
         val module = ModuleUtilCore.findModuleForPsiElement(element)?.toKaSourceModuleForProduction()
             ?: return emptyArray()
         val imports = element.containingFile.findMarkdownImports()
+        val path = occurrence.call.path
+        val isShortNamePosition = segmentIndex == 0 && !path.isRelative
         return analyze(module) {
-            occurrence.call.path.take(segmentIndex).qualifyWith(imports, group)?.createMemberLookupElements(group).orEmpty()
+            val shortNameEntries = if (isShortNamePosition) {
+                imports.createShortNameLookupElements(group) { it.shouldBeSuggestedInCall() }
+            } else {
+                emptyList()
+            }
+            val memberEntries = path.take(segmentIndex).qualifyWith(imports, group)?.createMemberLookupElements(group) {
+                // At the start of a name, only imports bring in classes and functions, as suggesting every declaration
+                // in the root package would bury them
+                it is KaPackageSymbol || (!isShortNamePosition && it.shouldBeSuggestedInCall())
+            }.orEmpty()
+            (shortNameEntries + memberEntries).distinctBy { it.lookupString }
         }.toTypedArray()
     }
 
@@ -92,4 +110,11 @@ class MarkdownKobwebCallReference(
         leaf.replaceWithText(range.shiftLeft(leaf.textRange.startOffset).replace(leaf.text, newElementName))
         return element
     }
+}
+
+/** Whether completion should suggest this declaration in a Kobweb call's name. */
+private fun KaSymbol.shouldBeSuggestedInCall(): Boolean = when (this) {
+    is KaClassSymbol -> true
+    is KaNamedFunctionSymbol -> COMPOSABLE_CLASS_ID in annotations
+    else -> false
 }

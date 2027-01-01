@@ -1,11 +1,12 @@
 <html lang="en">
 <body>
-Reports calls in Markdown (<code>{{{ ... }}}</code> and <code>${...}</code>) whose names don't resolve.
+Reports calls in Markdown (<code>{{{ ... }}}</code> and <code>${...}</code>) whose names don't resolve or are missing.
 <pre><code>
 {{{ .components.widgets.Button }}}               &lt;!-- OK --&gt;
 {{{ com.example.sitelib.widgets.Button }}}       &lt;!-- OK --&gt;
 Press ${.components.widgets.Badge} to continue.  &lt;!-- OK --&gt;
 {{{ .components.widgets.MissingButton }}}        &lt;!-- Not OK -- no such declaration --&gt;
+{{{ }}}                                          &lt;!-- Not OK -- no name --&gt;
 </code></pre>
 <!-- tooltip end -->
 </body>

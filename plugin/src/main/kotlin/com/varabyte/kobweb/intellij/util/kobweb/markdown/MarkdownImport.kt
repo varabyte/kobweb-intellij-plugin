@@ -1,11 +1,15 @@
 package com.varabyte.kobweb.intellij.util.kobweb.markdown
 
+import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.psi.PsiFile
 import com.varabyte.kobweb.intellij.util.kobweb.QualifiedPath
+import com.varabyte.kobweb.intellij.util.kobweb.createLookupElement
+import com.varabyte.kobweb.intellij.util.kobweb.createMemberLookupElements
 import com.varabyte.kobweb.intellij.util.kobweb.project.findKobwebProject
 import com.varabyte.kobweb.intellij.util.kobweb.resolve
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.name.FqName
 
 /**
@@ -91,6 +95,33 @@ fun QualifiedPath.qualifyWith(imports: List<MarkdownImport>, group: FqName?): Qu
         if (matches.any { it !is KaPackageSymbol }) return importPath.plus(segments)
     }
     return this
+}
+
+/**
+ * Returns a completion entry for each short name that these imports bring into a page.
+ *
+ * For example, `Btn` for `.components.widgets.Button as Btn`, or each class and function of a package imported with
+ * `.components.widgets.*`.
+ *
+ * @param include Which of the imported declarations to suggest.
+ *
+ * This method must be called inside an `analyze` block.
+ */
+context(_: KaSession)
+fun List<MarkdownImport>.createShortNameLookupElements(
+    group: FqName?,
+    include: (KaSymbol) -> Boolean,
+): List<LookupElement> {
+    val explicitImportEntries = filter { !it.isWildcard }.mapNotNull { import ->
+        val name = import.alias ?: import.path.segments.lastOrNull() ?: return@mapNotNull null
+        import.path.withGroup(group)?.createLookupElement(group, name, include)
+    }
+    val wildcardImportEntries = filter { it.isWildcard }.flatMap { import ->
+        val importPath = import.path.withGroup(group) ?: return@flatMap emptyList()
+        // Like in Kotlin, a wildcard import doesn't bring in subpackages
+        importPath.createMemberLookupElements(group) { it !is KaPackageSymbol && include(it) }
+    }
+    return explicitImportEntries + wildcardImportEntries
 }
 
 /** Returns this path with [group] filled in if it's relative, or null if it's relative and there's no group. */

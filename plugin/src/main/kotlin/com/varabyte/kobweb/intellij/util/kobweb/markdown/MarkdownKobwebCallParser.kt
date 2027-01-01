@@ -7,9 +7,10 @@ import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
 /**
  * A [MarkdownKobwebCall] as it appears in the text given to a [MarkdownKobwebCallParser].
  *
+ * @property openingRange Where the call's opening `{{{` or `${` is within the text.
  * @property pathOffset Where the call's path starts within the text.
  */
-class MarkdownKobwebCallOccurrence(val call: MarkdownKobwebCall, val pathOffset: Int)
+class MarkdownKobwebCallOccurrence(val call: MarkdownKobwebCall, val openingRange: TextRange, val pathOffset: Int)
 
 /** The range of each of the call's path segments within the text. */
 val MarkdownKobwebCallOccurrence.segmentRanges: List<TextRange>
@@ -53,11 +54,18 @@ class MarkdownKobwebCallParser(private val text: String) {
         val content = text.substring(start + BLOCK_OPENING.length, lineEnd).trimEnd()
         val isSingleLine = content.endsWith(BLOCK_CLOSING)
         val callText = content.removeSuffix(BLOCK_CLOSING)
+        val openingRange = TextRange.from(start, BLOCK_OPENING.length)
+        val openingEnd = openingRange.endOffset
         val callStart = callText.indexOfFirst { !it.isWhitespace() }
-        if (callStart < 0) return null
+        if (callStart < 0) {
+            // If here, the call currently has no name, so just pass in where it would go
+            val nameStart = if (openingEnd < lineEnd && text[openingEnd].isWhitespace()) openingEnd + 1 else openingEnd
+            return createOccurrence("", openingRange, nameStart, isMultiline = !isSingleLine)
+        }
         return createOccurrence(
             callText.substring(callStart),
-            offset = start + BLOCK_OPENING.length + callStart,
+            openingRange,
+            openingEnd + callStart,
             isMultiline = !isSingleLine,
         )
     }
@@ -72,19 +80,25 @@ class MarkdownKobwebCallParser(private val text: String) {
             val callStart = dollar + INLINE_OPENING.length
             val callEnd = text.indexOf('}', callStart).takeIf { it in 0..<lineEnd } ?: return null
             val callText = text.substring(callStart, callEnd)
-            if (callText.isEmpty() || callText.first().isWhitespace() || callText.last().isWhitespace()) continue
+            if (callText.isNotEmpty() && (callText.first().isWhitespace() || callText.last().isWhitespace())) continue
             if ('{' in callText) continue
             if (text.getOrNull(callEnd + 1) == '}') continue
 
             position = callEnd + 1
-            return createOccurrence(callText, callStart, isMultiline = false) ?: continue
+            val openingRange = TextRange.from(dollar, INLINE_OPENING.length)
+            return createOccurrence(callText, openingRange, callStart, isMultiline = false)
         }
     }
 
-    private fun createOccurrence(callText: String, offset: Int, isMultiline: Boolean): MarkdownKobwebCallOccurrence? {
+    private fun createOccurrence(
+        callText: String,
+        openingRange: TextRange,
+        offset: Int,
+        isMultiline: Boolean,
+    ): MarkdownKobwebCallOccurrence {
         // Like Kobweb, treat everything after the name (e.g. arguments) as code to copy over as is
         val name = callText.takeWhile { it != '(' && it != '{' && it != '<' && !it.isWhitespace() }
-        if (name.isEmpty()) return null
-        return MarkdownKobwebCallOccurrence(MarkdownKobwebCall(QualifiedPath.parse(name), isMultiline), offset)
+        val call = MarkdownKobwebCall(QualifiedPath.parse(name), isMultiline)
+        return MarkdownKobwebCallOccurrence(call, openingRange, offset)
     }
 }

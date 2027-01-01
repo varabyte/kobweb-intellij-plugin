@@ -77,6 +77,17 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
         )
     }
 
+    fun testCallWithoutNameIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""
+            <error descr="An empty call is a no-op and should be named or removed.">{{{</error> }}}
+
+            Press <error descr="An empty call is a no-op and should be named or removed.">${</error>} to continue.
+            """.trimIndent()
+        )
+    }
+
     fun testShortNamesResolveThroughImports() = runProjectTest(
         markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Card")),
     ) {
