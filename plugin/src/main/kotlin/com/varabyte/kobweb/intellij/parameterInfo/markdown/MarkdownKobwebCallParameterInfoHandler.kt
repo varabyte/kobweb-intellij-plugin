@@ -8,7 +8,7 @@ import com.intellij.lang.parameterInfo.UpdateParameterInfoContext
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.parentOfType
 import com.varabyte.kobweb.intellij.references.markdown.MarkdownKobwebCallReference
-import com.varabyte.kobweb.intellij.util.compose.COMPOSABLE_CLASS_ID
+import com.varabyte.kobweb.intellij.util.compose.isComposableFunctionType
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.MarkdownKobwebCallOccurrence
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.findKobwebCallOccurrences
 import com.varabyte.kobweb.intellij.util.kobweb.markdown.segmentRanges
@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForSource
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
-import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.types.Variance
@@ -71,7 +70,7 @@ class MarkdownKobwebCallParameterInfoHandler :
                 Parameter(
                     name,
                     symbol.isVararg,
-                    isComposableLambda = type is KaFunctionType && COMPOSABLE_CLASS_ID in type.annotations,
+                    isComposableLambda = type.isComposableFunctionType,
                     text = "$vararg$name: $typeText$defaultText",
                 )
             }

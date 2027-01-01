@@ -1,0 +1,12 @@
+<html lang="en">
+<body>
+Reports multi-line calls in Markdown that read better as single-line calls.
+<pre><code>
+{{{ .components.widgets.Button("Hi") }}}  &lt;!-- Recommended --&gt;
+
+{{{ .components.widgets.Button("Hi")      &lt;!-- Allowed but awkward --&gt;
+}}}
+</code></pre>
+<!-- tooltip end -->
+</body>
+</html>

@@ -21,6 +21,20 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
 
             @Composable
             fun Card(content: @Composable () -> Unit) {}
+
+            @Composable
+            fun Section(title: String) {}
+
+            @Composable
+            fun Section(title: String, content: @Composable () -> Unit) {}
+
+            interface RowScope
+
+            @Composable
+            fun Row(content: @Composable RowScope.() -> Unit) {}
+
+            @Composable
+            fun Clickable(onClick: () -> Unit) {}
             """.trimIndent()
         )
     }
@@ -84,6 +98,90 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
             <error descr="An empty call is a no-op and should be named or removed.">{{{</error> }}}
 
             Press <error descr="An empty call is a no-op and should be named or removed.">${</error>} to continue.
+            """.trimIndent()
+        )
+    }
+
+    fun testWrappingContentWithoutContentParameterIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.<error descr="`Button` can't support a multi-line call, as its last parameter isn't a composable lambda.">Button</error>("Hi")
+
+            Some *content*
+
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testWrappingContentWithNonComposableLambdaIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.<error descr="`Clickable` can't support a multi-line call, as its last parameter isn't a composable lambda.">Clickable</error>
+            Some *content*
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testUnclosedCallWrapsRestOfFile() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.<error descr="`Button` can't support a multi-line call, as its last parameter isn't a composable lambda.">Button</error>
+
+            Some *content*
+            """.trimIndent()
+        )
+    }
+
+    fun testMultilineCallWithoutContentIsOk() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Button("Hi")
+
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testUnclosedCallAtEndOfFileIsOk() = runHighlightingTest {
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ .components.widgets.Button(\"Hi\")\n")
+    }
+
+    fun testWrappingContentIsOkIfAnyOverloadTakesIt() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Section("Title")
+            Some *content*
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testWrappingContentIsOkForLambdaWithReceiver() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Row
+            Some *content*
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testNestedCallWithoutContentIsOk() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Card
+            {{{ .components.widgets.Button("Hi")
+            }}}
+            }}}
             """.trimIndent()
         )
     }

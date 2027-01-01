@@ -73,6 +73,14 @@
                 enabledByDefault="true"
                 level="ERROR"
                 implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.InvalidMarkdownKobwebCallInspection"/>
+        <localInspection
+                language="Markdown"
+                bundle="bundles.KobwebBundle"
+                groupKey="kobweb.name"
+                key="inspection.redundant.line.break.markdown.kobweb.call.display.name"
+                enabledByDefault="true"
+                level="WEAK WARNING"
+                implementationClass="com.varabyte.kobweb.intellij.inspections.markdown.RedundantLineBreakInMarkdownKobwebCallInspection"/>
 
         <customUsageSearcher implementation="com.varabyte.kobweb.intellij.findUsages.markdown.MarkdownPageRouteUsageSearcher"/>
     </extensions>

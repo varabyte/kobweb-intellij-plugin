@@ -24,6 +24,31 @@ class MarkdownKobwebCallParser(private val text: String) {
         private const val BLOCK_OPENING = "{{{"
         private const val BLOCK_CLOSING = "}}}"
         private const val INLINE_OPENING = $$"${"
+
+        /**
+         * Returns whether the multi-line block call whose opening line holds [offset] in [text] wraps anything besides
+         * blank lines.
+         */
+        fun hasBlockContent(text: CharSequence, offset: Int): Boolean {
+            val start = text.findFirstNonBlankAfterLine(offset) ?: return false
+            return !text.startsWith(BLOCK_CLOSING, start)
+        }
+
+        /**
+         * Returns where the closing `}}}` is for the multi-line block call whose opening line holds [offset] in [text],
+         * if only blank lines come before it.
+         */
+        fun findEmptyBlockClosing(text: CharSequence, offset: Int): TextRange? {
+            val start = text.findFirstNonBlankAfterLine(offset) ?: return null
+            return TextRange.from(start, BLOCK_CLOSING.length).takeIf { text.startsWith(BLOCK_CLOSING, start) }
+        }
+
+        // Only this first non-blank character matters to a call's content, as it either starts the closing line or the
+        // content itself (even if that's a nested call)
+        private fun CharSequence.findFirstNonBlankAfterLine(offset: Int): Int? {
+            val lineEnd = indexOf('\n', offset).takeIf { it >= 0 } ?: return null
+            return (lineEnd + 1..<length).firstOrNull { !this[it].isWhitespace() }
+        }
     }
 
     private var position = 0
