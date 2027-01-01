@@ -61,6 +61,7 @@
         <completion.contributor
                 language="Markdown"
                 implementationClass="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallCompletionContributor"/>
+        <typedHandler implementation="com.varabyte.kobweb.intellij.completion.markdown.MarkdownKobwebCallTypedHandler"/>
         <localInspection
                 language="Markdown"
                 bundle="bundles.KobwebBundle"

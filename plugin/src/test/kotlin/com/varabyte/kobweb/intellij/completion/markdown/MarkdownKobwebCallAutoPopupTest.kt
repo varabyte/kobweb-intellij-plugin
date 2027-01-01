@@ -68,4 +68,26 @@ class MarkdownKobwebCallAutoPopupTest : KobwebApplicationTestCase() {
 
         assertThat(lookupStrings!!).containsExactly("Button")
     }
+
+    fun testTypingInlineOpeningShowsPopup() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        addWidgets()
+        openMarkdown("Press $<caret> to continue.")
+
+        tester.typeWithPauses("{")
+
+        assertThat(lookupStrings!!).contains("Button")
+    }
+
+    fun testTypingBraceOutsideInlineOpeningShowsNoPopup() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        addWidgets()
+        openMarkdown("Press a$<caret> to continue.")
+
+        tester.typeWithPauses("{")
+
+        assertThat(tester.lookup).isNull()
+    }
 }
