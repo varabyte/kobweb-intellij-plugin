@@ -102,6 +102,8 @@ class MarkdownKobwebCallReference(
     //
     // A segment is a plain identifier, so it normally sits inside a single leaf.
     override fun handleElementRename(newElementName: String): PsiElement {
+        if (isAlias()) return element
+
         val range = rangeInElement.shiftRight(element.textRange.startOffset)
         val leaf = element.containingFile.findElementAt(range.startOffset) as? LeafPsiElement
         if (leaf == null || !leaf.textRange.contains(range)) {
@@ -109,6 +111,13 @@ class MarkdownKobwebCallReference(
         }
         leaf.replaceWithText(range.shiftLeft(leaf.textRange.startOffset).replace(leaf.text, newElementName))
         return element
+    }
+
+    private fun isAlias(): Boolean {
+        val path = occurrence.call.path
+        if (segmentIndex != 0 || path.isRelative) return false
+        val segment = path.segments.first()
+        return element.containingFile.findMarkdownImports().any { !it.isWildcard && it.alias == segment }
     }
 }
 

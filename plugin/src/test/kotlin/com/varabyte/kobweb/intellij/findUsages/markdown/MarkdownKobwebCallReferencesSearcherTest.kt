@@ -9,6 +9,7 @@ import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.truthish.*
 import com.varabyte.truthish.assertions.*
 import org.intellij.plugins.markdown.lang.MarkdownFileType
+import org.intellij.plugins.markdown.lang.psi.impl.MarkdownParagraph
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 import org.jetbrains.kotlin.idea.k2.codeinsight.inspections.UnusedSymbolInspection
@@ -50,7 +51,40 @@ class MarkdownKobwebCallReferencesSearcherTest : KobwebApplicationTestCase() {
         assertThat(usages.filter { it.file?.fileType == MarkdownFileType.INSTANCE }.size).isEqualTo(2)
     }
 
-    fun testRenamingFunctionUpdatesCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+    fun testFindUsagesIncludesCallsThroughFrontMatterAlias() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders),
+    ) {
+        val widgets = addWidgets()
+        myFixture.addResource(
+            "markdown/Index.md",
+            $$"""
+            ---
+            imports:
+              - .components.widgets.Button as Push
+            ---
+            {{{ Push }}}
+
+            Press ${Push} to continue.
+            """.trimIndent()
+        )
+
+        val usages = allowAnalysisOnEdt { myFixture.findUsages(widgets.findFunction("Button")) }
+
+        assertThat(usages.filter { it.element is MarkdownParagraph }.size).isEqualTo(2)
+    }
+
+    fun testFindUsagesIncludesCallsThroughBuildScriptAlias() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Button as Push")),
+    ) {
+        val widgets = addWidgets()
+        myFixture.addResource("markdown/Index.md", "{{{ Push }}}")
+
+        val usages = allowAnalysisOnEdt { myFixture.findUsages(widgets.findFunction("Button")) }
+
+        assertThat(usages.filter { it.element is MarkdownParagraph }.size).isEqualTo(1)
+    }
+
+    fun testRenamingFunctionUpdatesCalls() =runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         val widgets = addWidgets()
         myFixture.addAndOpenResource(
             "markdown/Index.md",
@@ -109,7 +143,18 @@ class MarkdownKobwebCallReferencesSearcherTest : KobwebApplicationTestCase() {
         )
     }
 
-    fun testRenamingPackageUpdatesCalls() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+    fun testRenamingFunctionKeepsBuildScriptAlias() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Button as Push")),
+    ) {
+        val widgets = addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", "{{{ Push }}}")
+
+        allowAnalysisOnEdt { myFixture.renameElement(widgets.findFunction("Button"), "Btn") }
+
+        myFixture.checkResult("{{{ Push }}}")
+    }
+
+    fun testRenamingPackageUpdatesCalls() =runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
         addWidgets()
         myFixture.addAndOpenResource("markdown/Index.md", "{{{ .components.widgets.Button }}}")
 
