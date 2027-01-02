@@ -8,8 +8,12 @@ import org.intellij.plugins.markdown.lang.psi.impl.MarkdownParagraph
 /**
  * Finds the Kobweb calls in this paragraph, or none if it isn't part of a Markdown page that Kobweb converts or its
  * project turns calls off.
+ *
+ * @param allowIncomplete See [MarkdownKobwebCallParser].
  */
-fun MarkdownParagraph.findKobwebCallOccurrences(): List<MarkdownKobwebCallOccurrence> {
+fun MarkdownParagraph.findKobwebCallOccurrences(
+    allowIncomplete: Boolean = false,
+): List<MarkdownKobwebCallOccurrence> {
     if (findKobwebProject()?.markdown?.features?.kobwebCall != true) return emptyList()
     val file = containingFile.originalFile.virtualFile ?: return emptyList()
     val module = ModuleUtilCore.findModuleForPsiElement(this) ?: return emptyList()
@@ -19,7 +23,7 @@ fun MarkdownParagraph.findKobwebCallOccurrences(): List<MarkdownKobwebCallOccurr
     val codeSpanRanges = children
         .filter { it.node.elementType == MarkdownElementTypes.CODE_SPAN }
         .map { it.textRangeInParent }
-    val parser = MarkdownKobwebCallParser(text)
+    val parser = MarkdownKobwebCallParser(text, allowIncomplete)
     return generateSequence { parser.findNext() }
         .filter { occurrence -> codeSpanRanges.none { it.contains(occurrence.pathOffset) } }
         .toList()

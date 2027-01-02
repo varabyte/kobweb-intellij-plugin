@@ -28,13 +28,26 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
             @Composable
             fun Section(title: String, content: @Composable () -> Unit) {}
 
-            interface RowScope
+            interface RowScope {
+                val gap: Int
+            }
+
+            @Composable
+            fun Spacer(size: Int) {}
 
             @Composable
             fun Row(content: @Composable RowScope.() -> Unit) {}
 
             @Composable
             fun Clickable(onClick: () -> Unit) {}
+
+            enum class BadgeSize { Small, Large }
+
+            @Composable
+            fun Badge(text: String, size: BadgeSize = BadgeSize.Small) {}
+
+            @Composable
+            fun Aside(text: String, path: String) {}
             """.trimIndent()
         )
     }
@@ -182,6 +195,126 @@ class InvalidMarkdownKobwebCallInspectionTest : KobwebApplicationTestCase() {
             {{{ .components.widgets.Button("Hi")
             }}}
             }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testArgumentTypeMismatchIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ .components.widgets.Badge(<error descr="Argument type mismatch: actual type is 'Int', but 'String' was expected.">5</error>) }}}""",
+        )
+    }
+
+    fun testInlineArgumentTypeMismatchIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""Press ${.components.widgets.Badge(<error descr="Argument type mismatch: actual type is 'Int', but 'String' was expected.">5</error>)} to continue.""",
+        )
+    }
+
+    fun testUnknownNamedArgumentIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ .components.widgets.Badge("Hi", <error descr="No parameter with name 'siz' found.">siz</error> = "Large") }}}""",
+        )
+    }
+
+    fun testMissingArgumentIsError() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ .components.widgets.Badge<error descr="No value passed for parameter 'text'.">()</error> }}}""",
+        )
+    }
+
+    fun testMissingArgumentOfBareNameIsErrorOnName() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """{{{ .components.widgets.<error descr="No value passed for parameter 'text'.">Badge</error> }}}""",
+        )
+    }
+
+    fun testArgumentsResolveThroughImports() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.*")),
+    ) {
+        myFixture.enableInspections(InvalidMarkdownKobwebCallInspection())
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ Badge("Hi", size = BadgeSize.Large) }}}
+
+            {{{ Badge("Hi", size = BadgeSize.<error descr="Unresolved reference 'Huge'.">Huge</error>) }}}
+            """.trimIndent()
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun testMissingSecondArgumentOfImportedFunctionIsError() = runProjectTest(
+        markdown = MarkdownBlock(defaultMarkdownFolders, imports = listOf(".components.widgets.Aside")),
+    ) {
+        myFixture.enableInspections(InvalidMarkdownKobwebCallInspection())
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""
+            ---
+            title: Fonts
+            ---
+
+            I recommend the following file organization:
+
+            ${Aside(<error descr="No value passed for parameter 'path'.">"")</error>}
+            """.trimIndent()
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun testSyntaxErrorCoversArguments() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""Press ${.components.widgets.Badge<error descr="Expecting an argument">(</error>} to continue.""",
+        )
+    }
+
+    fun testNestedCallArgumentsAreChecked() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            $$"""
+            {{{ .components.widgets.Card
+
+            {{{ .components.widgets.Badge(<error descr="Argument type mismatch: actual type is 'Int', but 'String' was expected.">5</error>) }}}
+
+            Press ${.components.widgets.Badge(<error descr="Argument type mismatch: actual type is 'Int', but 'String' was expected.">6</error>)} to continue.
+
+            }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testNestedCallArgumentsCanUseEnclosingReceiver() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Row
+            {{{ .components.widgets.Spacer(gap) }}}
+            }}}
+
+            {{{ .components.widgets.Spacer(<error descr="Unresolved reference 'gap'.">gap</error>) }}}
+            """.trimIndent()
+        )
+    }
+
+    fun testCallsAfterNestedCallsAreNotNested() = runHighlightingTest {
+        myFixture.addAndOpenResource(
+            "markdown/Index.md",
+            """
+            {{{ .components.widgets.Row
+            {{{ .components.widgets.Card
+            Some *content*
+            }}}
+            {{{ .components.widgets.Spacer(gap) }}}
+            }}}
+
+            {{{ .components.widgets.Spacer(<error descr="Unresolved reference 'gap'.">gap</error>) }}}
             """.trimIndent()
         )
     }

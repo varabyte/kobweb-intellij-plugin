@@ -9,8 +9,15 @@ import com.varabyte.kobweb.intellij.util.kobweb.segmentRanges
  *
  * @property openingRange Where the call's opening `{{{` or `${` is within the text.
  * @property pathOffset Where the call's path starts within the text.
+ * @property argumentsRange Where everything after the call's path is within the text, e.g. `("Hi")`, which Kobweb copies
+ *   into the generated page as is. Empty if there's nothing after the path.
  */
-class MarkdownKobwebCallOccurrence(val call: MarkdownKobwebCall, val openingRange: TextRange, val pathOffset: Int)
+class MarkdownKobwebCallOccurrence(
+    val call: MarkdownKobwebCall,
+    val openingRange: TextRange,
+    val pathOffset: Int,
+    val argumentsRange: TextRange,
+)
 
 /** The range of each of the call's path segments within the text. */
 val MarkdownKobwebCallOccurrence.segmentRanges: List<TextRange>
@@ -18,8 +25,11 @@ val MarkdownKobwebCallOccurrence.segmentRanges: List<TextRange>
 
 /**
  * Finds the Kobweb calls in some Markdown text, one at a time, in order.
+ *
+ * @param allowIncomplete Whether to also find calls that Kobweb wouldn't treat as calls yet, but that a call often
+ *   looks like while the user is typing it. For example, `${Card("Hi",<caret> }`.
  */
-class MarkdownKobwebCallParser(private val text: String) {
+class MarkdownKobwebCallParser(private val text: String, private val allowIncomplete: Boolean = false) {
     companion object {
         private const val BLOCK_OPENING = "{{{"
         private const val BLOCK_CLOSING = "}}}"
@@ -41,6 +51,32 @@ class MarkdownKobwebCallParser(private val text: String) {
         fun findEmptyBlockClosing(text: CharSequence, offset: Int): TextRange? {
             val start = text.findFirstNonBlankAfterLine(offset) ?: return null
             return TextRange.from(start, BLOCK_CLOSING.length).takeIf { text.startsWith(BLOCK_CLOSING, start) }
+        }
+
+        /**
+         * Returns where each of the multi-line block calls opened at [openingOffsets] in [text] ends, i.e. where its
+         * closing line starts, or the end of the text if nothing closes it.
+         *
+         * A closing line always closes the innermost call that's still open, so [openingOffsets] needs to hold every
+         * multi-line block call in the text.
+         */
+        fun findBlockEnds(text: CharSequence, openingOffsets: Set<Int>): Map<Int, Int> {
+            val ends = mutableMapOf<Int, Int>()
+            val openCalls = ArrayDeque<Int>()
+            var lineStart = 0
+            while (lineStart < text.length) {
+                val lineEnd = text.indexOf('\n', lineStart).takeIf { it >= 0 } ?: text.length
+                val start = (lineStart..<lineEnd).firstOrNull { !text[it].isWhitespace() }
+                lineStart = lineEnd + 1
+                if (start == null) continue
+                if (start in openingOffsets) {
+                    openCalls.addLast(start)
+                } else if (text.startsWith(BLOCK_CLOSING, start) && openCalls.isNotEmpty()) {
+                    ends[openCalls.removeLast()] = start
+                }
+            }
+            openCalls.forEach { ends[it] = text.length }
+            return ends
         }
 
         // Only this first non-blank character matters to a call's content, as it either starts the closing line or the
@@ -105,7 +141,8 @@ class MarkdownKobwebCallParser(private val text: String) {
             val callStart = dollar + INLINE_OPENING.length
             val callEnd = text.indexOf('}', callStart).takeIf { it in 0..<lineEnd } ?: return null
             val callText = text.substring(callStart, callEnd)
-            if (callText.isNotEmpty() && (callText.first().isWhitespace() || callText.last().isWhitespace())) continue
+            if (callText.isNotEmpty() && callText.first().isWhitespace()) continue
+            if (callText.isNotEmpty() && callText.last().isWhitespace() && !allowIncomplete) continue
             if ('{' in callText) continue
             if (text.getOrNull(callEnd + 1) == '}') continue
 
@@ -124,6 +161,7 @@ class MarkdownKobwebCallParser(private val text: String) {
         // Like Kobweb, treat everything after the name (e.g. arguments) as code to copy over as is
         val name = callText.takeWhile { it != '(' && it != '{' && it != '<' && !it.isWhitespace() }
         val call = MarkdownKobwebCall(QualifiedPath.parse(name), isMultiline)
-        return MarkdownKobwebCallOccurrence(call, openingRange, offset)
+        val argumentsRange = TextRange.from(offset + name.length, callText.substring(name.length).trimEnd().length)
+        return MarkdownKobwebCallOccurrence(call, openingRange, offset, argumentsRange)
     }
 }

@@ -25,6 +25,16 @@ class MarkdownKobwebCallParserTest {
     }
 
     @Test
+    fun argumentsAreEverythingAfterName() {
+        fun findArgumentsIn(text: String) = findOccurrencesIn(text).map { it.argumentsRange.substring(text) }
+
+        assertThat(findArgumentsIn("{{{ Button(\"Hi\")   }}}")).containsExactly("(\"Hi\")")
+        assertThat(findArgumentsIn("{{{ Picker<String>(1)\n\nText\n\n}}}")).containsExactly("<String>(1)")
+        assertThat(findArgumentsIn($$"Press ${Badge(5)} now")).containsExactly("(5)")
+        assertThat(findArgumentsIn("{{{ Button }}}")).containsExactly("")
+    }
+
+    @Test
     fun blockCallWithoutClosingBracesIsMultiline() {
         val occurrences = findOccurrencesIn("{{{ .components.Card\n\nInner text\n\n}}}")
         assertThat(occurrences.map { it.call.isMultiline }).containsExactly(true)
@@ -76,5 +86,28 @@ class MarkdownKobwebCallParserTest {
         assertThat(findOccurrencesIn("{{{").map { it.pathOffset }).containsExactly(3)
         assertThat(findOccurrencesIn($$"Press ${}").map { it.pathOffset }).containsExactly(8)
         assertThat(findOccurrencesIn("Text {{{ ")).isEmpty()
+    }
+
+    @Test
+    fun incompleteInlineCallsCanEndInWhitespace() {
+        val text = $$"${Card(\"Hi\", } and ${ Card}"
+        val parser = MarkdownKobwebCallParser(text, allowIncomplete = true)
+
+        assertThat(generateSequence { parser.findNext() }.map { it.call.path.segments }.toList())
+            .containsExactly(listOf("Card"))
+    }
+
+    @Test
+    fun blockEndsMatchInnermostOpenCall() {
+        val text = "{{{ Outer\n{{{ Inner\n}}}\n{{{ Single }}}\n}}}\n{{{ Unclosed\nText"
+        val outer = text.indexOf("{{{ Outer")
+        val inner = text.indexOf("{{{ Inner")
+        val unclosed = text.indexOf("{{{ Unclosed")
+
+        val ends = MarkdownKobwebCallParser.findBlockEnds(text, setOf(outer, inner, unclosed))
+
+        assertThat(ends.getValue(inner)).isEqualTo(text.indexOf("}}}"))
+        assertThat(ends.getValue(outer)).isEqualTo(text.lastIndexOf("}}}"))
+        assertThat(ends.getValue(unclosed)).isEqualTo(text.length)
     }
 }

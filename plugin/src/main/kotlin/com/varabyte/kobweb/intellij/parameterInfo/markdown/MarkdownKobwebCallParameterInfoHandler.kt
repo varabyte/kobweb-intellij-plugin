@@ -102,6 +102,15 @@ class MarkdownKobwebCallParameterInfoHandler :
         return target.paragraph
     }
 
+    override fun processFoundElementForUpdatingParameterInfo(
+        parameterOwner: MarkdownParagraph?,
+        context: UpdateParameterInfoContext,
+    ) {
+        // Typing in a paragraph can reparse it into a new element, and the popup closes if its owner isn't the
+        // element found for the update, so prevent that from happening
+        if (parameterOwner != null) context.parameterOwner = parameterOwner
+    }
+
     override fun updateParameterInfo(paragraph: MarkdownParagraph, context: UpdateParameterInfoContext) {
         val target = findTarget(context.file, context.offset) ?: return context.removeHint()
         val argument = target.argument
@@ -174,7 +183,7 @@ private fun findTarget(file: PsiFile, offset: Int): Target? {
     val paragraph = element.parentOfType<MarkdownParagraph>(withSelf = true) ?: return null
     val text = paragraph.text
     val offsetInParagraph = offset - paragraph.textRange.startOffset
-    for (occurrence in paragraph.findKobwebCallOccurrences()) {
+    for (occurrence in paragraph.findKobwebCallOccurrences(allowIncomplete = true)) {
         val nameEnd = occurrence.segmentRanges.last().endOffset
         val openParen = text.findOpenParen(nameEnd) ?: continue
         if (offsetInParagraph <= openParen) continue

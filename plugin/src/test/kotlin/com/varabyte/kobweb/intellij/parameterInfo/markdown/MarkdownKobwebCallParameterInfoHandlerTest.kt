@@ -2,11 +2,16 @@
 
 package com.varabyte.kobweb.intellij.parameterInfo.markdown
 
+import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.application.impl.NonBlockingReadActionImpl
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.util.parentOfType
+import com.intellij.testFramework.AutoPopupParameterInfoTestUtil
+import com.intellij.testFramework.fixtures.EditorHintFixture
 import com.intellij.testFramework.utils.parameterInfo.MockCreateParameterInfoContext
 import com.intellij.testFramework.utils.parameterInfo.MockParameterInfoUIContext
 import com.intellij.testFramework.utils.parameterInfo.MockUpdateParameterInfoContext
+import com.intellij.util.ui.UIUtil
 import com.varabyte.kobweb.intellij.model.MarkdownBlock
 import com.varabyte.kobweb.intellij.test.fixtures.KobwebApplicationTestCase
 import com.varabyte.kobweb.intellij.test.util.runOffEdtAndWait
@@ -182,5 +187,32 @@ class MarkdownKobwebCallParameterInfoHandlerTest : KobwebApplicationTestCase() {
         myFixture.addAndOpenResource("markdown/Index.md", "{{{ .components.widgets.Missing(<caret>) }}}")
 
         assertThat(findParameterInfoRows()).isNull()
+    }
+
+    fun testPopupStaysOpenWhileTyping() = runProjectTest(markdown = MarkdownBlock(defaultMarkdownFolders)) {
+        addWidgets()
+        myFixture.addAndOpenResource("markdown/Index.md", $$"Press ${.components.widgets.Card(<caret>} now")
+        val hints = EditorHintFixture(testRootDisposable)
+        fun waitForPopup() {
+            // The popup only updates once the typed text is committed, which tests need to do themselves
+            PsiDocumentManager.getInstance(project).commitAllDocuments()
+            AutoPopupParameterInfoTestUtil.waitForParameterInfoUpdate(myFixture.editor)
+            // The popup is updated through a chain of background tasks, each of which schedules the next one
+            repeat(5) {
+                UIUtil.dispatchAllInvocationEvents()
+                NonBlockingReadActionImpl.waitForAsyncTaskCompletion()
+            }
+        }
+
+        myFixture.performEditorAction(IdeActions.ACTION_EDITOR_SHOW_PARAMETER_INFO)
+        waitForPopup()
+        for (c in "\"Hi\", ") {
+            myFixture.type(c)
+            waitForPopup()
+        }
+
+        assertThat(hints.currentHintText).isEqualTo(
+            "<html>title: String, <b>count: Int = 1</b>, size: Int = 2, content: @Composable (() -&gt; Unit) = {}</html>"
+        )
     }
 }

@@ -124,6 +124,19 @@ fun List<MarkdownImport>.createShortNameLookupElements(
     return explicitImportEntries + wildcardImportEntries
 }
 
+/**
+ * Returns the import directive that Kobweb writes into the generated page for this import, e.g.
+ * `import com.example.components.widgets.Button as Btn`, or null if it's relative and [group] is null.
+ */
+fun MarkdownImport.toImportDirective(group: FqName?): String? {
+    val segments = path.withGroup(group)?.segments ?: return null
+    return buildString {
+        append("import ")
+        append((if (isWildcard) segments + "*" else segments).joinToString("."))
+        alias?.let { append(" as $it") }
+    }
+}
+
 /** Returns this path with [group] filled in if it's relative, or null if it's relative and there's no group. */
 private fun QualifiedPath.withGroup(group: FqName?): QualifiedPath? {
     if (!isRelative) return this
